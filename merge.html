@@ -847,7 +847,7 @@
         <div class="range-field"><label for="editBrightness">亮度<input id="editBrightness" type="range" min="50" max="160" value="100"></label><span class="range-value" id="editBrightnessValue">100%</span></div>
         <div class="range-field"><label for="editContrast">对比度<input id="editContrast" type="range" min="50" max="200" value="100"></label><span class="range-value" id="editContrastValue">100%</span></div>
         <div class="range-field"><label for="editBackgroundClean">白场背景展平<input id="editBackgroundClean" type="range" min="0" max="100" step="5" value="0"></label><span class="range-value" id="editBackgroundCleanValue">关闭</span></div>
-        <div class="range-field"><label for="editRotation">整体拉直角度<input id="editRotation" type="range" min="-8" max="8" step="0.1" value="0"></label><span class="range-value" id="editRotationValue">0.0°</span></div>
+        <div class="range-field"><label for="editRotation">整体拉直角度<input id="editRotation" type="range" min="-15" max="15" step="0.1" value="0"></label><span class="range-value" id="editRotationValue">0.0°</span></div>
         <div class="toggle-list"><label class="toggle"><input id="editInvert" type="checkbox"> 黑白反相</label></div>
         <div class="inline-actions"><button class="button small" id="autoStraighten" type="button">自动拉直</button><button class="button small" id="newCrop" type="button">重新框选</button><button class="button small" id="resetCrop" type="button">重置为最大比例区域</button></div>
         <div class="editor-copy">
@@ -855,7 +855,7 @@
           <select id="copyFromRow"></select>
           <button class="button small" id="copyRowSettings" type="button">复制到当前行</button>
         </div>
-        <p class="field-help">背景展平只适用于黑条带、白背景，并自动保护局部暗条带，建议从 70% 开始；自动拉直只做整块旋转，不会逐泳道变形。灰度定量仍读取原始 TIFF。</p>
+        <p class="field-help"><b>Marker 不垂直/膜歪斜：</b>先框选 Marker + 样本区域，再点「自动拉直」或拉「整体拉直角度」（-15° ~ +15°），框内条带会整体转直后再应用。背景展平只适用于黑条带、白背景，并自动保护局部暗条带，建议从 70% 开始；自动拉直只做整块旋转，不会逐泳道变形。灰度定量仍读取原始 TIFF。</p>
       </div>
     </div>
     <div class="dialog-foot">
@@ -6941,7 +6941,7 @@
             brightness: finiteInRange(row.brightness, 50, 160, "亮度"),
             contrast: finiteInRange(row.contrast, 50, 200, "对比度"),
             backgroundClean: project.version >= 4 ? finiteInRange(row.backgroundClean, 0, 100, "白场背景展平") : 0,
-            rotation: project.version >= 4 && row.rotation !== undefined ? finiteInRange(row.rotation, -8, 8, "整体拉直角度") : 0,
+            rotation: project.version >= 4 && row.rotation !== undefined ? finiteInRange(row.rotation, -15, 15, "整体拉直角度") : 0,
             invert: booleanValue(row.invert, "反相开关"),
             source: row.source
           };
@@ -7302,7 +7302,7 @@
         $("#editRotation").value = row.rotation || 0;
         $("#editInvert").checked = row.invert;
         $("#editorHelp").textContent = MERGE_MODE
-          ? `整膜视野已打开：拖动画布框选 Marker + 样本区域；框内拖动可移动，点“重新框选”可重画；拉直 / 反相 / 白背景展平后点“应用调整”累加为一行。`
+          ? `整膜视野已打开：拖动画布框选 Marker + 样本区域；框内拖动可移动，点“重新框选”可重画。Marker 不垂直或膜歪斜时：先框选，再点“自动拉直”或拉“整体拉直角度”（-15°~+15°）转直；最后点“应用调整”累加为一行。`
           : `已锁定 ${totalSamples()}:1 · ${totalSamples()} 个泳道；框内拖动可移动，重新框选请点击“重新框选”。`;
         populateCopySources();
         syncEditorDrawMode();
@@ -7786,15 +7786,39 @@
         canvas.height = height;
         const context = canvas.getContext("2d", { willReadFrequently: true });
         const draft = state.editor.draft;
-        context.filter = `brightness(${draft.brightness}%) contrast(${draft.contrast}%) invert(${draft.invert ? 100 : 0}%)`;
+        context.filter = "none";
         context.drawImage(row.image, crop.x, crop.y, crop.w, crop.h, 0, 0, width, height);
         const imageData = context.getImageData(0, 0, width, height);
-        const angle = window.WBCore.estimateStripRotation({ rgba: imageData.data, width, height, maxDegrees: 8 });
+        // 极性自适应：estimateStripRotation 假设"白底深色条带"。
+        // 黑底白膜（化学发光常见）时自动反相后再估，估出角度取反。
+        // 判断依据：中位亮度 < 128 视为黑底。
+        const lumas = new Float64Array(width * height);
+        for (let i = 0, p = 0; p < lumas.length; i += 4, p += 1) {
+          lumas[p] = imageData.data[i] * 0.2126 + imageData.data[i + 1] * 0.7152 + imageData.data[i + 2] * 0.0722;
+        }
+        lumas.sort();
+        const median = lumas[Math.floor(lumas.length / 2)];
+        let angle;
+        if (median >= 128) {
+          // 白底黑条带：直接估
+          angle = window.WBCore.estimateStripRotation({ rgba: imageData.data, width, height, maxDegrees: 15 });
+        } else {
+          // 黑底白条带：反相后估，角度取反
+          const inv = new Uint8ClampedArray(imageData.data);
+          for (let i = 0; i < inv.length; i += 4) {
+            inv[i] = 255 - inv[i];
+            inv[i + 1] = 255 - inv[i + 1];
+            inv[i + 2] = 255 - inv[i + 2];
+          }
+          const invAngle = window.WBCore.estimateStripRotation({ rgba: inv, width, height, maxDegrees: 15 });
+          angle = -invAngle;
+        }
+        angle = Math.max(-15, Math.min(15, angle));
         state.editor.draft.rotation = angle;
         $("#editRotation").value = String(angle);
         syncEditorLabels();
         renderEditor();
-        toast(angle ? `已估算整体拉直角度 ${angle.toFixed(1)}°，请核对后应用` : "未检测到需要校正的共同倾斜");
+        toast(angle ? `已估算整体拉直角度 ${angle.toFixed(1)}°${median < 128 ? '（黑底自动反相校正）' : ''}，请核对后应用` : "未检测到需要校正的共同倾斜");
       }
 
       function applyEditor() {
