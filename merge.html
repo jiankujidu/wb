@@ -1723,6 +1723,14 @@
         return Math.max(0.01, Math.min(0.99, rel));
       }
 
+      // C1：独立 Marker 竖梯列——只有选中了有效 Marker（≥5 条带）才单独成列。
+      function markerLaneCandidate(row) {
+        if (!MERGE_MODE || !row || !Array.isArray(row.markerCandidates)) return null;
+        const candidate = row.markerCandidates[row.markerIndex];
+        if (!candidate || !Number.isFinite(candidate.x)) return null;
+        return (Array.isArray(candidate.bands) && candidate.bands.length >= 5) ? candidate : null;
+      }
+
       function clampCrop(row, crop) {
         const width = row.image.naturalWidth;
         const height = row.image.naturalHeight;
@@ -3257,8 +3265,13 @@
         const markerAxisWidth = showMarkerAxis
           ? Math.min(compact ? 150 : 185, Math.max(compact ? 78 : 96, Math.ceil(Math.max(...mwWidths, 38) + (compact ? 22 : 28))))
           : 0;
+        // C1：Independent Marker ladder lane. Reserve a column between the kDa labels and the sample block.
+        // Only when at least one row has a valid Marker candidate, so layouts stay stable across rows.
+        const hasMarkerLane = MERGE_MODE && showMarkerAxis && state.rows.some((row) => markerLaneCandidate(row));
+        const markerLaneWidth = hasMarkerLane ? Math.max(22, Math.min(46, Math.round(rh * .16))) : 0;
+        const markerLaneX = hasMarkerLane ? markerAxisWidth + 8 : 0;
         // Merge 模式：左侧不画蛋白名称/组名（只留 Marker 刻度轴），去掉 left 内容留白
-        const leftBase = MERGE_MODE ? (markerAxisWidth + 18) : (markerAxisWidth + Math.min(compact ? 240 : 360, Math.max(compact ? 105 : 166, Math.ceil(leftContent + (compact ? 28 : 34)))));
+        const leftBase = MERGE_MODE ? (markerAxisWidth + markerLaneWidth + (hasMarkerLane ? 26 : 18)) : (markerAxisWidth + Math.min(compact ? 240 : 360, Math.max(compact ? 105 : 166, Math.ceil(leftContent + (compact ? 28 : 34)))));
         const left = leftBase;
         const markerAxisX = markerAxisWidth;
         const rightBase = state.showMw ? Math.min(compact ? 190 : 220, Math.max(compact ? 83 : 116, Math.ceil(longestMw + (compact ? 30 : 34)))) : 24;
@@ -3305,7 +3318,7 @@
         const footerLabelY = footerLineY + 23;
         const bottom = compact && state.footerLabel.trim() ? 86 : (state.showLanes ? 55 : 28);
         const height = contentBottom + bottom;
-        return { width, height, left, right, top, bottom, bandWidth, contentBottom, topGroups, topGroupLineY, topGroupLabelY, matrixActive, matrixFirstRowY, matrixRowStep, fractionActive, fractionHeaders, fractionLabels, fractionHeaderCenterY, fractionLaneLabelY, footerLineY, footerLabelY, labelAngle, groupAngles, showMarkerAxis, markerAxisX };
+        return { width, height, left, right, top, bottom, bandWidth, contentBottom, topGroups, topGroupLineY, topGroupLabelY, matrixActive, matrixFirstRowY, matrixRowStep, fractionActive, fractionHeaders, fractionLabels, fractionHeaderCenterY, fractionLaneLabelY, footerLineY, footerLabelY, labelAngle, groupAngles, showMarkerAxis, markerAxisX, markerLaneWidth, markerLaneX };
       }
 
       function laneSourceRegions(row, crop) {
@@ -3339,6 +3352,41 @@
         return result.image;
       }
 
+      // C1：生成一份“擦掉 Marker 列”的样本源图——用 Marker 右侧紧邻的膜底色横向填充，
+      // 而不是盖纯白，避免纯白与灰白膜底之间出现明显竖条。WeakMap 缓存，不进序列化。
+      const _sampleEraseCache = new WeakMap();
+      function getSampleErasedImage(row) {
+        const base = MERGE_MODE ? (getMergeWorkImage(row) || row.image) : row.image;
+        if (!base) return null;
+        if (_sampleEraseCache.has(row)) return _sampleEraseCache.get(row);
+        const src = markerLaneSource(row);
+        if (!src) { _sampleEraseCache.set(row, base); return base; }
+        const W = base.naturalWidth || base.width, H = base.naturalHeight || base.height;
+        const crop = src.crop;
+        const eraseW = Math.max(3, Math.min(crop.w * .13, crop.w * (Math.abs(Number(row.sampleDx) || 0) > 0 ? .13 : .12)));
+        const cx = crop.x + src.rel * crop.w;
+        const sx = Math.max(0, Math.min(crop.x + crop.w - eraseW, cx - eraseW / 2));
+        // 逐列取样：Marker 区每个 x 从它右侧等距处取同列的膜底像素，
+        // 保留横向渐变，避免整块填充产生色差竖条。源列越界时改用左侧对称位置。
+        const c = document.createElement("canvas");
+        c.width = W; c.height = H;
+        const ctx = c.getContext("2d", { willReadFrequently: true });
+        ctx.drawImage(base, 0, 0);
+        const x0 = Math.round(sx), x1 = Math.round(sx + eraseW);
+        const takeX = (tx) => {
+          let fx = tx + eraseW;
+          if (fx < 0 || fx >= W) fx = tx - eraseW;
+          return Math.max(0, Math.min(W - 1, Math.round(fx)));
+        };
+        for (let tx = x0; tx < x1; tx += 1) {
+          if (tx < 0 || tx >= W) continue;
+          const fx = takeX(tx);
+          ctx.drawImage(base, fx, 0, 1, H, tx, 0, 1, H);
+        }
+        _sampleEraseCache.set(row, c);
+        return c;
+      }
+
       // 共享：计算某行图片在给定绘制框内的实际绘制区（contain 后可能上下留白）。
       // 左侧 kDa 刻度必须落在这套坐标里才能对准真实 Marker 条带，不能直接用整行 y/rh。
       function mergeImageDrawBox(row, y, width, height) {
@@ -3364,7 +3412,7 @@
         };
       }
 
-      function drawContainedImage(ctx, row, x, y, width, height) {
+      function drawContainedImage(ctx, row, x, y, width, height, sourceOverride) {
         ctx.fillStyle = "#fff";
         ctx.fillRect(x, y, width, height);
         if (!row.image || !row.crop) return false;
@@ -3384,7 +3432,8 @@
         const backgroundClean = Number(row.backgroundClean) || 0;
         const rotation = Number(row.rotation) || 0;
         // Merge 模式用烘焙好的白底工作图，彻底去掉黑底/黑框/边缘黑线。
-        const drawSource = MERGE_MODE ? (getMergeWorkImage(row) || row.image) : row.image;
+        // C1：sourceOverride 是擦掉 Marker 列后的样本图，避免成品里出现重复 Marker。
+        const drawSource = sourceOverride || (MERGE_MODE ? (getMergeWorkImage(row) || row.image) : row.image);
         regions.forEach((region, index) => {
           const dx = baseX + index * laneWidth;
           // 即使是自动判定的"空泳道"也必须照常画原图内容：
@@ -3435,6 +3484,39 @@
             ctx.drawImage(drawSource, region.x, region.y, region.w, region.h, dx, drawY, laneWidth, drawHeight);
           }
         });
+        ctx.restore();
+        return true;
+      }
+
+      // C1：把原图里选中的 Marker 那一列单独裁出来，画到 kDa 刻度右侧的独立列。
+      // 纵向必须用与样本区同一套 contain 绘制框（drawBox），否则 Marker 条带会和刻度错位。
+      // 返回 Marker 列在原图的中心比例，供样本区遮掉重复 Marker 使用。
+      function markerLaneSource(row) {
+        const candidate = markerLaneCandidate(row);
+        if (!candidate || !row.image || !row.crop) return null;
+        const crop = clampCrop(row, row.crop);
+        const sampleDx = Number(row.sampleDx) || 0;
+        const shifted = clampCrop(row, { ...crop, x: crop.x + sampleDx });
+        const sampleShift = sampleDx / Math.max(1, crop.w);
+        const rel = Math.max(0, Math.min(1, candidate.x - sampleShift));
+        return { candidate, crop: shifted, rel };
+      }
+
+      function drawMarkerLane(ctx, row, x, y, width, height, drawBox, markerDy) {
+        const src = markerLaneSource(row);
+        if (!src) return false;
+        const crop = src.crop;
+        const cxPx = crop.x + src.rel * crop.w;
+        const srcW = Math.max(3, Math.min(crop.w * .12, width * crop.h / Math.max(1, drawBox.drawHeight) * .55));
+        const sx = Math.max(0, Math.min(crop.x + crop.w - srcW, cxPx - srcW / 2));
+        const drawSource = MERGE_MODE ? (getMergeWorkImage(row) || row.image) : row.image;
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(x, y, width, height);
+        ctx.clip();
+        ctx.filter = `brightness(${row.brightness}%) contrast(${row.contrast}%) invert(${row.invert ? 100 : 0}%)`;
+        const dy = Number.isFinite(markerDy) ? markerDy : 0;
+        ctx.drawImage(drawSource, sx, crop.y, srcW, crop.h, x, drawBox.drawY + dy, width, drawBox.drawHeight);
         ctx.restore();
         return true;
       }
@@ -3673,7 +3755,10 @@
             }
             ctx.fillText(mwLabel.text, g.left + g.bandWidth + (compact ? 24 : 17), y + rh / 2);
           }
-          const hasImage = drawContainedImage(ctx, row, g.left, y, g.bandWidth, rh);
+          // C1：样本区用“擦掉 Marker 列”的源图，Marker 只在 kDa 刻度旁的独立列出现。
+          const useMarkerLane = MERGE_MODE && g.markerLaneWidth > 0 && !!markerLaneSource(row);
+          const sampleSource = useMarkerLane ? getSampleErasedImage(row) : null;
+          const hasImage = drawContainedImage(ctx, row, g.left, y, g.bandWidth, rh, sampleSource);
           if (!hasImage) {
             ctx.fillStyle = "#f0f3f7";
             ctx.fillRect(g.left, y, g.bandWidth, rh);
@@ -3681,6 +3766,10 @@
             ctx.font = "500 14px Arial, \"Microsoft YaHei\", sans-serif";
             ctx.textAlign = "center";
             ctx.fillText("请上传这一行条带图", g.left + g.bandWidth / 2, y + rh / 2);
+          }
+          if (useMarkerLane && hasImage) {
+            const drawBox = mergeImageDrawBox(row, y, g.bandWidth, rh);
+            drawMarkerLane(ctx, row, g.markerLaneX, y, g.markerLaneWidth, rh, drawBox, Number(row.markerDy) || 0);
           }
           if (state.showBorder && !MERGE_MODE) {
             ctx.strokeStyle = compact ? "#374151" : "#9ca8b9";
@@ -3957,6 +4046,32 @@
         return canvas.toDataURL("image/png");
       }
 
+      // C1：SVG 导出的样本行——用擦掉 Marker 列的源图，只留样本区。
+      function rowPngSampleOnly(row, width, height, scale) {
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(width * scale));
+        canvas.height = Math.max(1, Math.round(height * scale));
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#fff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.setTransform(scale, 0, 0, scale, 0, 0);
+        drawContainedImage(ctx, row, 0, 0, width, height, getSampleErasedImage(row));
+        return canvas.toDataURL("image/png");
+      }
+
+      // C1：SVG 导出的独立 Marker 竖梯列。
+      function markerLanePng(row, width, height, scale, drawBox) {
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(width * scale));
+        canvas.height = Math.max(1, Math.round(height * scale));
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#fff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.setTransform(scale, 0, 0, scale, 0, 0);
+        drawMarkerLane(ctx, row, 0, 0, width, height, drawBox, Number(row.markerDy) || 0);
+        return canvas.toDataURL("image/png");
+      }
+
       function buildSvgText() {
         const rh = effRowHeight();
         const g = geometry();
@@ -4069,7 +4184,16 @@
             parts.push(`<text x="${g.left + g.bandWidth + (compact ? 24 : 17)}" y="${y + rh / 2}" dominant-baseline="middle" font-family="Arial, Microsoft YaHei, sans-serif" font-size="${mwLabel.size}" font-weight="${compact ? 700 : 500}" fill="${compact ? "#111827" : "#657187"}">${xml(mwLabel.text)}</text>`);
           }
           if (row.image) {
-            parts.push(`<image href="${rowPng(row, g.bandWidth, rh, renderScale(600))}" x="${g.left}" y="${y}" width="${g.bandWidth}" height="${rh}"/>`);
+            const svgDrawBox = MERGE_MODE ? mergeImageDrawBox(row, y, g.bandWidth, rh) : null;
+            const sampleHref = (MERGE_MODE && g.markerLaneWidth > 0 && svgDrawBox)
+              ? rowPngSampleOnly(row, g.bandWidth, rh, renderScale(600))
+              : rowPng(row, g.bandWidth, rh, renderScale(600));
+            parts.push(`<image href="${sampleHref}" x="${g.left}" y="${y}" width="${g.bandWidth}" height="${rh}"/>`);
+            // C1：独立 Marker 竖梯列，画在 kDa 数字右侧
+            if (MERGE_MODE && g.markerLaneWidth > 0 && svgDrawBox && markerLaneSource(row)) {
+              const markerHref = markerLanePng(row, g.markerLaneWidth, rh, renderScale(600), svgDrawBox);
+              parts.push(`<image href="${markerHref}" x="${g.markerLaneX}" y="${y}" width="${g.markerLaneWidth}" height="${rh}"/>`);
+            }
           } else {
             parts.push(`<rect x="${g.left}" y="${y}" width="${g.bandWidth}" height="${rh}" fill="#f0f3f7"/>`);
           }
