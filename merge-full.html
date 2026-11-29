@@ -655,7 +655,7 @@
         <div class="merge-step"><b>1</b><span><strong>上传 Merge 图</strong><small>整张膜，含 Marker + 样本条带</small></span></div>
         <div class="merge-step"><b>2</b><span><strong>框选裁剪</strong><small>抽出 Marker + 样本区域，可多次</small></span></div>
         <div class="merge-step"><b>3</b><span><strong>图像调整</strong><small>拉直、黑白反相、白背景展平</small></span></div>
-        <div class="merge-step"><b>4</b><span><strong>定位通道</strong><small>Marker 上下、样本左右，粗定位 + 手调</small></span></div>
+        <div class="merge-step"><b>4</b><span><strong>固定刻度</strong><small>左侧 190–20 kDa 预设刻度，无需识别/校正</small></span></div>
         <div class="merge-step"><b>5</b><span><strong>生成行并累加</strong><small>填分子量与样本名，多行往下累加</small></span></div>
       </div>
 
@@ -1616,7 +1616,7 @@
           // （拖尾/噪声被误判），此时保留全部条带，避免自动识别失败退回默认道数。
           if (filtered.length) bands = filtered;
         }
-        // Merge 模式：Marker 梯自动识别逻辑已彻底删除，左侧 kDa 刻度使用固定预设均匀分布。
+        // Merge 模式：Marker 梯自动识别逻辑已彻底删除，左侧 kDa 刻度使用固定非线性预设位置。
         if (!bands.length) return { left: 0, right: width, centerY: Math.round((bandRow + 0.5) * height / sampleH), count: 0, boxes: [], laneCount: 0, laneCenters: [], emptyLanes: [] };
         const scaleX = width / sampleW;
         const boxes = bands.map((item) => ({
@@ -2420,7 +2420,10 @@
         const row = {
           id: ++idCounter,
           rowKey: newRowKey(),
-          name: file.name.replace(/\.[^.]+$/, "") || `Protein ${idCounter}`,
+          // Merge 整膜模式：文件名里的 ".tiff_merge_(16bit)" 是导出后缀，不应显示在右侧抗体名。
+          name: (MERGE_MODE
+            ? file.name.replace(/\.[^.]+$/, "").replace(/^(.+?)\.tiff.*$/i, "$1")
+            : file.name.replace(/\.[^.]+$/, "")) || `Protein ${idCounter}`,
           mw: "",
           role: "target",
           membraneId: "",
@@ -3667,7 +3670,7 @@
             values.forEach((value, i) => {
               const rel = PRESET_MW_POS[i] != null ? PRESET_MW_POS[i] : (i / (values.length - 1));
               const tickY = Math.max(axisTop, Math.min(axisBottom, y + rel * rh));
-              parts.push(`<text data-role="marker-tick" x="${g.markerAxisX + 1}" y="${tickY}" text-anchor="end" dominant-baseline="middle" font-family="Arial, sans-serif" font-size="${mwSize}" fill="#111827">${value}</text>`);
+              parts.push(`<text data-role="marker-tick" data-label="${value}" x="${g.markerAxisX + 1}" y="${tickY}" text-anchor="end" dominant-baseline="middle" font-family="Arial, sans-serif" font-size="${mwSize}" fill="#111827">${value}</text>`);
               parts.push(`<line x1="${g.markerAxisX + 2}" y1="${tickY}" x2="${g.markerAxisX + 8}" y2="${tickY}" stroke="#111827"/>`);
             });
           }
@@ -5302,22 +5305,43 @@
         paintQuantCanvas();
       }
 
+      // Merge 模式：灰度定量画布也必须显示「已裁剪的整张膜」，而不是整张黑底原图。
+      // 标准模式保持原有整图行为，避免影响图2。
+      function quantViewBox() {
+        if (!quantView) return { x: 0, y: 0, w: 1, h: 1 };
+        if (!MERGE_MODE || !quantView.row.crop) {
+          return { x: 0, y: 0, w: quantView.decoded.width, h: quantView.decoded.height };
+        }
+        return clampCrop(quantView.row, quantView.row.crop);
+      }
+
+      function quantToCanvas(x, y) {
+        const box = quantViewBox();
+        return { x: (x - box.x) * quantView.scale, y: (y - box.y) * quantView.scale };
+      }
+
+      function quantFromCanvas(canvasX, canvasY) {
+        const box = quantViewBox();
+        return { x: canvasX / quantView.scale + box.x, y: canvasY / quantView.scale + box.y };
+      }
+
       function quantResizeHandlePoint() {
         if (!quantView || !$("#quantManualDetails").open) return null;
         const roi = selectedQuantRoi();
         if (!roi) return null;
-        return { x: (roi.x + roi.w) * quantView.scale, y: (roi.y + roi.h) * quantView.scale };
+        return quantToCanvas(roi.x + roi.w, roi.y + roi.h);
       }
 
       function paintQuantCanvas() {
         if (!quantView) return;
         const { row, decoded } = quantView;
         const canvas = $("#quantCanvas");
+        const box = quantViewBox();
         const maxWidth = 1000;
         const maxHeight = 620;
-        const scale = Math.min(maxWidth / decoded.width, maxHeight / decoded.height, 1);
-        canvas.width = Math.max(1, Math.round(decoded.width * scale));
-        canvas.height = Math.max(1, Math.round(decoded.height * scale));
+        const scale = Math.min(maxWidth / Math.max(1, box.w), maxHeight / Math.max(1, box.h), 2);
+        canvas.width = Math.max(1, Math.round(box.w * scale));
+        canvas.height = Math.max(1, Math.round(box.h * scale));
         quantView.scale = scale;
         applyQuantZoom();
         const ctx = canvas.getContext("2d");
@@ -5326,16 +5350,18 @@
         const entry = state.quant.rois[row.rowKey];
         const invertedPreview = (entry?.polarity || $("#quantPolarity").value) === "bright";
         ctx.filter = invertedPreview ? "invert(1)" : "none";
-        ctx.drawImage(row.image, 0, 0, canvas.width, canvas.height);
+        ctx.drawImage(row.image, box.x, box.y, box.w, box.h, 0, 0, canvas.width, canvas.height);
         ctx.filter = "none";
         if (quantGuide?.active && Number.isFinite(quantGuide.y)) {
-          const crop = row.crop ? fitAspectCrop(row, row.crop) : { x: 0, y: 0, w: decoded.width, h: decoded.height };
+          const guideY = quantToCanvas(box.x, quantGuide.y).y;
+          const left = quantToCanvas(box.x, quantGuide.y).x;
+          const right = quantToCanvas(box.x + box.w, quantGuide.y).x;
           ctx.strokeStyle = "#ffd43b";
           ctx.lineWidth = 3;
           ctx.setLineDash([10, 6]);
           ctx.beginPath();
-          ctx.moveTo(crop.x * scale, quantGuide.y * scale);
-          ctx.lineTo((crop.x + crop.w) * scale, quantGuide.y * scale);
+          ctx.moveTo(left, guideY);
+          ctx.lineTo(right, guideY);
           ctx.stroke();
           ctx.setLineDash([]);
         }
@@ -5344,15 +5370,18 @@
         const selectedType = $("#quantRoiType").value;
         entry.lanes.forEach((lane, laneIndex) => ["background", "band"].forEach((type) => {
           const roi = lane[type];
+          const p = quantToCanvas(roi.x, roi.y);
+          const rw = roi.w * quantView.scale;
+          const rh = roi.h * quantView.scale;
           ctx.strokeStyle = type === "band" ? "#ffd43b" : "#35c9ff";
           ctx.lineWidth = laneIndex === selectedLane && type === selectedType ? 4 : 2;
-          ctx.strokeRect(roi.x * scale, roi.y * scale, roi.w * scale, roi.h * scale);
+          ctx.strokeRect(p.x, p.y, rw, rh);
           if (type === "band" && $("#quantShowLaneNumbers")?.checked) {
             ctx.fillStyle = "rgba(0,0,0,.65)";
-            ctx.fillRect(roi.x * scale, roi.y * scale, 34, 22);
+            ctx.fillRect(p.x, p.y, 34, 22);
             ctx.fillStyle = "#fff";
             ctx.font = "700 14px Arial, sans-serif";
-            ctx.fillText(String(laneIndex + 1), roi.x * scale + 10, roi.y * scale + 16);
+            ctx.fillText(String(laneIndex + 1), p.x + 10, p.y + 16);
           }
         }));
         const handle = quantResizeHandlePoint();
@@ -8421,8 +8450,9 @@
         const rect = event.currentTarget.getBoundingClientRect();
         const canvasX = (event.clientX - rect.left) * event.currentTarget.width / rect.width;
         const canvasY = (event.clientY - rect.top) * event.currentTarget.height / rect.height;
-        const x = canvasX / quantView.scale;
-        const y = canvasY / quantView.scale;
+        const sourcePoint = quantFromCanvas(canvasX, canvasY);
+        const x = sourcePoint.x;
+        const y = sourcePoint.y;
         const handle = quantResizeHandlePoint();
         if (handle && Math.abs(canvasX - handle.x) <= 9 && Math.abs(canvasY - handle.y) <= 9) {
           quantResize = { pointerId: event.pointerId, startX: x, startY: y, start: { ...selectedQuantRoi() } };
@@ -8456,8 +8486,12 @@
       $("#quantCanvas").addEventListener("pointermove", (event) => {
         if (quantResize?.pointerId === event.pointerId) {
           const rect = event.currentTarget.getBoundingClientRect();
-          const x = (event.clientX - rect.left) * event.currentTarget.width / rect.width / quantView.scale;
-          const y = (event.clientY - rect.top) * event.currentTarget.height / rect.height / quantView.scale;
+          const sourcePoint = quantFromCanvas(
+            (event.clientX - rect.left) * event.currentTarget.width / rect.width,
+            (event.clientY - rect.top) * event.currentTarget.height / rect.height
+          );
+          const x = sourcePoint.x;
+          const y = sourcePoint.y;
           const roi = selectedQuantRoi();
           roi.w = Math.max(2, Math.min(quantView.decoded.width - roi.x, Math.round(quantResize.start.w + x - quantResize.startX)));
           roi.h = Math.max(2, Math.min(quantView.decoded.height - roi.y, Math.round(quantResize.start.h + y - quantResize.startY)));
@@ -8468,7 +8502,11 @@
         }
         if (quantGuide?.active && quantGuide.pointerId === event.pointerId) {
           const rect = event.currentTarget.getBoundingClientRect();
-          const y = (event.clientY - rect.top) * event.currentTarget.height / rect.height / quantView.scale;
+          const sourcePoint = quantFromCanvas(
+            (event.clientX - rect.left) * event.currentTarget.width / rect.width,
+            (event.clientY - rect.top) * event.currentTarget.height / rect.height
+          );
+          const y = sourcePoint.y;
           quantGuide.y = Math.max(0, Math.min(quantView.decoded.height, y));
           paintQuantCanvas();
           return;
@@ -8476,8 +8514,12 @@
         if (!quantDrag || quantDrag.pointerId !== event.pointerId) return;
         const roi = selectedQuantRoi();
         const rect = event.currentTarget.getBoundingClientRect();
-        const x = (event.clientX - rect.left) * event.currentTarget.width / rect.width / quantView.scale;
-        const y = (event.clientY - rect.top) * event.currentTarget.height / rect.height / quantView.scale;
+        const sourcePoint = quantFromCanvas(
+          (event.clientX - rect.left) * event.currentTarget.width / rect.width,
+          (event.clientY - rect.top) * event.currentTarget.height / rect.height
+        );
+        const x = sourcePoint.x;
+        const y = sourcePoint.y;
         roi.x = x - quantDrag.dx;
         roi.y = y - quantDrag.dy;
         clampQuantRoi(roi);
