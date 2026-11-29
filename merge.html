@@ -759,7 +759,7 @@
             <span class="status" id="previewStatus">已在本地渲染</span>
             <button class="button small" id="resetLabelOffsets" type="button" title="清除所有泳道标签的手动拖动位置，恢复自动排版">重置标签位置</button>
           </div>
-          <div class="drag-hint" id="labelDragHint">拖动标签 = 左右微调（上下已锁定）｜按住 Shift 拖动 或 拖空白处 = 整体平移所有标签</div>
+          <div class="drag-hint" id="labelDragHint">拖动标签 = 上下微调（左右已锁定）｜按住 Shift 拖动 或 拖空白处 = 整体平移所有标签｜Marker 刻度可单条上下拖动</div>
           <section class="control-block row-editor-block" id="rowEditorBlock">
             <div class="control-title"><h3>条带行</h3><span class="step">2</span></div>
             <input id="multiFile" type="file" accept=".png,.jpg,.jpeg,.webp,.bmp,.tif,.tiff,image/png,image/jpeg,image/webp,image/bmp,image/tiff" multiple hidden>
@@ -773,7 +773,7 @@
             </div>
           </section>
           <div class="canvas-stage">
-            <div class="figure-paper"><canvas id="figureCanvas" role="img" aria-label="Western blot 组图预览" title="拖动标签左右微调；按住 Shift 或拖空白处整体平移"></canvas></div>
+            <div class="figure-paper"><canvas id="figureCanvas" role="img" aria-label="Western blot 组图预览" title="拖动标签上下微调；Marker 刻度可单条上下拖；按住 Shift 或拖空白处整体平移"></canvas></div>
           </div>
           <div class="export-bar">
             <div class="export-stack">
@@ -1117,7 +1117,7 @@
       let editorHoverLaneLabel = -1;
       let editorHoverRowLabel = -1;
       let rowLabelDrag = null;
-      let markerAxisDrag = null;
+      let markerTickDrag = null;
       const cancelStudioAnchorRestore = () => { shouldRestoreStudioAnchor = false; };
       window.addEventListener("wheel", cancelStudioAnchorRestore, { once: true, passive: true });
       window.addEventListener("touchstart", cancelStudioAnchorRestore, { once: true, passive: true });
@@ -1223,6 +1223,7 @@
           crop: row.crop ? { ...row.crop } : null,
           splices: [...(row.splices || [])],
           markerCandidates: Array.isArray(row.markerCandidates) ? row.markerCandidates.map((item) => ({ ...item, bands: Array.isArray(item.bands) ? item.bands.slice() : [] })) : [],
+          markerTickDys: Array.isArray(row.markerTickDys) ? row.markerTickDys.slice() : [],
         };
       }
 
@@ -2739,6 +2740,7 @@
           markerIndex: -1,
           markerBands: [],
           markerDy: 0,
+          markerTickDys: [],
           sampleDx: 0,
           bytes: file.size,
           objectUrl: src
@@ -2752,7 +2754,7 @@
       }
 
       function blankRow() {
-        return { id: ++idCounter, rowKey: newRowKey(), name: `Protein ${idCounter}`, mw: "", role: "target", membraneId: "", nonAdjacent: false, splices: [], markerCandidates: [], markerIndex: -1, markerBands: [], markerDy: 0, sampleDx: 0, sourceFile: null, sourceName: "", sourceType: "", sourceBytes: 0, sourceLastModified: 0, sourceSha256: "", src: "", image: null, enhanced: null, crop: null, brightness: 100, contrast: 100, backgroundClean: 0, rotation: 0, invert: false, bytes: 0, objectUrl: null };
+        return { id: ++idCounter, rowKey: newRowKey(), name: `Protein ${idCounter}`, mw: "", role: "target", membraneId: "", nonAdjacent: false, splices: [], markerCandidates: [], markerIndex: -1, markerBands: [], markerDy: 0, markerTickDys: [], sampleDx: 0, sourceFile: null, sourceName: "", sourceType: "", sourceBytes: 0, sourceLastModified: 0, sourceSha256: "", src: "", image: null, enhanced: null, crop: null, brightness: 100, contrast: 100, backgroundClean: 0, rotation: 0, invert: false, bytes: 0, objectUrl: null };
       }
 
       function demoStrip(intensities, seed) {
@@ -3685,7 +3687,8 @@
               const rel = MERGE_MODE
                 ? markerTickRel(row, i)
                 : (values.length > 1 ? i / (values.length - 1) : 0.5);
-              const tickY = Math.max(axisTop, Math.min(axisBottom, drawBox.drawY + rel * drawBox.drawHeight + (Number(row.markerDy) || 0)));
+              const tickDy = Number(row.markerTickDys?.[i]) || 0;
+              const tickY = Math.max(axisTop, Math.min(axisBottom, drawBox.drawY + rel * drawBox.drawHeight + (Number(row.markerDy) || 0) + tickDy));
               const mwLabel = fittedLabel(value, g.markerAxisX + 46, mwSize, 500);
               let labelY = tickY;
               if (labelY - lastTickLabelY < mwSize + 3) labelY = Math.min(axisBottom, lastTickLabelY + mwSize + 3);
@@ -4052,7 +4055,8 @@
             let lastTickLabelY = -Infinity;
             values.forEach((value, i) => {
               const rel = markerTickRel(row, i);
-              const tickY = Math.max(axisTop, Math.min(axisBottom, drawBox.drawY + rel * drawBox.drawHeight + (Number(row.markerDy) || 0)));
+              const tickDy = Number(row.markerTickDys?.[i]) || 0;
+              const tickY = Math.max(axisTop, Math.min(axisBottom, drawBox.drawY + rel * drawBox.drawHeight + (Number(row.markerDy) || 0) + tickDy));
               let labelY = tickY;
               if (labelY - lastTickLabelY < mwSize + 3) labelY = Math.min(axisBottom, lastTickLabelY + mwSize + 3);
               lastTickLabelY = labelY;
@@ -7204,6 +7208,7 @@
             markerIndex: Number.isInteger(row.markerIndex) ? row.markerIndex : -1,
             markerBands: Array.isArray(row.markerBands) ? row.markerBands.slice() : [],
             markerDy: Number.isFinite(row.markerDy) ? row.markerDy : 0,
+            markerTickDys: Array.isArray(row.markerTickDys) ? row.markerTickDys.map((v) => (Number.isFinite(v) ? v : 0)) : [],
             sampleDx: Number.isFinite(row.sampleDx) ? row.sampleDx : 0,
             crop: row.crop ? { ...row.crop } : null,
             brightness: row.brightness,
@@ -7413,6 +7418,7 @@
             markerIndex: Number.isInteger(row.markerIndex) && row.markerIndex >= -1 ? row.markerIndex : -1,
             markerBands: Array.isArray(row.markerBands) ? row.markerBands.map((value) => finiteInRange(value, 0, 1, "Marker 条带位置")) : [],
             markerDy: finiteInRange(row.markerDy ?? 0, -100, 100, "Marker 上下微调"),
+            markerTickDys: Array.isArray(row.markerTickDys) ? row.markerTickDys.map((v) => finiteInRange(v, -200, 200, "单条 Marker 刻度位移")) : [],
             sampleDx: finiteInRange(row.sampleDx ?? 0, -100, 100, "样本左右校准"),
             crop: row.crop,
             brightness: finiteInRange(row.brightness, 50, 160, "亮度"),
@@ -8264,17 +8270,36 @@
         return best;
       }
 
-      // 命中左侧 kDa 刻度区（Merge 模式专用）：拖动可整体上移/下移当前行刻度
-      function figureMarkerAxisAt(point) {
-        if (!MERGE_MODE || !geometry().showMarkerAxis || !state.rows.length) return -1;
+      // 命中左侧 kDa 刻度（Merge 模式专用）：返回 { row, tick }，只挪动被点中的那一条。
+      // 命中判定与绘制共用同一套公式：contain 绘制框 + 行级 markerDy + 逐刻度 markerTickDys。
+      function figureMarkerTickAt(point) {
+        if (!MERGE_MODE || !geometry().showMarkerAxis || !state.rows.length) return null;
         const g = geometry();
-        if (point.x < 4 || point.x > g.markerAxisX + 12) return -1;
+        if (point.x < 4 || point.x > g.markerAxisX + 14) return null;
         const rh = effRowHeight();
+        const axisTopPad = 4;
+        const mwSize = Math.max(9, Math.min(state.labelSize, Math.floor(Math.max(1, rh - 8) / Math.max(1, PRESET_MW.length)) - 1));
         for (let index = 0; index < state.rows.length; index += 1) {
-          const top = g.top + index * (rh + state.rowGap);
-          if (point.y >= top && point.y <= top + rh) return index;
+          const row = state.rows[index];
+          const y = g.top + index * (rh + state.rowGap);
+          const axisTop = y + axisTopPad;
+          const axisBottom = y + rh - axisTopPad;
+          const drawBox = mergeImageDrawBox(row, y, g.bandWidth, rh);
+          let lastTickLabelY = -Infinity;
+          for (let i = 0; i < PRESET_MW.length; i += 1) {
+            const rel = markerTickRel(row, i);
+            const tickDy = Number(row.markerTickDys?.[i]) || 0;
+            const tickY = Math.max(axisTop, Math.min(axisBottom, drawBox.drawY + rel * drawBox.drawHeight + (Number(row.markerDy) || 0) + tickDy));
+            let labelY = tickY;
+            if (labelY - lastTickLabelY < mwSize + 3) labelY = Math.min(axisBottom, lastTickLabelY + mwSize + 3);
+            lastTickLabelY = labelY;
+            const hitRadius = Math.max(9, mwSize * 0.9);
+            if (Math.abs(point.y - labelY) <= hitRadius || Math.abs(point.y - tickY) <= hitRadius) {
+              return { row: index, tick: i };
+            }
+          }
         }
-        return -1;
+        return null;
       }
 
       // 命中条带右侧抗体名称标签（Merge 模式专用，可上下/左右拖动）
@@ -8299,68 +8324,103 @@
         return best;
       }
 
-      // 记录所有标签当前位移，用于整体平移（保留相对位置）
+      // 记录所有标签当前位移，用于整体平移（泳道标签、抗体名、逐条 kDa 刻度都跟随）
       function snapshotAllLabelOffsets() {
         const count = totalSamples();
         normalizeLabelOffsets(count);
-        return Array.from({ length: count }, (_, index) => ({ ...labelOffset(index) }));
+        const rowCount = state.rows.length || 1;
+        const rowDy = Array.isArray(state.rowLabelOffsets) ? state.rowLabelOffsets.slice() : [];
+        const rowDx = Array.isArray(state.rowLabelDxOffsets) ? state.rowLabelDxOffsets.slice() : [];
+        while (rowDy.length < rowCount) rowDy.push(0);
+        while (rowDx.length < rowCount) rowDx.push(0);
+        return {
+          lanes: Array.from({ length: count }, (_, index) => ({ ...labelOffset(index) })),
+          rowDy: rowDy.slice(0, rowCount),
+          rowDx: rowDx.slice(0, rowCount),
+          tickDy: state.rows.map((row) => Array.isArray(row.markerTickDys) ? row.markerTickDys.slice() : []),
+        };
       }
 
       figureCanvas.addEventListener("pointerdown", (event) => {
         const point = figurePoint(event);
         const g = geometry();
-        // 命中左侧 kDa 刻度 => 拖动当前行刻度（短横和文字一起移动）
-        const markerAxis = figureMarkerAxisAt(point);
-        if (markerAxis >= 0) {
-          markerAxisDrag = { index: markerAxis, start: point, originDy: Number(state.rows[markerAxis].markerDy) || 0 };
-          event.preventDefault();
-          figureCanvas.setPointerCapture(event.pointerId);
-          figureCanvas.style.cursor = "grabbing";
-          return;
-        }
-        // 命中条带右侧抗体名称 => 上下/左右拖动
+        // Shift 或点在空白处：整体平移所有标签（上下左右都跟随），优先于单个命中。
+        const markerTick = figureMarkerTickAt(point);
         const rowLabel = figureRowLabelAt(point);
-        if (rowLabel >= 0) {
-          rowLabelDrag = { index: rowLabel, start: point, originDy: rowLabelDy(rowLabel), originDx: rowLabelDx(rowLabel) };
+        const laneHit = figureLaneLabelAt(point);
+        if (event.shiftKey || (markerTick === null && rowLabel < 0 && laneHit < 0)) {
+          const origins = snapshotAllLabelOffsets();
+          labelDrag = {
+            lane: laneHit >= 0 ? laneHit : 0,
+            whole: true,
+            start: point,
+            origin: origins.lanes[laneHit >= 0 ? laneHit : 0],
+            origins,
+          };
           event.preventDefault();
           figureCanvas.setPointerCapture(event.pointerId);
           figureCanvas.style.cursor = "grabbing";
           return;
         }
-        const lane = figureLaneLabelAt(point);
-        const wholeMode = event.shiftKey || lane < 0; // Shift 或点在空白处 => 整体平移
-        event.preventDefault();
+        // 命中左侧某个 kDa 刻度 => 只挪动这一条（其它刻度不动）
+        if (markerTick) {
+          const row = state.rows[markerTick.row];
+          markerTickDrag = {
+            row: markerTick.row,
+            tick: markerTick.tick,
+            start: point,
+            originDy: Number(row?.markerTickDys?.[markerTick.tick]) || 0,
+          };
+          event.preventDefault();
+          figureCanvas.setPointerCapture(event.pointerId);
+          figureCanvas.style.cursor = "grabbing";
+          return;
+        }
+        // 命中条带右侧抗体名称 => 只做上下微调，左右锁定
+        if (rowLabel >= 0) {
+          rowLabelDrag = { index: rowLabel, start: point, originDy: rowLabelDy(rowLabel) };
+          event.preventDefault();
+          figureCanvas.setPointerCapture(event.pointerId);
+          figureCanvas.style.cursor = "grabbing";
+          return;
+        }
+        // 泳道标签命中：单个标签只做上下微调，左右锁定
+        const lane = laneHit;
         const origins = snapshotAllLabelOffsets();
         labelDrag = {
-          lane: lane >= 0 ? lane : 0,
-          whole: wholeMode,
+          lane,
+          whole: false,
           start: point,
-          origin: origins[lane >= 0 ? lane : 0],
+          origin: origins.lanes[lane],
           origins,
         };
+        event.preventDefault();
         figureCanvas.setPointerCapture(event.pointerId);
         figureCanvas.style.cursor = "grabbing";
       });
       figureCanvas.addEventListener("pointermove", (event) => {
         const point = figurePoint(event);
-        // 抗体名称标签拖动：上下 + 左右
+        // 抗体名称标签拖动：只上下微调，左右锁定
         if (rowLabelDrag) {
           state.rowLabelOffsets[rowLabelDrag.index] = rowLabelDrag.originDy + (point.y - rowLabelDrag.start.y);
-          state.rowLabelDxOffsets[rowLabelDrag.index] = rowLabelDrag.originDx + (point.x - rowLabelDrag.start.x);
           requestRender();
           return;
         }
-        // 左侧刻度拖动：直接改当前行 markerDy（成品像素，1:1 跟手）
-        if (markerAxisDrag) {
-          const row = state.rows[markerAxisDrag.index];
-          if (row) row.markerDy = markerAxisDrag.originDy + (point.y - markerAxisDrag.start.y);
+        // 单个 kDa 刻度拖动：只改这一条的 dy，其它刻度与行级 markerDy 不动
+        if (markerTickDrag) {
+          const row = state.rows[markerTickDrag.row];
+          if (row) {
+            if (!Array.isArray(row.markerTickDys)) row.markerTickDys = [];
+            row.markerTickDys[markerTickDrag.tick] = markerTickDrag.originDy + (point.y - markerTickDrag.start.y);
+          }
           requestRender();
           return;
         }
         if (!labelDrag) {
           const laneAt = figureLaneLabelAt(point);
           const rowAt = figureRowLabelAt(point);
-          figureCanvas.style.cursor = (laneAt >= 0 || rowAt >= 0) ? "grab" : "move";
+          const tickAt = figureMarkerTickAt(point);
+          figureCanvas.style.cursor = (laneAt >= 0 || rowAt >= 0 || tickAt) ? "grab" : "move";
           // Merge 模式：高亮命中的标签
           if (MERGE_MODE) {
             if (editorHoverLaneLabel !== laneAt || editorHoverRowLabel !== rowAt) {
@@ -8374,16 +8434,25 @@
         const deltaX = point.x - labelDrag.start.x;
         const deltaY = point.y - labelDrag.start.y;
         if (labelDrag.whole) {
-          // 整体平移：所有标签加同一增量，保留彼此相对位置
-          labelDrag.origins.forEach((origin, index) => {
+          // 整体平移：泳道标签、抗体名、每条 kDa 刻度都加同一增量，保留彼此相对位置
+          labelDrag.origins.lanes.forEach((origin, index) => {
             state.labelOffsets[index] = { dx: origin.dx + deltaX, dy: origin.dy + deltaY };
           });
+          labelDrag.origins.rowDy.forEach((origin, index) => {
+            state.rowLabelOffsets[index] = origin + deltaY;
+          });
+          labelDrag.origins.rowDx.forEach((origin, index) => {
+            state.rowLabelDxOffsets[index] = origin + deltaX;
+          });
+          state.rows.forEach((row, rowIndex) => {
+            const origins = labelDrag.origins.tickDy[rowIndex] || [];
+            row.markerTickDys = PRESET_MW.map((_, tick) => (Number(origins[tick]) || 0) + deltaY);
+          });
         } else {
-          // 单个标签：Merge 模式允许自由 2D 拖动（左右+上下微调），标准模式锁定 dy
-          const allowDy = MERGE_MODE;
+          // 单个泳道标签：只上下微调，左右锁定
           state.labelOffsets[labelDrag.lane] = {
-            dx: labelDrag.origin.dx + deltaX,
-            dy: allowDy ? labelDrag.origin.dy + deltaY : labelDrag.origin.dy,
+            dx: labelDrag.origin.dx,
+            dy: labelDrag.origin.dy + deltaY,
           };
         }
         requestRender();
@@ -8399,13 +8468,13 @@
           toast("抗体名称位置已微调");
           return;
         }
-        if (markerAxisDrag) {
+        if (markerTickDrag) {
           if (figureCanvas.hasPointerCapture(event.pointerId)) figureCanvas.releasePointerCapture(event.pointerId);
-          markerAxisDrag = null;
+          markerTickDrag = null;
           figureCanvas.style.cursor = "default";
           markDirty();
           requestRender();
-          toast("Marker 刻度已上下微调");
+          toast("单条 Marker 刻度已上下微调");
           return;
         }
         if (!labelDrag) return;
@@ -8415,10 +8484,10 @@
         figureCanvas.style.cursor = "default";
         markDirty();
         requestRender();
-        toast(wasWhole ? "所有标签已整体平移" : "泳道标签左右位置已微调");
+        toast(wasWhole ? "所有标签已整体平移" : "泳道标签上下位置已微调");
       }
       figureCanvas.addEventListener("pointerup", finishLabelDrag);
-      figureCanvas.addEventListener("pointercancel", (event) => { if (labelDrag || rowLabelDrag || markerAxisDrag) finishLabelDrag(event); });
+      figureCanvas.addEventListener("pointercancel", (event) => { if (labelDrag || rowLabelDrag || markerTickDrag) finishLabelDrag(event); });
       figureCanvas.addEventListener("pointerleave", () => { if (!labelDrag) figureCanvas.style.cursor = "default"; });
       editorCanvas.addEventListener("keydown", (event) => {
         const row = editorRow();
@@ -8834,11 +8903,13 @@
       $("#resetLabelOffsets").addEventListener("click", () => {
         const hadLane = state.labelOffsets?.some((item) => item && (item.dx || item.dy));
         const hadRow = state.rowLabelOffsets?.some((v) => Number.isFinite(v) && v !== 0)
-          || state.rowLabelDxOffsets?.some((v) => Number.isFinite(v) && v !== 0);
+          || state.rowLabelDxOffsets?.some((v) => Number.isFinite(v) && v !== 0)
+          || state.rows.some((row) => (row.markerTickDys || []).some((v) => Number.isFinite(v) && v !== 0));
         if (!hadLane && !hadRow) return toast("标签都在自动位置，无需重置");
         state.labelOffsets = [];
         state.rowLabelOffsets = [];
         state.rowLabelDxOffsets = [];
+        state.rows.forEach((row) => { row.markerTickDys = []; });
         normalizeLabelOffsets(totalSamples());
         markDirty();
         requestRender();
