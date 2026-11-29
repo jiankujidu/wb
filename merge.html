@@ -3233,6 +3233,9 @@
       // 标签/编号对齐到该膜真实识别出的条带中心；没有识别结果时退回等宽泳道中心。
       function laneCenterX(lane, laneWidth, g) {
         const fallback = g.left + (lane + 0.5) * laneWidth;
+        // Merge 模式：整膜按泳道均分显示，标签/编号统一用均匀泳道中心。
+        // 真实条带检测中心间距不均（照片条带聚簇），直接用会让旋转标签重叠错乱。
+        if (MERGE_MODE) return fallback;
         const count = totalSamples();
         const row = state.rows.find((item) => item.image && item.crop && item.band
           && Array.isArray(item.band.laneCenters) && item.band.laneCenters.length === count
@@ -3501,12 +3504,6 @@
             const usableH = Math.max(1, axisBottom - axisTop);
             // 行高足够时全画 8 个；极矮时抽稀（标准版/极端缩放下才触发）
             const mwSize = Math.max(9, Math.min(baseMwSize, Math.floor(usableH / Math.max(1, values.length)) - 1));
-            ctx.strokeStyle = "#111827";
-            ctx.lineWidth = 1;
-            ctx.beginPath();
-            ctx.moveTo(g.markerAxisX + 2, axisTop);
-            ctx.lineTo(g.markerAxisX + 2, axisBottom);
-            ctx.stroke();
             values.forEach((value, i) => {
               // Merge：按 A2 点选 Marker 的真实条带位置；标准版：均匀
               const rel = MERGE_MODE
@@ -3870,8 +3867,7 @@
             const axisTop = y + 4, axisBottom = y + rh - 4;
             const usableH = Math.max(1, axisBottom - axisTop);
             const mwSize = Math.max(9, Math.min(state.labelSize, Math.floor(usableH / values.length) - 1));
-            // A2：按点选 Marker 的真实条带位置与上下微调绘制刻度
-            parts.push(`<line x1="${g.markerAxisX + 2}" y1="${axisTop}" x2="${g.markerAxisX + 2}" y2="${axisBottom}" stroke="#111827"/>`);
+            // A2：按点选 Marker 的真实条带位置与上下微调绘制刻度（无贯穿轴线，与目标图一致）
             values.forEach((value, i) => {
               const rel = markerTickRel(row, i);
               const tickY = Math.max(axisTop, Math.min(axisBottom, y + rel * rh));
