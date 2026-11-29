@@ -745,6 +745,11 @@
               <label class="toggle"><input id="showLanes" type="checkbox" disabled> 显示泳道编号</label>
               <label class="toggle"><input id="showBorder" type="checkbox" checked> 显示条带区域边框</label>
             </div>
+            <div id="markerBandsField" class="marker-bands-field">
+              <label class="caption" for="markerBandsInput">Marker 条带（kDa）</label>
+              <input id="markerBandsInput" type="text" spellcheck="false" value="190,135,100,70,45,40,30,20" placeholder="例如：190，135，100 70 45 40 30 20">
+              <p class="field-help" id="markerBandsHelp">逗号、中文逗号或空格分隔；自动忽略非法值并去重，最多 24 条。留空恢复默认条带。</p>
+            </div>
           </section>
         </aside>
 
@@ -811,7 +816,7 @@
             <label class="caption" style="margin:0">各泳道样本名称</label>
             <div class="lane-name-grid" id="laneNameGrid"></div>
             <button class="button small" id="useBandCount" type="button" hidden></button>
-            <p class="field-help">泳道名称会显示在对应泳道上方；左侧 Marker 刻度轴按点选的 Marker 自动对齐预设 kDa 梯度（190/135/100/70/45/40/30/20）。改完点"应用分组与标签"。<span class="lane-version">新版</span></p>
+            <p class="field-help">泳道名称会显示在对应泳道上方；左侧 Marker 刻度轴按点选的 Marker 自动对齐「版式细节 · Marker 条带」里输入的 kDa 梯度。改完点"应用分组与标签"。<span class="lane-version">新版</span></p>
           </div>
         </section>
       </div>
@@ -1039,11 +1044,72 @@
       // Merge 整膜模式：上传后自动进入裁剪编辑器，让用户在整张膜上框选 Marker + 样本。
       // 图2 的全部功能仍是原版代码，这里只增加"上传即裁剪"的 Merge 处理方式。
       const MERGE_MODE = true;
-      // Merge 模式 A2 预设 kDa 梯度（不依赖用户输入），用于左侧 Marker 刻度轴与画布渲染。
-      // PRESET_MW_POS 是每个刻度在行高内的相对纵向位置（0=顶,1=底），按真实 WB Marker 迁移率非线性分布：
-      // 高分子量(190/135/100)靠上且密集，低分子量(30/20)靠下，中间 70/45/40 依次拉开。
-      const PRESET_MW = [190, 135, 100, 70, 45, 40, 30, 20];
-      const PRESET_MW_POS = [0.055, 0.115, 0.17, 0.32, 0.52, 0.60, 0.74, 0.88];
+      // Merge 模式 A2 Marker 条带：默认 kDa 梯度，用户可在「版式细节」里输入自定义条带。
+      const DEFAULT_MARKER_BANDS = [190, 135, 100, 70, 45, 40, 30, 20];
+      const DEFAULT_MARKER_POS = [0.055, 0.115, 0.17, 0.32, 0.52, 0.60, 0.74, 0.88];
+      const MAX_MARKER_BANDS = 24;
+      let PRESET_MW = DEFAULT_MARKER_BANDS.slice();
+      // 默认 8 条保留原有展示位置；自定义条带按 log(kDa)-迁移率归一化分布。
+      function markerFallbackPos() {
+        if (PRESET_MW.length === DEFAULT_MARKER_BANDS.length
+          && PRESET_MW.every((value, index) => value === DEFAULT_MARKER_BANDS[index])) return DEFAULT_MARKER_POS.slice();
+        if (PRESET_MW.length <= 1) return [.5];
+        const logs = PRESET_MW.map((value) => Math.log10(value));
+        const top = logs[0];
+        const bottom = logs[logs.length - 1];
+        if (!(top > bottom)) return PRESET_MW.map((_, index) => index / (PRESET_MW.length - 1));
+        return logs.map((value) => (top - value) / (top - bottom));
+      }
+      function markerLogPos() { return markerFallbackPos(); }
+      // 支持逗号、中文逗号、空格、分号、顿号分隔；忽略非法字符，去重，保留输入顺序。
+      function parseMarkerBands(text) {
+        const tokens = String(text ?? "").split(/[,，;；、\s]+/).filter(Boolean);
+        const values = [];
+        const seen = new Set();
+        let invalid = 0;
+        let duplicated = 0;
+        tokens.forEach((token) => {
+          const cleaned = token.replace(/kda$/i, "").trim();
+          const value = Number(cleaned);
+          if (!cleaned || !Number.isFinite(value) || value <= 0 || value > 1000000) { invalid += 1; return; }
+          if (seen.has(value)) { duplicated += 1; return; }
+          seen.add(value);
+          values.push(value);
+        });
+        const truncated = values.length > MAX_MARKER_BANDS;
+        return { values: truncated ? values.slice(0, MAX_MARKER_BANDS) : values, invalid, duplicated, truncated };
+      }
+      function markerBandsLabel() { return PRESET_MW.join("/"); }
+
+      // 输入框实时调用：空输入恢复默认；非法值忽略；重复值去重；最多 24 条。
+      function applyMarkerBandInput(text, options = {}) {
+        const raw = String(text ?? "");
+        const trimmed = raw.trim();
+        let parsed = { invalid: 0, duplicated: 0, truncated: false };
+        let values;
+        if (!trimmed) {
+          values = DEFAULT_MARKER_BANDS.slice();
+        } else {
+          parsed = parseMarkerBands(trimmed);
+          values = parsed.values.length ? parsed.values : DEFAULT_MARKER_BANDS.slice();
+        }
+        PRESET_MW = values;
+        if (state) state.markerBandInput = options.normalize ? values.join(",") : raw;
+        const input = $("#markerBandsInput");
+        if (input && options.normalize) input.value = values.join(",");
+        const help = $("#markerBandsHelp");
+        if (help) {
+          const notes = [];
+          if (!trimmed || !parsed.values.length) notes.push("已恢复默认条带");
+          if (parsed.invalid) notes.push(`已忽略 ${parsed.invalid} 个非法值`);
+          if (parsed.duplicated) notes.push(`已去除 ${parsed.duplicated} 个重复值`);
+          if (parsed.truncated) notes.push(`最多 ${MAX_MARKER_BANDS} 条，多余的已忽略`);
+          const base = `逗号、中文逗号或空格分隔；自动忽略非法值并去重，最多 ${MAX_MARKER_BANDS} 条。留空恢复默认条带。`;
+          help.textContent = base + (notes.length ? `（${notes.join("；")}）` : "");
+        }
+        if (!options.silent) requestRender();
+        return { values, parsed };
+      }
       let shouldRestoreStudioAnchor = location.hash === "#studio";
       let editorHoverLaneLabel = -1;
       let editorHoverRowLabel = -1;
@@ -1099,6 +1165,7 @@
         showMw: true,
         showMarkerAxis: true,
         markerMw: [],
+        markerBandInput: "190,135,100,70,45,40,30,20",
         showLanes: false,
         showBorder: true,
         pngDpi: 300,
@@ -1184,6 +1251,7 @@
           showMw: state.showMw,
           showMarkerAxis: state.showMarkerAxis,
           markerMw: [...(state.markerMw || [])],
+          markerBandInput: state.markerBandInput,
           showLanes: state.showLanes,
           showBorder: state.showBorder,
           pngDpi: state.pngDpi,
@@ -1237,6 +1305,7 @@
           rowGap: snapshot.rowGap,
           labelSize: snapshot.labelSize,
           showMw: snapshot.showMw,
+          markerBandInput: snapshot.markerBandInput || DEFAULT_MARKER_BANDS.join(","),
           showLanes: snapshot.showLanes,
           showBorder: snapshot.showBorder,
           pngDpi: snapshot.pngDpi,
@@ -1251,6 +1320,7 @@
         const restoredRow = state.rows.find((row) => row.rowKey === selectedRowKey);
         quantView = restoredRow && quantView ? { ...quantView, row: restoredRow } : null;
         resetExposureCheck();
+        applyMarkerBandInput(state.markerBandInput, { silent: true });
         syncWorkspaceFromState();
         restoringRuntime = false;
         lastRuntimeSnapshot = runtimeSnapshot();
@@ -1565,16 +1635,10 @@
       // SDS-PAGE 中迁移距离与 log(MW) 近似线性，因此 8 个刻度的相对间距不相等；
       // 旧逻辑用 index 均分到 N 条检出带（N 常为 15~16），第一条=190、最后一条=20 的假设本身就不成立，
       // 中间全靠均分，必然错位。这里改为：在检出带中挑出最符合 log 间距模式的 8 条再对齐。
-      const MW_LOG_POS = (() => {
-        const logs = PRESET_MW.map((value) => Math.log10(value));
-        const top = logs[0];
-        const bottom = logs[logs.length - 1];
-        return logs.map((value) => (top - value) / (top - bottom));
-      })();
-
       function markerBandRel(bands, index) {
+        const logPos = markerLogPos();
         const values = Array.isArray(bands) ? bands.filter((value) => Number.isFinite(value)).slice().sort((a, b) => a - b) : [];
-        const target = MW_LOG_POS[index];
+        const target = logPos[index];
         if (!values.length || !Number.isFinite(target)) return null;
         if (values.length === 1) return values[0];
         const spanAll = values[values.length - 1] - values[0];
@@ -1590,7 +1654,7 @@
             let error = 0;
             let cursor = start;
             for (let i = 0; i <= last; i += 1) {
-              const want = values[start] + MW_LOG_POS[i] * span;
+              const want = values[start] + logPos[i] * span;
               let choice = -1;
               let bestDistance = Infinity;
               for (let k = cursor; k <= end; k += 1) {
@@ -1610,7 +1674,8 @@
       }
 
       function markerTickRel(row, index) {
-        const fallback = PRESET_MW_POS[index] != null ? PRESET_MW_POS[index] : (PRESET_MW.length > 1 ? index / (PRESET_MW.length - 1) : .5);
+        const positions = markerFallbackPos();
+        const fallback = positions[index] != null ? positions[index] : (PRESET_MW.length > 1 ? index / (PRESET_MW.length - 1) : .5);
         const band = markerBandRel(row?.markerBands, index);
         const rel = Number.isFinite(band) ? band : fallback;
         // markerDy 是成品画布像素，由调用方直接叠加到 tickY；放在这里除以 crop.h
@@ -2324,6 +2389,7 @@
         });
         $("#showMw").checked = state.showMw;
         $("#showMarkerAxis").checked = state.showMarkerAxis;
+        if ($("#markerBandsInput")) $("#markerBandsInput").value = state.markerBandInput || PRESET_MW.join(",");
         $("#showLanes").checked = state.showLanes;
         $("#showBorder").checked = state.showBorder;
         syncHierarchyControls();
@@ -2744,6 +2810,7 @@
         state.rowGap = 7;
         state.labelSize = 16;
         state.showMw = true;
+        applyMarkerBandInput(DEFAULT_MARKER_BANDS.join(","), { silent: true, normalize: true });
         state.showLanes = false;
         state.showBorder = true;
         state.pngDpi = 300;
@@ -6831,6 +6898,7 @@
           rowGap: state.rowGap,
           labelSize: state.labelSize,
           showMw: state.showMw,
+          markerBandInput: state.markerBandInput,
           showLanes: state.showLanes,
           showBorder: state.showBorder,
           exportProfile: state.exportProfile,
@@ -6868,6 +6936,7 @@
           state.rowGap = Math.max(0, Math.min(48, Number(template.rowGap) || 0));
           state.labelSize = Math.max(14, Math.min(28, Number(template.labelSize) || 16));
           state.showMw = Boolean(template.showMw);
+          applyMarkerBandInput(typeof template.markerBandInput === "string" ? template.markerBandInput : DEFAULT_MARKER_BANDS.join(","), { silent: true, normalize: true });
           state.showLanes = Boolean(template.showLanes);
           state.showBorder = Boolean(template.showBorder);
           state.exportProfile = JOURNAL_PROFILES[template.exportProfile] ? template.exportProfile : "preserve";
@@ -7102,6 +7171,7 @@
             rowGap: state.rowGap,
             labelSize: state.labelSize,
             showMw: state.showMw,
+            markerBandInput: state.markerBandInput,
             showLanes: state.showLanes,
             showBorder: state.showBorder,
             demoLoaded: state.demoLoaded,
@@ -7310,6 +7380,7 @@
           rowGap: finiteInRange(settings.rowGap, 0, 48, "行间距"),
           labelSize: finiteInRange(settings.labelSize, 14, 28, "标签字号"),
           showMw: booleanValue(settings.showMw, "分子量开关"),
+          markerBandInput: typeof settings.markerBandInput === "string" ? settings.markerBandInput : DEFAULT_MARKER_BANDS.join(","),
           showLanes: booleanValue(settings.showLanes, "泳道编号开关"),
           showBorder: booleanValue(settings.showBorder, "边框开关"),
           demoLoaded: booleanValue(settings.demoLoaded, "示例状态"),
@@ -7516,6 +7587,7 @@
         state.rowGap = settings.rowGap;
         state.labelSize = settings.labelSize;
         state.showMw = settings.showMw;
+        applyMarkerBandInput(settings.markerBandInput, { silent: true });
         state.showLanes = settings.showLanes;
         state.showBorder = settings.showBorder;
         state.pngDpi = settings.exportDpi;
@@ -7728,7 +7800,7 @@
         renderMarkerCandidates();
         syncEditorLabels();
         $("#editorHelp").textContent = MERGE_MODE
-          ? `整膜视野已打开：拖动画布框选 Marker + 样本区域；亮度/对比度/拉直调整后，点选 Marker 候选，按 190/135/100/70/45/40/30/20 kDa 自动对齐，再上下微调、样本左右校准，最后点“应用调整”累加为一行。`
+          ? `整膜视野已打开：拖动画布框选 Marker + 样本区域；亮度/对比度/拉直调整后，点选 Marker 候选，按 ${markerBandsLabel()} kDa 自动对齐，再上下微调、样本左右校准，最后点“应用调整”累加为一行。`
           : `已锁定 ${totalSamples()}:1 · ${totalSamples()} 个泳道；框内拖动可移动，重新框选请点击“重新框选”。`;
         populateCopySources();
         syncEditorDrawMode();
@@ -8418,7 +8490,7 @@
         });
         const selected = candidates[state.editor.draft.markerIndex];
         status.textContent = selected
-          ? `已选第 ${state.editor.draft.markerIndex + 1} 条竖梯：${selected.bands.length} 条带，按 190/135/100/70/45/40/30/20 kDa 自上而下自动对齐。`
+          ? `已选第 ${state.editor.draft.markerIndex + 1} 条竖梯：${selected.bands.length} 条带，按 ${markerBandsLabel()} kDa 自上而下自动对齐。`
           : `检测到 ${candidates.length} 条竖梯，请点选一条作为 Marker。`;
       }
 
@@ -8727,6 +8799,14 @@
           markDirty();
           requestRender();
         });
+      });
+      $("#markerBandsInput").addEventListener("input", (event) => {
+        applyMarkerBandInput(event.target.value);
+        markDirty();
+      });
+      $("#markerBandsInput").addEventListener("blur", (event) => {
+        applyMarkerBandInput(event.target.value, { normalize: true, silent: true });
+        requestRender();
       });
       [["singleLevelMode", "single"], ["nestedLevelMode", "matrix"], ["fractionLevelMode", "fraction"]].forEach(([inputId, mode]) => {
         $("#" + inputId).addEventListener("click", () => {
