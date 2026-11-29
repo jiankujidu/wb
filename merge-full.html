@@ -3165,21 +3165,33 @@
         return result.image;
       }
 
+      // 共享：计算某行图片在给定绘制框内的实际绘制区（contain 后可能上下留白）。
+      // 左侧 kDa 刻度必须落在这套坐标里才能对准真实 Marker 条带，不能直接用整行 y/rh。
+      function mergeImageDrawBox(row, y, width, height) {
+        const sourceCrop = MERGE_MODE ? clampCrop(row, row.crop) : fitAspectCrop(row, row.crop);
+        const crop = MERGE_MODE && Number.isFinite(row.sampleDx) && row.sampleDx !== 0
+          ? clampCrop(row, { ...sourceCrop, x: sourceCrop.x + row.sampleDx })
+          : sourceCrop;
+        if (!MERGE_MODE) return { crop, drawY: y, drawHeight: height };
+        const regions = laneSourceRegions(row, crop);
+        const laneWidth = width / regions.length;
+        const scale = laneWidth / (crop.w / regions.length);
+        const drawHeight = crop.h * scale;
+        return { crop, drawY: y + (height - drawHeight) / 2, drawHeight };
+      }
+
       function drawContainedImage(ctx, row, x, y, width, height) {
         ctx.fillStyle = "#fff";
         ctx.fillRect(x, y, width, height);
         if (!row.image || !row.crop) return false;
         // Merge 模式：保留用户框选的全幅（含左侧 Marker 区），不套泳道 N:1 锁定
-        const sourceCrop = MERGE_MODE ? clampCrop(row, row.crop) : fitAspectCrop(row, row.crop);
-        // A2：样本左右校准按原图像素平移裁剪区域，Marker 与样本整体一起左右对齐到泳道。
-        const crop = MERGE_MODE && Number.isFinite(row.sampleDx) && row.sampleDx !== 0
-          ? clampCrop(row, { ...sourceCrop, x: sourceCrop.x + row.sampleDx })
-          : sourceCrop;
+        // A2：样本左右校准按原图像素平移裁剪区域，与刻度共用同一绘制框坐标。
+        const imageBox = mergeImageDrawBox(row, y, width, height);
+        const crop = imageBox.crop;
         const regions = laneSourceRegions(row, crop);
         const laneWidth = width / regions.length;
-        const scale = laneWidth / (crop.w / regions.length);
-        const drawHeight = crop.h * scale;
-        const drawY = y + (height - drawHeight) / 2;
+        const drawHeight = imageBox.drawHeight;
+        const drawY = imageBox.drawY;
         ctx.save();
         ctx.beginPath();
         ctx.rect(x, y, width, height);
@@ -3504,12 +3516,15 @@
             const usableH = Math.max(1, axisBottom - axisTop);
             // 行高足够时全画 8 个；极矮时抽稀（标准版/极端缩放下才触发）
             const mwSize = Math.max(9, Math.min(baseMwSize, Math.floor(usableH / Math.max(1, values.length)) - 1));
+            // Merge：刻度必须落在图片实际绘制区（contain 后上下有留白），才能对准真实 Marker 条带。
+            const drawBox = MERGE_MODE ? mergeImageDrawBox(row, y, g.bandWidth, rh)
+              : { drawY: y, drawHeight: rh };
             values.forEach((value, i) => {
               // Merge：按 A2 点选 Marker 的真实条带位置；标准版：均匀
               const rel = MERGE_MODE
                 ? markerTickRel(row, i)
                 : (values.length > 1 ? i / (values.length - 1) : 0.5);
-              const tickY = Math.max(axisTop, Math.min(axisBottom, y + rel * rh));
+              const tickY = Math.max(axisTop, Math.min(axisBottom, drawBox.drawY + rel * drawBox.drawHeight));
               const mwLabel = fittedLabel(value, g.markerAxisX + 46, mwSize, 500);
               ctx.fillStyle = "#111827";
               ctx.font = `500 ${mwLabel.size}px Arial, "Microsoft YaHei", sans-serif`;
@@ -3867,10 +3882,11 @@
             const axisTop = y + 4, axisBottom = y + rh - 4;
             const usableH = Math.max(1, axisBottom - axisTop);
             const mwSize = Math.max(9, Math.min(state.labelSize, Math.floor(usableH / values.length) - 1));
-            // A2：按点选 Marker 的真实条带位置与上下微调绘制刻度（无贯穿轴线，与目标图一致）
+            // A2：刻度落在图片实际绘制区（contain 留白），与画布同步对准真实 Marker 条带；无贯穿轴线。
+            const drawBox = mergeImageDrawBox(row, y, g.bandWidth, rh);
             values.forEach((value, i) => {
               const rel = markerTickRel(row, i);
-              const tickY = Math.max(axisTop, Math.min(axisBottom, y + rel * rh));
+              const tickY = Math.max(axisTop, Math.min(axisBottom, drawBox.drawY + rel * drawBox.drawHeight));
               parts.push(`<text data-role="marker-tick" data-label="${value}" x="${g.markerAxisX + 1}" y="${tickY}" text-anchor="end" dominant-baseline="middle" font-family="Arial, sans-serif" font-size="${mwSize}" fill="#111827">${value}</text>`);
               parts.push(`<line x1="${g.markerAxisX + 2}" y1="${tickY}" x2="${g.markerAxisX + 8}" y2="${tickY}" stroke="#111827"/>`);
             });
