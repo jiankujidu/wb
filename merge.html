@@ -3735,12 +3735,6 @@
               ctx.textAlign = "right";
               ctx.textBaseline = "middle";
               ctx.fillText(mwLabel.text, g.markerAxisX + 1, labelY);
-              ctx.strokeStyle = "#111827";
-              ctx.lineWidth = 1;
-              ctx.beginPath();
-              ctx.moveTo(g.markerAxisX + 2, tickY);
-              ctx.lineTo(g.markerAxisX + 8, tickY);
-              ctx.stroke();
             });
           });
         }
@@ -4098,7 +4092,6 @@
               if (labelY - lastTickLabelY < mwSize + 3) labelY = Math.min(axisBottom, lastTickLabelY + mwSize + 3);
               lastTickLabelY = labelY;
               parts.push(`<text data-role="marker-tick" data-label="${value}" x="${g.markerAxisX + 1}" y="${labelY}" text-anchor="end" dominant-baseline="middle" font-family="Arial, sans-serif" font-size="${mwSize}" fill="#111827">${value}</text>`);
-              parts.push(`<line x1="${g.markerAxisX + 2}" y1="${tickY}" x2="${g.markerAxisX + 8}" y2="${tickY}" stroke="#111827"/>`);
             });
           }
         });
