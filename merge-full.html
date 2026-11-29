@@ -432,6 +432,13 @@
     .editor-controls .range-field { grid-template-columns: 1fr 42px; }
     .editor-copy { margin-top: 16px; padding-top: 15px; border-top: 1px solid var(--line); }
     .editor-copy select { margin-bottom: 8px; font-size: 12px; }
+    .marker-candidate-block { margin-top: 15px; padding-top: 14px; border-top: 1px solid var(--line); }
+    .marker-candidate-block h4 { margin: 0 0 8px; font-size: 12px; color: #0F6E56; }
+    .marker-candidate-list { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .marker-candidate-list button { min-height: 34px; border: 1px solid #b9d7ca; border-radius: 8px; background: #fff; color: #0F6E56; font-size: 12px; font-weight: 750; cursor: pointer; }
+    .marker-candidate-list button:hover { background: #E1F5EE; }
+    .marker-candidate-list button.active { background: #0F6E56; border-color: #0F6E56; color: #fff; }
+    .marker-candidate-list button small { display: block; font-size: 10px; font-weight: 500; opacity: .85; }
     .dialog-foot { border-top: 1px solid var(--line); }
     .dialog-foot p { max-width: 520px; margin: 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
     .dialog-actions { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -652,11 +659,11 @@
       </div>
 
       <div class="merge-flow" id="mergeFlow" aria-label="Merge 整膜处理步骤">
-        <div class="merge-step"><b>1</b><span><strong>上传 Merge 图</strong><small>整张膜，含 Marker + 样本条带</small></span></div>
-        <div class="merge-step"><b>2</b><span><strong>框选裁剪</strong><small>抽出 Marker + 样本区域，可多次</small></span></div>
-        <div class="merge-step"><b>3</b><span><strong>图像调整</strong><small>拉直、黑白反相、白背景展平</small></span></div>
-        <div class="merge-step"><b>4</b><span><strong>固定刻度</strong><small>左侧 190–20 kDa 预设刻度，无需识别/校正</small></span></div>
-        <div class="merge-step"><b>5</b><span><strong>生成行并累加</strong><small>填分子量与样本名，多行往下累加</small></span></div>
+        <div class="merge-step"><b>1</b><span><strong>上传整张 Merge 图</strong></span></div>
+        <div class="merge-step"><b>2</b><span><strong>框选裁下 Marker+样本</strong></span></div>
+        <div class="merge-step"><b>3</b><span><strong>亮度/对比度/拉直调整</strong></span></div>
+        <div class="merge-step"><b>4</b><span><strong>Marker 上下、样本左右校准</strong></span></div>
+        <div class="merge-step"><b>5</b><span><strong>填分子量+样本名，多行累加</strong></span></div>
       </div>
 
       <div class="workspace">
@@ -804,7 +811,7 @@
             <label class="caption" style="margin:0">各泳道样本名称</label>
             <div class="lane-name-grid" id="laneNameGrid"></div>
             <button class="button small" id="useBandCount" type="button" hidden></button>
-            <p class="field-help">泳道名称会显示在对应泳道上方；左侧 Marker 刻度轴使用固定预设 kDa 梯度（190/135/100/70/45/40/30/20）。改完点"应用分组与标签"。<span class="lane-version">新版</span></p>
+            <p class="field-help">泳道名称会显示在对应泳道上方；左侧 Marker 刻度轴按点选的 Marker 自动对齐预设 kDa 梯度（190/135/100/70/45/40/30/20）。改完点"应用分组与标签"。<span class="lane-version">新版</span></p>
           </div>
         </section>
       </div>
@@ -848,6 +855,13 @@
         <div class="range-field"><label for="editBackgroundClean">白场背景展平<input id="editBackgroundClean" type="range" min="0" max="100" step="5" value="0"></label><span class="range-value" id="editBackgroundCleanValue">关闭</span></div>
         <div class="range-field"><label for="editRotation">整体拉直角度<input id="editRotation" type="range" min="-15" max="15" step="0.1" value="0"></label><span class="range-value" id="editRotationValue">0.0°</span></div>
         <div class="toggle-list"><label class="toggle"><input id="editInvert" type="checkbox"> 黑白反相</label></div>
+        <div id="markerCandidatePanel" class="marker-candidate-block">
+          <h4>A2 · Marker 竖梯候选（自动列候选 + 点选）</h4>
+          <div id="markerCandidateList" class="marker-candidate-list"></div>
+          <p class="field-help" id="markerCandidateStatus">上传后自动检测；未检测出时请重新框选包含 Marker 的区域。</p>
+          <div class="range-field"><label for="markerDy">Marker 上下微调<input id="markerDy" type="range" min="-40" max="40" step="1" value="0"></label><span class="range-value" id="markerDyValue">0 px</span></div>
+          <div class="range-field"><label for="sampleDx">样本左右校准<input id="sampleDx" type="range" min="-40" max="40" step="1" value="0"></label><span class="range-value" id="sampleDxValue">0 px</span></div>
+        </div>
         <div class="inline-actions"><button class="button small" id="autoStraighten" type="button">自动拉直</button><button class="button small" id="newCrop" type="button">重新框选</button><button class="button small" id="resetCrop" type="button">重置为最大比例区域</button></div>
         <div class="editor-copy">
           <label class="caption" for="copyFromRow">复制另一行的裁剪与图像调整</label>
@@ -1025,7 +1039,7 @@
       // Merge 整膜模式：上传后自动进入裁剪编辑器，让用户在整张膜上框选 Marker + 样本。
       // 图2 的全部功能仍是原版代码，这里只增加"上传即裁剪"的 Merge 处理方式。
       const MERGE_MODE = true;
-      // Merge 模式固定预设 kDa 梯度（不依赖用户输入），用于左侧 Marker 刻度轴与画布渲染。
+      // Merge 模式 A2 预设 kDa 梯度（不依赖用户输入），用于左侧 Marker 刻度轴与画布渲染。
       // PRESET_MW_POS 是每个刻度在行高内的相对纵向位置（0=顶,1=底），按真实 WB Marker 迁移率非线性分布：
       // 高分子量(190/135/100)靠上且密集，低分子量(30/20)靠下，中间 70/45/40 依次拉开。
       const PRESET_MW = [190, 135, 100, 70, 45, 40, 30, 20];
@@ -1136,6 +1150,7 @@
           ...row,
           crop: row.crop ? { ...row.crop } : null,
           splices: [...(row.splices || [])],
+          markerCandidates: Array.isArray(row.markerCandidates) ? row.markerCandidates.map((item) => ({ ...item, bands: Array.isArray(item.bands) ? item.bands.slice() : [] })) : [],
         };
       }
 
@@ -1398,6 +1413,136 @@
             w: Math.round((R - L + 1 + padX*2) * sx), h: Math.round((B - T + 1 + padY*2) * sy)
           });
         } catch (_) { return { x: 0, y: 0, w: row.image.naturalWidth, h: row.image.naturalHeight }; }
+      }
+
+      // A2：在当前裁剪区域内检测所有"竖向梯状带"候选。返回相对裁剪框的 x 位置、
+      // 该竖梯上检出的条带相对 y 位置，供用户编号点选后用预设 kDa 梯度自动对齐。
+      function detectMarkerCandidates(row, crop) {
+        try {
+          const im = row.enhanced || row.image;
+          const box = clampCrop(row, crop);
+          const W = Math.min(600, Math.max(120, Math.round(box.w)));
+          const H = Math.max(8, Math.round(W * box.h / box.w));
+          const c = document.createElement("canvas");
+          c.width = W; c.height = H;
+          const ctx = c.getContext("2d", { willReadFrequently: true });
+          ctx.fillStyle = "#fff";
+          ctx.fillRect(0, 0, W, H);
+          ctx.drawImage(im, box.x, box.y, box.w, box.h, 0, 0, W, H);
+          const data = ctx.getImageData(0, 0, W, H).data;
+          const valueAt = (x, y) => data[(y * W + x) * 4];
+          // 每一行取中位亮度作背景；同时屏蔽横向样本条带所在的行，
+          // 只在剩余行里累加“竖向持续发暗”，这样样本条带不会被当成 Marker 梯。
+          const bg = new Float64Array(H);
+          for (let y = 0; y < H; y += 1) {
+            const values = [];
+            for (let x = 0; x < W; x += 1) values.push(valueAt(x, y));
+            values.sort((a, b) => a - b);
+            bg[y] = values[Math.floor(W / 2)] || 0;
+          }
+          const X0 = Math.round(W * .04);
+          const X1 = Math.round(W * .96);
+          const usableW = Math.max(1, X1 - X0);
+          const contrast = new Float32Array(W * H);
+          const rowDark = new Int32Array(H);
+          for (let y = 0; y < H; y += 1) {
+            for (let x = 0; x < W; x += 1) {
+              let minLum = 255;
+              for (let k = -2; k <= 2; k += 1) {
+                const xx = Math.max(0, Math.min(W - 1, x + k));
+                const v = valueAt(xx, y);
+                if (v < minLum) minLum = v;
+              }
+              const delta = bg[y] - minLum - 3;
+              const value = delta > 0 ? delta : 0;
+              contrast[y * W + x] = value;
+              if (x >= X0 && x < X1 && value > 10) rowDark[y] += 1;
+            }
+          }
+          const masked = new Uint8Array(H);
+          for (let y = 0; y < H; y += 1) if (bg[y] < 40 || rowDark[y] > usableW * .12) masked[y] = 1;
+          const columnScore = new Float64Array(W);
+          for (let x = X0; x < X1; x += 1) {
+            let sum = 0;
+            for (let y = 0; y < H; y += 1) if (!masked[y]) sum += contrast[y * W + x];
+            columnScore[x] = sum;
+          }
+          const smoothScore = new Float64Array(W);
+          for (let x = X0; x < X1; x += 1) {
+            let sum = 0;
+            let count = 0;
+            for (let k = -4; k <= 4; k += 1) {
+              const xx = x + k;
+              if (xx >= X0 && xx < X1) { sum += columnScore[xx]; count += 1; }
+            }
+            smoothScore[x] = count ? sum / count : 0;
+          }
+          const peaks = [];
+          for (let x = X0 + 5; x < X1 - 5; x += 1) {
+            if (smoothScore[x] >= smoothScore[x - 1] && smoothScore[x] >= smoothScore[x + 1]) peaks.push({ x, score: smoothScore[x] });
+          }
+          peaks.sort((a, b) => b.score - a.score);
+          const maxScore = peaks.length ? peaks[0].score : 0;
+          const candidates = [];
+          peaks.forEach((peak) => {
+            if (maxScore > 0 && peak.score < maxScore * .06) return;
+            if (candidates.some((item) => Math.abs(item.x - peak.x / W) < .10)) return;
+            const rawBands = [];
+            for (let y = 3; y < H - 3; y += 1) {
+              let darkest = 0;
+              for (let k = -3; k <= 3; k += 1) darkest = Math.max(darkest, contrast[y * W + Math.max(0, Math.min(W - 1, peak.x + k))]);
+              if (darkest < 6 || darkest < contrast[(y - 1) * W + peak.x] || darkest < contrast[(y + 1) * W + peak.x]) continue;
+              const last = rawBands[rawBands.length - 1];
+              if (last && y - last.y < 7) {
+                if (darkest > last.value) { last.y = y; last.value = darkest; }
+              } else rawBands.push({ y, value: darkest });
+            }
+            const mergedBands = [];
+            rawBands.forEach((band) => {
+              const last = mergedBands[mergedBands.length - 1];
+              if (last && Math.abs(last.y - band.y) < Math.max(9, H * .025)) {
+                if (band.value > last.value) { last.y = band.y; last.value = band.value; }
+              } else mergedBands.push({ ...band });
+            });
+            const bands = mergedBands.map((band) => band.y / H).sort((a, b) => a - b);
+            if (bands.length < 5 || bands.length > 16 || bands[bands.length - 1] - bands[0] < .35) return;
+            const gaps = [];
+            for (let i = 1; i < bands.length; i += 1) gaps.push(bands[i] - bands[i - 1]);
+            const sortedGaps = gaps.slice().sort((a, b) => a - b);
+            const medianGap = sortedGaps[Math.floor(sortedGaps.length / 2)];
+            const maxGap = sortedGaps[sortedGaps.length - 1];
+            if (medianGap < .025 || maxGap > .45) return;
+            if (bands.length < 10 && peak.score < 300) return;
+            candidates.push({
+              x: peak.x / W,
+              width: .01,
+              bands,
+              score: Math.round(peak.score),
+            });
+          });
+          return candidates.sort((a, b) => a.x - b.x).slice(0, 6);
+        } catch (_) { return []; }
+      }
+
+      // A2：把 190/135/100/70/45/40/30/20 kDa 逐级对齐到真实 Marker 条带。
+      function markerBandRel(bands, index) {
+        const values = Array.isArray(bands) ? bands.filter((value) => Number.isFinite(value)).slice().sort((a, b) => a - b) : [];
+        if (values.length < 2) return null;
+        const position = index * (values.length - 1) / Math.max(1, PRESET_MW.length - 1);
+        const low = Math.floor(position);
+        const high = Math.min(values.length - 1, low + 1);
+        const fraction = position - low;
+        return values[low] * (1 - fraction) + values[high] * fraction;
+      }
+
+      function markerTickRel(row, index) {
+        const fallback = PRESET_MW_POS[index] != null ? PRESET_MW_POS[index] : (PRESET_MW.length > 1 ? index / (PRESET_MW.length - 1) : .5);
+        const band = markerBandRel(row?.markerBands, index);
+        let rel = Number.isFinite(band) ? band : fallback;
+        const crop = clampCrop(row, row.crop);
+        const dy = Number.isFinite(row?.markerDy) ? row.markerDy : 0;
+        if (dy && crop.h > 0) rel += dy / crop.h;
+        return Math.max(0.01, Math.min(0.99, rel));
       }
 
       function clampCrop(row, crop) {
@@ -2042,7 +2187,7 @@
         }));
       }
 
-      // Merge 模式：左侧 Marker 刻度轴使用固定预设 kDa 梯度，不再要求用户手输分子量。
+      // Merge 模式：左侧 Marker 刻度轴按点选 Marker 对齐预设 kDa 梯度，不再要求用户手输 Marker 分子量。
       function renderMarkerMwGrid(count) {
         // no-op：markerMwGrid 已移除，左轴改画预设刻度
       }
@@ -2444,6 +2589,11 @@
           backgroundClean: 0,
           rotation: 0,
           invert: false,
+          markerCandidates: [],
+          markerIndex: -1,
+          markerBands: [],
+          markerDy: 0,
+          sampleDx: 0,
           bytes: file.size,
           objectUrl: src
         };
@@ -2456,7 +2606,7 @@
       }
 
       function blankRow() {
-        return { id: ++idCounter, rowKey: newRowKey(), name: `Protein ${idCounter}`, mw: "", role: "target", membraneId: "", nonAdjacent: false, splices: [], sourceFile: null, sourceName: "", sourceType: "", sourceBytes: 0, sourceLastModified: 0, sourceSha256: "", src: "", image: null, enhanced: null, crop: null, brightness: 100, contrast: 100, backgroundClean: 0, rotation: 0, invert: false, bytes: 0, objectUrl: null };
+        return { id: ++idCounter, rowKey: newRowKey(), name: `Protein ${idCounter}`, mw: "", role: "target", membraneId: "", nonAdjacent: false, splices: [], markerCandidates: [], markerIndex: -1, markerBands: [], markerDy: 0, sampleDx: 0, sourceFile: null, sourceName: "", sourceType: "", sourceBytes: 0, sourceLastModified: 0, sourceSha256: "", src: "", image: null, enhanced: null, crop: null, brightness: 100, contrast: 100, backgroundClean: 0, rotation: 0, invert: false, bytes: 0, objectUrl: null };
       }
 
       function demoStrip(intensities, seed) {
@@ -2908,7 +3058,7 @@
         const longestMw = Math.max(0, ...state.rows.map((row) => measuredWidth(row.mw, mwSize, compact ? 700 : 500)));
         const leftContent = Math.max(longestName, longestCondition);
         // 左侧 Marker 刻度轴：
-        // - Merge 模式（MERGE_MODE）：固定预设 kDa 梯度，不依赖用户输入，开关 showMarkerAxis 控制
+        // - Merge 模式（MERGE_MODE）：A2 预设 kDa 梯度按点选 Marker 真实条带对齐，开关 showMarkerAxis 控制
         // - 标准模式：需填了至少一个 kDa 值
         const markerMwValues = MERGE_MODE
           ? PRESET_MW
@@ -2926,7 +3076,8 @@
         const markerAxisX = markerAxisWidth;
         const rightBase = state.showMw ? Math.min(compact ? 190 : 220, Math.max(compact ? 83 : 116, Math.ceil(longestMw + (compact ? 30 : 34)))) : 24;
         // Merge 模式：抗体名称从左侧挪到条带右侧，右侧留白按最长抗体名自适应（水平固定、只上下可拖）
-        const right = MERGE_MODE ? Math.max(24, Math.ceil(longestName + (compact ? 30 : 34))) : rightBase;
+        const mergeLabelWidth = state.showMw ? Math.max(longestName, longestMw) : longestName;
+        const right = MERGE_MODE ? Math.max(24, Math.ceil(mergeLabelWidth + (compact ? 30 : 34))) : rightBase;
         const longestLaneLabel = Math.max(0, ...resolvedLaneLabels().map((label) => measuredWidth(label, state.labelSize)));
         // Merge 模式：泳道宽与行高解耦——条带总宽按泳道宽算（细泳道），行高独立（高膜展示整张 Marker+样本）。
         // 标准版保持原版 bandWidth = samples * rowHeight（1:1）。
@@ -2935,7 +3086,8 @@
         const fractionLabels = fractionActive ? uniformLabelRow(resolvedLaneLabels().map((text) => ({ text, maxWidth: Math.max(1, rh - 4) })), state.labelSize) : null;
         const width = left + bandWidth + right;
         // 标签宽度能放进单个泳道时就水平显示（不再强制 45°）；只有放不下才旋转。
-        const labelAngle = compact && longestLaneLabel > Math.max(1, state.laneWidth - 4) ? Math.max(
+        const laneLabelTooWide = longestLaneLabel > Math.max(1, state.laneWidth - 4);
+        const labelAngle = (compact || MERGE_MODE) && laneLabelTooWide ? Math.max(
           Math.acos(Math.min(1, Math.max(1, state.laneWidth - 4) / Math.max(1, longestLaneLabel))),
           Math.asin(Math.min(1, (state.labelSize + 4) / state.laneWidth))
         ) : 0;
@@ -2943,7 +3095,9 @@
         const groupTop = state.groups.reduce((maximum, group, index) => Math.max(maximum, measuredWidth(group.name, state.labelSize) * Math.sin(groupAngles[index] || 0)), 0);
         const topGroups = matrixActive || fractionActive || (compact && state.showGroupBrackets && state.groups.length > 1 && totalSamples() > 1);
         // Merge 模式：顶部泳道标签保持原版倾斜样式，需和标准 compact 一样留出足够顶部高度
-        const baseTop = compact ? Math.max(72, Math.ceil(longestLaneLabel * Math.sin(labelAngle) + state.labelSize + 18)) : Math.max(82, Math.ceil(groupTop + state.labelSize + 42));
+        const baseTop = (compact || MERGE_MODE)
+          ? Math.max(72, Math.ceil(longestLaneLabel * Math.sin(labelAngle) + state.labelSize + 18))
+          : Math.max(82, Math.ceil(groupTop + state.labelSize + 42));
         const topGroupLabelY = Math.max(12, Math.ceil(state.labelSize * .75));
         const fractionHeaderCenterY = fractionActive ? 12 + fractionHeaders.lineCount * fractionHeaders.lineStep / 2 : 0;
         const topGroupLineY = fractionActive ? 17 + fractionHeaders.lineCount * fractionHeaders.lineStep : topGroupLabelY + Math.max(14, Math.ceil(state.labelSize * .9));
@@ -2979,7 +3133,11 @@
         ctx.fillRect(x, y, width, height);
         if (!row.image || !row.crop) return false;
         // Merge 模式：保留用户框选的全幅（含左侧 Marker 区），不套泳道 N:1 锁定
-        const crop = MERGE_MODE ? clampCrop(row, row.crop) : fitAspectCrop(row, row.crop);
+        const sourceCrop = MERGE_MODE ? clampCrop(row, row.crop) : fitAspectCrop(row, row.crop);
+        // A2：样本左右校准按原图像素平移裁剪区域，Marker 与样本整体一起左右对齐到泳道。
+        const crop = MERGE_MODE && Number.isFinite(row.sampleDx) && row.sampleDx !== 0
+          ? clampCrop(row, { ...sourceCrop, x: sourceCrop.x + row.sampleDx })
+          : sourceCrop;
         const regions = laneSourceRegions(row, crop);
         const laneWidth = width / regions.length;
         const scale = laneWidth / (crop.w / regions.length);
@@ -3240,6 +3398,12 @@
               ctx.fillStyle = "#111827";
             }
             ctx.fillText(name, g.left + g.bandWidth + 8, labelY);
+            // A2/C1：填写的分子量直接标在对应条带旁，位于抗体名下一行。
+            if (state.showMw && row.mw) {
+              ctx.fillStyle = "#0F6E56";
+              ctx.font = `600 ${Math.max(10, state.labelSize - 2)}px Arial, "Microsoft YaHei", sans-serif`;
+              ctx.fillText(row.mw, g.left + g.bandWidth + 8, labelY + state.labelSize + 3);
+            }
             ctx.restore();
           }
           if (!MERGE_MODE && state.showMw && row.mw) {
@@ -3281,8 +3445,7 @@
           });
         });
 
-        // 左侧 Marker 分子量刻度轴：每行膜画一套固定预设 kDa 数值（带 " kDa" 单位）。
-        // Merge 模式用 PRESET_MW_POS 的非线性迁移位置（贴合真实 Marker 梯），不用自动识别、不做手动校正。
+        // 左侧 Marker 分子量刻度轴：A2 按点选的真实 Marker 条带位置对齐，未选择时退回预设位置。
         if (g.showMarkerAxis) {
           const baseMwSize = compact ? state.labelSize : Math.max(12, state.labelSize - 3);
           rows.forEach((row, index) => {
@@ -3306,9 +3469,9 @@
             ctx.lineTo(g.markerAxisX + 2, axisBottom);
             ctx.stroke();
             values.forEach((value, i) => {
-              // Merge：按真实 Marker 迁移率的非线性预设位置；标准版：均匀
-              const rel = MERGE_MODE && PRESET_MW_POS[i] != null
-                ? PRESET_MW_POS[i]
+              // Merge：按 A2 点选 Marker 的真实条带位置；标准版：均匀
+              const rel = MERGE_MODE
+                ? markerTickRel(row, i)
                 : (values.length > 1 ? i / (values.length - 1) : 0.5);
               const tickY = Math.max(axisTop, Math.min(axisBottom, y + rel * rh));
               const mwLabel = fittedLabel(value, g.markerAxisX + 46, mwSize, 500);
@@ -3646,6 +3809,9 @@
             const name = row.name || `Protein ${index + 1}`;
             const labelY = y + rh / 2 + rowLabelDy(index);
             parts.push(`<text data-role="row-label" x="${g.left + g.bandWidth + 8}" y="${labelY}" dominant-baseline="middle" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="${state.labelSize}" font-weight="700" fill="#111827">${xml(name)}</text>`);
+            if (state.showMw && row.mw) {
+              parts.push(`<text data-role="row-mw" x="${g.left + g.bandWidth + 8}" y="${labelY + state.labelSize + 3}" dominant-baseline="middle" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="${Math.max(10, state.labelSize - 2)}" font-weight="600" fill="#0F6E56">${xml(row.mw)}</text>`);
+            }
           }
           if (!MERGE_MODE && state.showMw && row.mw) {
             const mwLabel = fittedLabel(row.mw, g.right - 26, compact ? state.labelSize : Math.max(12, state.labelSize - 3), compact ? 700 : 500);
@@ -3665,10 +3831,10 @@
             const axisTop = y + 4, axisBottom = y + rh - 4;
             const usableH = Math.max(1, axisBottom - axisTop);
             const mwSize = Math.max(9, Math.min(state.labelSize, Math.floor(usableH / values.length) - 1));
-            // 固定预设非线性迁移位置，不做 Marker 梯识别/手动校正
+            // A2：按点选 Marker 的真实条带位置与上下微调绘制刻度
             parts.push(`<line x1="${g.markerAxisX + 2}" y1="${axisTop}" x2="${g.markerAxisX + 2}" y2="${axisBottom}" stroke="#111827"/>`);
             values.forEach((value, i) => {
-              const rel = PRESET_MW_POS[i] != null ? PRESET_MW_POS[i] : (i / (values.length - 1));
+              const rel = markerTickRel(row, i);
               const tickY = Math.max(axisTop, Math.min(axisBottom, y + rel * rh));
               parts.push(`<text data-role="marker-tick" data-label="${value}" x="${g.markerAxisX + 1}" y="${tickY}" text-anchor="end" dominant-baseline="middle" font-family="Arial, sans-serif" font-size="${mwSize}" fill="#111827">${value}</text>`);
               parts.push(`<line x1="${g.markerAxisX + 2}" y1="${tickY}" x2="${g.markerAxisX + 8}" y2="${tickY}" stroke="#111827"/>`);
@@ -6810,6 +6976,11 @@
             membraneId: row.membraneId,
             nonAdjacent: row.nonAdjacent,
             splices: [...(row.splices || [])],
+            markerCandidates: Array.isArray(row.markerCandidates) ? row.markerCandidates.map((item) => ({ x: item.x, width: item.width, score: item.score, bands: Array.isArray(item.bands) ? item.bands.slice() : [] })) : [],
+            markerIndex: Number.isInteger(row.markerIndex) ? row.markerIndex : -1,
+            markerBands: Array.isArray(row.markerBands) ? row.markerBands.slice() : [],
+            markerDy: Number.isFinite(row.markerDy) ? row.markerDy : 0,
+            sampleDx: Number.isFinite(row.sampleDx) ? row.sampleDx : 0,
             crop: row.crop ? { ...row.crop } : null,
             brightness: row.brightness,
             contrast: row.contrast,
@@ -7004,6 +7175,16 @@
             membraneId: typeof row.membraneId === "string" && row.membraneId.length <= 40 ? row.membraneId : "",
             nonAdjacent: typeof row.nonAdjacent === "boolean" ? row.nonAdjacent : false,
             splices: Array.isArray(row.splices) ? [...new Set(row.splices.filter((value) => Number.isInteger(value) && value > 0 && value < laneCount))].sort((a, b) => a - b) : [],
+            markerCandidates: Array.isArray(row.markerCandidates) ? row.markerCandidates.map((item) => ({
+              x: finiteInRange(item?.x, 0, 1, "Marker 候选位置"),
+              width: finiteInRange(item?.width, 0, 1, "Marker 候选宽度"),
+              score: Number.isFinite(item?.score) ? item.score : 0,
+              bands: Array.isArray(item?.bands) ? item.bands.map((value) => finiteInRange(value, 0, 1, "Marker 条带位置")) : [],
+            })) : [],
+            markerIndex: Number.isInteger(row.markerIndex) && row.markerIndex >= -1 ? row.markerIndex : -1,
+            markerBands: Array.isArray(row.markerBands) ? row.markerBands.map((value) => finiteInRange(value, 0, 1, "Marker 条带位置")) : [],
+            markerDy: finiteInRange(row.markerDy ?? 0, -100, 100, "Marker 上下微调"),
+            sampleDx: finiteInRange(row.sampleDx ?? 0, -100, 100, "样本左右校准"),
             crop: row.crop,
             brightness: finiteInRange(row.brightness, 50, 160, "亮度"),
             contrast: finiteInRange(row.contrast, 50, 200, "对比度"),
@@ -7092,6 +7273,11 @@
               row.membraneId = item.membraneId;
               row.nonAdjacent = item.nonAdjacent;
               row.splices = item.splices;
+              row.markerCandidates = item.markerCandidates;
+              row.markerIndex = item.markerIndex;
+              row.markerBands = item.markerBands;
+              row.markerDy = item.markerDy;
+              row.sampleDx = item.sampleDx;
               row.brightness = item.brightness;
               row.contrast = item.contrast;
               row.backgroundClean = item.backgroundClean;
@@ -7115,6 +7301,11 @@
             row.membraneId = item.membraneId;
             row.nonAdjacent = item.nonAdjacent;
             row.splices = item.splices;
+            row.markerCandidates = item.markerCandidates;
+            row.markerIndex = item.markerIndex;
+            row.markerBands = item.markerBands;
+            row.markerDy = item.markerDy;
+            row.sampleDx = item.sampleDx;
             row.crop = validatedRestoredCrop(row, item.crop);
             row.brightness = item.brightness;
             row.contrast = item.contrast;
@@ -7361,17 +7552,26 @@
             contrast: row.contrast,
             backgroundClean: row.backgroundClean || 0,
             rotation: row.rotation || 0,
-            invert: row.invert
+            invert: row.invert,
+            markerCandidates: Array.isArray(row.markerCandidates) ? row.markerCandidates.map((item) => ({ ...item, bands: Array.isArray(item.bands) ? item.bands.slice() : [] })) : [],
+            markerIndex: Number.isInteger(row.markerIndex) ? row.markerIndex : -1,
+            markerDy: Number.isFinite(row.markerDy) ? row.markerDy : 0,
+            sampleDx: Number.isFinite(row.sampleDx) ? row.sampleDx : 0
           }
         };
+        refreshMarkerCandidates(false);
         $("#editorTitle").textContent = `Merge 整膜裁剪 · ${row.name}`;
         $("#editBrightness").value = row.brightness;
         $("#editContrast").value = row.contrast;
         $("#editBackgroundClean").value = row.backgroundClean || 0;
         $("#editRotation").value = row.rotation || 0;
         $("#editInvert").checked = row.invert;
+        $("#markerDy").value = String(state.editor.draft.markerDy);
+        $("#sampleDx").value = String(state.editor.draft.sampleDx);
+        renderMarkerCandidates();
+        syncEditorLabels();
         $("#editorHelp").textContent = MERGE_MODE
-          ? `整膜视野已打开：拖动画布框选 Marker + 样本区域；框内拖动可移动，点“重新框选”可重画。Marker 不垂直或膜歪斜时：先框选，再点“自动拉直”或拉“整体拉直角度”（-15°~+15°）转直；最后点“应用调整”累加为一行。`
+          ? `整膜视野已打开：拖动画布框选 Marker + 样本区域；亮度/对比度/拉直调整后，点选 Marker 候选，按 190/135/100/70/45/40/30/20 kDa 自动对齐，再上下微调、样本左右校准，最后点“应用调整”累加为一行。`
           : `已锁定 ${totalSamples()}:1 · ${totalSamples()} 个泳道；框内拖动可移动，重新框选请点击“重新框选”。`;
         populateCopySources();
         syncEditorDrawMode();
@@ -7513,6 +7713,41 @@
           ctx.stroke();
         }
         ctx.restore();
+        // A2：把检测到的竖梯候选画在裁剪框上：黄色虚线 = 候选，编号 = 可点选序号；
+        // 绿色实线 = 当前选中的 Marker 竖梯，短横线 = 自动对齐的 kDa 条带位置。
+        const candidates = state.editor?.draft?.markerCandidates || [];
+        const sampleShift = Number.isFinite(draft.sampleDx) ? draft.sampleDx / Math.max(1, crop.w) : 0;
+        const markerShift = Number.isFinite(draft.markerDy) ? draft.markerDy / Math.max(1, crop.h) : 0;
+        candidates.forEach((candidate, index) => {
+          const cx = x + w * Math.max(0, Math.min(1, candidate.x - sampleShift));
+          const selected = index === state.editor.draft.markerIndex;
+          ctx.save();
+          ctx.strokeStyle = selected ? "#22c55e" : "rgba(255,196,0,.75)";
+          ctx.lineWidth = selected ? 2 : 1;
+          ctx.setLineDash(selected ? [] : [5, 4]);
+          ctx.beginPath();
+          ctx.moveTo(cx, y);
+          ctx.lineTo(cx, y + h);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = selected ? "#22c55e" : "rgba(255,196,0,.85)";
+          ctx.font = `700 ${Math.max(11, 14 / Math.max(.01, editorCanvas.getBoundingClientRect().width / width))}px Arial, sans-serif`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "bottom";
+          ctx.fillText(String(index + 1), cx, Math.max(12, y - 3));
+          if (selected) {
+            PRESET_MW.forEach((_, bandIndex) => {
+              const bandRel = markerBandRel(candidate.bands, bandIndex);
+              if (!Number.isFinite(bandRel)) return;
+              const by = y + h * Math.max(0.01, Math.min(0.99, bandRel + markerShift));
+              ctx.beginPath();
+              ctx.moveTo(cx - 5, by);
+              ctx.lineTo(cx + 5, by);
+              ctx.stroke();
+            });
+          }
+          ctx.restore();
+        });
         ctx.strokeStyle = "#ffc400";
         const cssScale = Math.max(.01, editorCanvas.getBoundingClientRect().width / width);
         // 命中区仍用大半径（30px）保证灵敏度；视觉把手改为小尺寸，避免遮住条带看不到框选效果。
@@ -7748,9 +7983,11 @@
 
       editorCanvas.addEventListener("pointerup", (event) => {
         if (!pointerAction) return;
+        const cropAction = pointerAction;
         if (editorCanvas.hasPointerCapture(event.pointerId)) editorCanvas.releasePointerCapture(event.pointerId);
         pointerAction = null;
         editorHoverHandle = "";
+        if (MERGE_MODE && cropAction.type !== "rotate") refreshMarkerCandidates(true);
         renderEditor();
         syncCropAccessibility(true);
       });
@@ -7831,7 +8068,7 @@
           figureCanvas.style.cursor = "grabbing";
           return;
         }
-        // Marker 刻度轴手动拖动校正逻辑已彻底删除：刻度固定均匀排布，不响应拖动
+        // Marker 上下微调只走 A2 面板滑杆，旧式直接拖动刻度轴逻辑已删除
         const lane = figureLaneLabelAt(point);
         const wholeMode = event.shiftKey || lane < 0; // Shift 或点在空白处 => 整体平移
         event.preventDefault();
@@ -7938,6 +8175,7 @@
             y: Math.max(0, Math.min(row.image.naturalHeight - crop.h, crop.y + deltaY))
           };
         }
+        if (MERGE_MODE) refreshMarkerCandidates(true);
         renderEditor();
         syncCropAccessibility(true);
       });
@@ -7947,6 +8185,70 @@
         $("#editContrastValue").textContent = `${$("#editContrast").value}%`;
         $("#editBackgroundCleanValue").textContent = Number($("#editBackgroundClean").value) ? `${$("#editBackgroundClean").value}%` : "关闭";
         $("#editRotationValue").textContent = `${Number($("#editRotation").value).toFixed(1)}°`;
+        $("#markerDyValue").textContent = `${Number($("#markerDy").value) > 0 ? "+" : ""}${Number($("#markerDy").value)} px`;
+        $("#sampleDxValue").textContent = `${Number($("#sampleDx").value) > 0 ? "+" : ""}${Number($("#sampleDx").value)} px`;
+      }
+
+      function renderMarkerCandidates() {
+        const list = $("#markerCandidateList");
+        const status = $("#markerCandidateStatus");
+        if (!list || !state.editor) return;
+        const candidates = state.editor.draft.markerCandidates || [];
+        list.replaceChildren();
+        if (!candidates.length) {
+          const empty = document.createElement("p");
+          empty.className = "field-help";
+          empty.textContent = "未检测出竖梯候选，请重新框选包含 Marker 的区域。";
+          list.append(empty);
+          status.textContent = "未检测出候选";
+          return;
+        }
+        candidates.forEach((candidate, index) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.dataset.index = String(index);
+          button.classList.toggle("active", index === state.editor.draft.markerIndex);
+          button.textContent = `${index + 1}`;
+          const subtitle = document.createElement("small");
+          subtitle.textContent = `${candidate.bands.length} 条带`;
+          button.append(subtitle);
+          button.addEventListener("click", () => {
+            state.editor.draft.markerIndex = index;
+            state.editor.draft.markerBands = candidate.bands.slice();
+            renderMarkerCandidates();
+            renderEditor();
+          });
+          list.append(button);
+        });
+        const selected = candidates[state.editor.draft.markerIndex];
+        status.textContent = selected
+          ? `已选第 ${state.editor.draft.markerIndex + 1} 条竖梯：${selected.bands.length} 条带，按 190/135/100/70/45/40/30/20 kDa 自上而下自动对齐。`
+          : `检测到 ${candidates.length} 条竖梯，请点选一条作为 Marker。`;
+      }
+
+      function refreshMarkerCandidates(preserveSelection = false) {
+        const row = editorRow();
+        if (!row || !state.editor) return;
+        const previousX = preserveSelection && state.editor.draft.markerIndex >= 0
+          ? state.editor.draft.markerCandidates[state.editor.draft.markerIndex]?.x
+          : null;
+        const candidates = detectMarkerCandidates(row, state.editor.draft.crop);
+        let markerIndex = candidates.length ? 0 : -1;
+        if (Number.isFinite(previousX) && candidates.length) {
+          let bestIndex = 0;
+          let bestDistance = Infinity;
+          candidates.forEach((candidate, index) => {
+            const distance = Math.abs(candidate.x - previousX);
+            if (distance < bestDistance) { bestDistance = distance; bestIndex = index; }
+          });
+          markerIndex = bestIndex;
+        }
+        state.editor.draft.markerCandidates = candidates;
+        state.editor.draft.markerIndex = markerIndex;
+        state.editor.draft.markerBands = markerIndex >= 0 && Array.isArray(candidates[markerIndex].bands)
+          ? candidates[markerIndex].bands.slice()
+          : [];
+        renderMarkerCandidates();
       }
 
       function updateEditorDraft() {
@@ -8017,6 +8319,11 @@
         row.backgroundClean = draft.backgroundClean;
         row.rotation = draft.rotation;
         row.invert = draft.invert;
+        row.markerCandidates = Array.isArray(draft.markerCandidates) ? draft.markerCandidates : [];
+        row.markerIndex = Number.isInteger(draft.markerIndex) && draft.markerCandidates[draft.markerIndex] ? draft.markerIndex : -1;
+        row.markerBands = row.markerIndex >= 0 && Array.isArray(row.markerCandidates[row.markerIndex].bands) ? row.markerCandidates[row.markerIndex].bands.slice() : [];
+        row.markerDy = Number.isFinite(draft.markerDy) ? draft.markerDy : 0;
+        row.sampleDx = Number.isFinite(draft.sampleDx) ? draft.sampleDx : 0;
         state.demoLoaded = false;
         markDirty();
         closeEditor();
@@ -8055,7 +8362,7 @@
           const sampleGroups = state.fractionMode ? groupsFromLaneLabels(laneLabels) : effectiveGroups;
           if (!applySampleLayout(sampleGroups, laneLabels)) return;
           // Merge 模式：已移除 Marker 分子量批量输入框（markerMwBatch），
-          // 左侧 Marker 刻度轴改画固定预设 kDa 梯度，行卡片 kDa 框仍可在「逐道设置」里手输。
+          // 左侧 Marker 刻度轴按 A2 点选结果对齐预设 kDa 梯度，行卡片 kDa 框仍可填样本分子量。
           const mwBatch = $("#markerMwBatch");
           if (mwBatch && mwBatch.value.trim()) {
             const mwValues = parseMarkerMwBatch(mwBatch.value);
@@ -8604,6 +8911,18 @@
       $("#editBackgroundClean").addEventListener("input", updateEditorDraft);
       $("#editRotation").addEventListener("input", updateEditorDraft);
       $("#editInvert").addEventListener("change", updateEditorDraft);
+      $("#markerDy").addEventListener("input", () => {
+        if (!state.editor) return;
+        state.editor.draft.markerDy = Number($("#markerDy").value);
+        syncEditorLabels();
+        renderEditor();
+      });
+      $("#sampleDx").addEventListener("input", () => {
+        if (!state.editor) return;
+        state.editor.draft.sampleDx = Number($("#sampleDx").value);
+        syncEditorLabels();
+        renderEditor();
+      });
       $("#autoStraighten").addEventListener("click", autoStraightenEditor);
       $("#newCrop").addEventListener("click", () => {
         if (!state.editor) return;
@@ -8617,6 +8936,7 @@
         state.editor.drawMode = false;
         syncEditorDrawMode();
         state.editor.draft.crop = maximumAspectCrop(row);
+        if (MERGE_MODE) refreshMarkerCandidates(true);
         renderEditor();
         syncCropAccessibility(true);
       });
