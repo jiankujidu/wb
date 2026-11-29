@@ -3,182 +3,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title> Merge 图新功能 · 设计方案敲定</title>
+<title>Dr.M LAB · WB Merge 整膜组图工作台</title>
 <style>
-  * { box-sizing: border-box; }
-  body { margin:0; font-family: "Microsoft YaHei", "PingFang SC", Arial, sans-serif; background:#f5f7f6; color:#1f2933; line-height:1.6; }
-  .wrap { max-width:1180px; margin:0 auto; padding:32px 24px 60px; }
-  h1 { font-size:26px; margin:0 0 6px; color:#173404; }
-  .sub { color:#63717a; font-size:14px; margin-bottom:26px; }
-  .card { background:#fff; border:1px solid #e2e8e6; border-radius:14px; padding:22px 24px; margin-bottom:22px; }
-  h2 { font-size:19px; margin:0 0 4px; color:#0F6E56; }
-  h2 .num { display:inline-block; width:28px; height:28px; line-height:28px; text-align:center; background:#0F6E56; color:#fff; border-radius:8px; font-size:15px; margin-right:8px; }
-  .lead { color:#5c6b72; font-size:14px; margin:6px 0 18px; }
-  .opts { display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:16px; }
-  .opt { border:1.5px solid #e2e8e6; border-radius:12px; overflow:hidden; background:#fff; transition:.15s; }
-  .opt.rec { border-color:#1D9E75; box-shadow:0 0 0 2px #E1F5EE; }
-  .opt .tag { display:inline-block; background:#1D9E75; color:#fff; font-size:11px; padding:2px 9px; border-radius:20px; margin:10px 10px 0; }
-  .opt .tag.alt { background:#8898a3; }
-  .opt h3 { font-size:15px; margin:8px 10px; color:#244; }
-  .opt img { width:100%; display:block; background:#0b0f14; }
-  .opt .desc { padding:12px 12px 4px; font-size:13px; color:#44525c; }
-  .opt .desc b { color:#0F6E56; }
-  .opt .desc .warn { color:#A32D2D; }
-  .pick { display:block; width:calc(100% - 20px); margin:10px; padding:9px; border:1.5px solid #cfd8d4; border-radius:9px; background:#fff; color:#0F6E56; font-size:14px; cursor:pointer; font-weight:600; }
-  .pick:hover { border-color:#1D9E75; background:#E1F5EE; }
-  .opt.chosen { border-color:#0F6E56; box-shadow:0 0 0 3px #9FE1CB; }
-  .opt.chosen .pick { background:#0F6E56; color:#fff; border-color:#0F6E56; }
-  .note { background:#FAEEDA; border-left:4px solid #BA7517; padding:12px 16px; border-radius:8px; font-size:13.5px; color:#633806; margin:16px 0; }
-  .flow { display:flex; flex-wrap:wrap; gap:8px; align-items:center; font-size:13px; color:#44525c; }
-  .flow span.step { background:#E1F5EE; color:#085041; padding:5px 11px; border-radius:8px; }
-  .flow i { color:#9aa; font-style:normal; }
-  .final { position:sticky; bottom:0; background:#fff; border:1.5px solid #0F6E56; border-radius:12px; padding:14px 18px; display:flex; align-items:center; gap:16px; flex-wrap:wrap; box-shadow:0 -4px 18px rgba(15,110,86,.08); }
-  .final .sum { flex:1; min-width:260px; font-size:14px; }
-  .final .sum b { color:#0F6E56; }
-  .final button { background:#0F6E56; color:#fff; border:0; border-radius:9px; padding:10px 18px; font-size:14px; cursor:pointer; }
-  .final button:hover { background:#085041; }
-  .final button.ghost { background:#fff; color:#0F6E56; border:1.5px solid #0F6E56; }
-  .imgtitle { font-size:12px; color:#8a969c; margin:6px 10px; }
+  html,body{height:100%;margin:0}
+  iframe{border:0;width:100%;height:100%;display:block}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <h1>WB Studio · Merge 图新功能设计方案</h1>
-  <div class="sub">按你的文档要求 + 两张真实 TIFF（GAPDH / LAMB1）实际检测结果设计 · 选出你要的方案后我再落地实现</div>
-
-  <div class="card">
-    <h2>需求理解（先对齐）</h2>
-    <div class="flow">
-      <span class="step">1 上传整张 Merge 图</span><i>→</i>
-      <span class="step">2 框选裁下 Marker+样本</span><i>→</i>
-      <span class="step">3 亮度/对比度/拉直调整</span><i>→</i>
-      <span class="step">4 Marker 上下、样本左右校准</span><i>→</i>
-      <span class="step">5 填分子量+样本名，多行累加</span>
-    </div>
-    <div class="note">
-      <b>和现在的根本区别：</b>现在是"每行上传一张已裁好的条带图"；新功能是"上传整张带 Marker 的膜 → 自己裁"。底层检测逻辑要新搭，所以我会做成<b>独立的 Merge 模式</b>，不影响现有功能。
-    </div>
-    <div class="note" style="background:#FCEBEB; border-color:#A32D2D; color:#791F1F;">
-      <b>真实图关键发现：</b>你的两张图 Marker 不是"总在左边一条"。LAMB1 有 <b>3 条</b>竖梯（左/中/右），GAPDH 的 Marker 是<b>浅灰</b>的、还偏膜内侧。所以"完全自动认 Marker"必然出错，方案必须在自动粗定位后保留人工校正。
-    </div>
-  </div>
-
-  <div class="card">
-    <h2><span class="num">A</span>Marker 梯怎么定？</h2>
-    <p class="lead">决定"哪一条竖梯算 Marker"，以及 kDa 分子量怎么往上对。</p>
-    <div class="opts">
-      <div class="opt rec" data-group="A">
-        <span class="tag">推荐</span>
-        <h3>A2 · 自动列候选 + 点选</h3>
-        <img src="wb_merge_options_assets/A2.png" alt="A2">
-        <div class="desc">检测出所有竖梯，<b>编号列出让你点哪条是 Marker</b>；选中后用预设 kDa 梯度（190/135/100/70/45/40/30/20）自动对齐，再上下微调。<br>兼顾自动与可控，最贴合"大概识别+人工手调"。</div>
-        <button class="pick" data-group="A" data-val="A2">选 A2</button>
-      </div>
-      <div class="opt" data-group="A">
-        <span class="tag alt">备选</span>
-        <h3>A1 · 自动选最左一条</h3>
-        <img src="wb_merge_options_assets/A1.png" alt="A1">
-        <div class="desc">按惯例取最左竖梯当 Marker，全自动。<span class="warn">你的 LAMB1 有 3 条、GAPDH 偏内侧，容易选错</span>，选错只能手动换。</div>
-        <button class="pick" data-group="A" data-val="A1">选 A1</button>
-      </div>
-      <div class="opt" data-group="A">
-        <span class="tag alt">保守</span>
-        <h3>A3 · 完全手动框</h3>
-        <img src="wb_merge_options_assets/A3.png" alt="A3">
-        <div class="desc">不自动认，用户在图上拖一个框指定 Marker。<b>最稳但每张都要动手</b>，批量时慢。</div>
-        <button class="pick" data-group="A" data-val="A3">选 A3</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="card">
-    <h2><span class="num">B</span>一张 Merge 图 = 几行结果？</h2>
-    <p class="lead">决定裁剪编辑器的产出粒度。</p>
-    <div class="opts">
-      <div class="opt rec" data-group="B">
-        <span class="tag">推荐</span>
-        <h3>B1 · 一图一行，多图累加</h3>
-        <img src="wb_merge_options_assets/B1.png" alt="B1">
-        <div class="desc">一张 Merge 图裁一次 = 结果里的一行；GAPDH、LAMB1 各裁一次，<b>往下累加成两行</b>。和你文档里"多张一直往下累加"一致，也匹配你现在的使用方式。</div>
-        <button class="pick" data-group="B" data-val="B1">选 B1</button>
-      </div>
-      <div class="opt" data-group="B">
-        <span class="tag alt">扩展</span>
-        <h3>B2 · 一图多行</h3>
-        <img src="wb_merge_options_assets/B2.png" alt="B2">
-        <div class="desc">同一张膜上有多条水平带时，一次上传可切出多行。<b>你的两张图都是单条带</b>，用不上；但将来多 band 膜有用。</div>
-        <button class="pick" data-group="B" data-val="B2">选 B2</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="card">
-    <h2><span class="num">C</span>最终图要显示 Marker 分子量轴吗？</h2>
-    <p class="lead">决定左侧新增的"Marker 分子量输入框"里的值，要不要画到结果图上。</p>
-    <div class="opts">
-      <div class="opt rec" data-group="C">
-        <span class="tag">推荐</span>
-        <h3>C1 · 显示刻度轴</h3>
-        <img src="wb_merge_options_assets/with_marker.png" alt="C1">
-        <div class="desc">结果图左侧画出 Marker 梯 + kDa 刻度（190/135/100…），<b>和文档示例图一致</b>。填的分子量直接标在对应条带旁。</div>
-        <button class="pick" data-group="C" data-val="C1">选 C1</button>
-      </div>
-      <div class="opt" data-group="C">
-        <span class="tag alt">简洁</span>
-        <h3>C2 · 不显示，只留样本行</h3>
-        <img src="wb_merge_options_assets/final_stack.png" alt="C2">
-        <div class="desc">结果图只保留样本条带行 + 样本名，<b>和文档最终拼图一致</b>（image5）。Marker 分子量仅用于定位，不出现在成品。</div>
-        <button class="pick" data-group="C" data-val="C2">选 C2</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="final">
-    <div class="sum" id="sum">你的选择：<b>还没选</b> · 点上面每个方案的按钮即可</div>
-    <button class="ghost" id="reset">清空</button>
-    <button id="copy">复制选择发给 AI</button>
-  </div>
-
-  <div style="margin:14px; padding:14px; background:#E9F7EF; border:1.5px solid #0F6E56; border-radius:12px;">
-    <b style="color:#0F6E56;">✅ 方案已敲定并实现（A2 + B1 + C1）</b>
-    <div style="margin:8px 0; color:#334; line-height:1.7;">
-      完整功能版 Merge 工作台已上线：以原版工作台为底，图2 全部功能组件一个不少（样本分组 / 实验组名与样本数 / 图例标签 / 版式细节 / 逐道设置 / 完整行卡片 / 全套导出），
-      走 Merge 处理方式（整膜上传 → 自动贴合膜框 → 自由框选裁剪 → Marker 候选点选 → 上下/左右校准 → 多行累加 → kDa 刻度轴）。标准版工作台零改动。
-    </div>
-    <div style="display:flex; gap:10px; flex-wrap:wrap;">
-      <a href="merge-full.html" style="padding:10px 18px; background:#0F6E56; color:#fff; border-radius:10px; text-decoration:none; font-weight:600;">🚀 进入 Merge 完整版（A2+B1+C1）</a>
-      <a href="https://my118.xyz/merge.html" style="padding:10px 18px; background:#fff; color:#0F6E56; border:1.5px solid #0F6E56; border-radius:10px; text-decoration:none; font-weight:600;">🌐 外网版（my118.xyz）</a>
-      <a href="wb-studio.html" style="padding:10px 18px; background:#fff; color:#0F6E56; border:1.5px solid #0F6E56; border-radius:10px; text-decoration:none; font-weight:600;">标准版工作台</a>
-    </div>
-  </div>
-</div>
+<iframe src="merge.html" title="WB Merge 整膜组图工作台"></iframe>
 <script>
-  const picks = {};
-  function refresh(){
-    const el = document.getElementById('sum');
-    const keys = Object.keys(picks).sort();
-    if(!keys.length){ el.innerHTML = '你的选择：<b>还没选</b> · 点上面每个方案的按钮即可'; return; }
-    el.innerHTML = '你的选择：<b>' + keys.map(k=>k+'='+picks[k]).join(' · ') + '</b>';
+  // 透传查询参数到工作台
+  if (location.search && location.search !== "?") {
+    document.querySelector("iframe").src = "merge.html" + location.search;
   }
-  document.querySelectorAll('.pick').forEach(btn=>{
-    btn.addEventListener('click',()=>{
-      const g = btn.dataset.group, v = btn.dataset.val;
-      document.querySelectorAll('.opt[data-group="'+g+'"]').forEach(o=>o.classList.remove('chosen'));
-      btn.closest('.opt').classList.add('chosen');
-      picks[g]=v; refresh();
-    });
-  });
-  document.getElementById('reset').addEventListener('click',()=>{
-    Object.keys(picks).forEach(k=>delete picks[k]);
-    document.querySelectorAll('.opt').forEach(o=>o.classList.remove('chosen'));
-    refresh();
-  });
-  document.getElementById('copy').addEventListener('click',async()=>{
-    const keys = Object.keys(picks).sort();
-    const text = keys.length ? ('Merge 图新功能方案选择：'+keys.map(k=>k+'='+picks[k]).join('，')) : 'Merge 图新功能：全部按推荐方案（A2+B1+C1）';
-    try { await navigator.clipboard.writeText(text); alert('已复制：'+text); }
-    catch(e){ prompt('复制下面文字：', text); }
-  });
 </script>
 </body>
 </html>
