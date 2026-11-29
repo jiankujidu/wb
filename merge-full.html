@@ -715,11 +715,15 @@
             <div class="inline-actions">
               <button class="button small" id="compactPreset" type="button">套用参考图样式</button>
             </div>
-            <div class="range-field">
-              <label for="laneWidth">泳道宽度 / 条带高度（锁定 1:1）<input id="laneWidth" type="range" min="28" max="130" value="40"></label>
+            <div class="range-field" id="laneWidthField">
+              <label for="laneWidth">泳道宽度<input id="laneWidth" type="range" min="28" max="130" value="40"></label>
               <span class="range-value" id="laneWidthValue">40 px</span>
             </div>
-            <p class="field-help">图中文字默认使用 Arial；泳道宽度与条带高度始终保持 1:1，条带高 1 cm 时，3 个泳道即宽 3 cm。</p>
+            <div class="range-field" id="mergeRowHeightField">
+              <label for="mergeRowHeight">条带行高（Merge 整膜：显示整张 Marker+样本）<input id="mergeRowHeight" type="range" min="80" max="500" step="10" value="280"></label>
+              <span class="range-value" id="mergeRowHeightValue">280 px</span>
+            </div>
+            <p class="field-help">Merge 模式：泳道宽度与行高独立——行高放大展示整张膜（含左侧 Marker 条带），泳道宽度控制每个样本的横向宽。</p>
             <div class="range-field">
               <label for="rowGap">行间距<input id="rowGap" type="range" min="0" max="48" value="7"></label>
               <span class="range-value" id="rowGapValue">7 px</span>
@@ -1021,8 +1025,11 @@
       // Merge 整膜模式：上传后自动进入裁剪编辑器，让用户在整张膜上框选 Marker + 样本。
       // 图2 的全部功能仍是原版代码，这里只增加"上传即裁剪"的 Merge 处理方式。
       const MERGE_MODE = true;
-      // Merge 模式固定预设 kDa 梯度（不依赖用户输入），用于左侧 Marker 刻度轴与画布渲染
+      // Merge 模式固定预设 kDa 梯度（不依赖用户输入），用于左侧 Marker 刻度轴与画布渲染。
+      // PRESET_MW_POS 是每个刻度在行高内的相对纵向位置（0=顶,1=底），按真实 WB Marker 迁移率非线性分布：
+      // 高分子量(190/135/100)靠上且密集，低分子量(30/20)靠下，中间 70/45/40 依次拉开。
       const PRESET_MW = [190, 135, 100, 70, 45, 40, 30, 20];
+      const PRESET_MW_POS = [0.055, 0.115, 0.17, 0.32, 0.52, 0.60, 0.74, 0.88];
       let shouldRestoreStudioAnchor = location.hash === "#studio";
       let editorHoverLaneLabel = -1;
       let editorHoverRowLabel = -1;
@@ -1070,12 +1077,12 @@
         fractionGroups: [],
         laneWidth: 40,
         rowHeight: 40,
+        mergeRowHeight: 280,  // Merge 模式独立行高：高膜展示整张 Marker+样本区（与泳道宽解耦）
         rowGap: 7,
         labelSize: 16,
         showMw: true,
         showMarkerAxis: true,
         markerMw: [],
-        markerAxisDy: 0,
         showLanes: false,
         showBorder: true,
         pngDpi: 300,
@@ -1110,7 +1117,6 @@
       let quantResize = null;
       let quantGuide = null;
       let labelDrag = null; // 泳道标签拖拽状态
-      let markerAxisDrag = null; // Marker 刻度轴上下拖拽状态
       const quantQuickRows = new Set();
       let grayReader = { items: [], index: -1, decoded: null, sourceCanvas: null, drag: null, laneCountTouched: false };
       let grayReaderLoadToken = 0;
@@ -1154,12 +1160,12 @@
           fractionGroups: state.fractionGroups.map((group) => ({ ...group })),
           laneWidth: state.laneWidth,
           rowHeight: state.rowHeight,
+          mergeRowHeight: state.mergeRowHeight,
           rowGap: state.rowGap,
           labelSize: state.labelSize,
           showMw: state.showMw,
           showMarkerAxis: state.showMarkerAxis,
           markerMw: [...(state.markerMw || [])],
-          markerAxisDy: Number.isFinite(state.markerAxisDy) ? state.markerAxisDy : 0,
           showLanes: state.showLanes,
           showBorder: state.showBorder,
           pngDpi: state.pngDpi,
@@ -1208,6 +1214,7 @@
           fractionGroups: snapshot.fractionGroups?.map((group) => ({ ...group })) || [],
           laneWidth: snapshot.laneWidth,
           rowHeight: snapshot.rowHeight,
+          mergeRowHeight: snapshot.mergeRowHeight,
           rowGap: snapshot.rowGap,
           labelSize: snapshot.labelSize,
           showMw: snapshot.showMw,
@@ -1609,46 +1616,8 @@
           // （拖尾/噪声被误判），此时保留全部条带，避免自动识别失败退回默认道数。
           if (filtered.length) bands = filtered;
         }
-        // 识别 Marker 梯（第 1 道/最左竖向梯状带）的纵向条带位置：
-        // 在第 1 条带中心列做纵向剖面，找出比背景显著暗的连续段（marker 梯的多条带）。
-        // 返回的是原图相对纵向位置比例 [0~1]，供左侧分子量刻度轴对齐。识别不准时用户可在预览上上下拖动校正。
-        let markerLadder = [];
-        if (bands.length) {
-          const firstCx = Math.round((bands[0].start + bands[0].end + 1) / 2);
-          const colLo = Math.max(0, firstCx - 2);
-          const colHi = Math.min(sampleW - 1, firstCx + 2);
-          const colVals = new Float64Array(sampleH);
-          for (let y = 0; y < sampleH; y += 1) {
-            let v = Infinity;
-            for (let x = colLo; x <= colHi; x += 1) {
-              const value = luminance((y * sampleW + x) * 4);
-              if (value < v) v = value;
-            }
-            colVals[y] = v;
-          }
-          const vFrom = Math.floor(sampleH * 0.04);
-          const vTo = Math.ceil(sampleH * 0.96);
-          const vSorted = Array.from(colVals.slice(vFrom, vTo)).sort((a, b) => a - b);
-          const vMedian = vSorted.length ? vSorted[Math.floor(vSorted.length / 2)] : 0;
-          const vAmp = vSorted.length ? vSorted[vSorted.length - 1] - vSorted[0] : 0;
-          const vMinDev = Math.max(3, vAmp * 0.125);
-          // marker 梯：比背景暗的连续段（正常 WB 暗梯）。反相亮膜则比背景亮。
-          const darkish = vSorted.length ? vSorted[0] < vMedian - 2 : true;
-          const isHit = (y) => (darkish ? (vMedian - colVals[y]) : (colVals[y] - vMedian)) >= vMinDev;
-          const vRuns = [];
-          let vRun = null;
-          for (let y = vFrom; y < vTo; y += 1) {
-            if (isHit(y) && !vRun) vRun = { start: y, end: y };
-            else if (isHit(y)) vRun.end = y;
-            else if (vRun) { vRuns.push(vRun); vRun = null; }
-          }
-          if (vRun) vRuns.push(vRun);
-          const scaleY = height / sampleH;
-          markerLadder = vRuns
-            .filter((item) => (item.end - item.start + 1) >= 2)
-            .map((item) => Math.round((item.start + item.end + 1) * scaleY / 2 / height));
-        }
-        if (!bands.length) return { left: 0, right: width, centerY: Math.round((bandRow + 0.5) * height / sampleH), count: 0, boxes: [], laneCount: 0, laneCenters: [], emptyLanes: [], markerLadder };
+        // Merge 模式：Marker 梯自动识别逻辑已彻底删除，左侧 kDa 刻度使用固定预设均匀分布。
+        if (!bands.length) return { left: 0, right: width, centerY: Math.round((bandRow + 0.5) * height / sampleH), count: 0, boxes: [], laneCount: 0, laneCenters: [], emptyLanes: [] };
         const scaleX = width / sampleW;
         const boxes = bands.map((item) => ({
           left: item.start * scaleX,
@@ -1861,7 +1830,7 @@
         const margin = Math.max(2, (right - left) * 0.02);
         left = Math.max(0, left - margin);
         right = Math.min(width, right + margin);
-        return { left, right, centerY: Math.round((bandRow + 0.5) * height / sampleH), count: bands.length, boxes, laneCount: laneCenters.length, laneCenters, emptyLanes, markerLadder };
+        return { left, right, centerY: Math.round((bandRow + 0.5) * height / sampleH), count: bands.length, boxes, laneCount: laneCenters.length, laneCenters, emptyLanes };
       }
 
       function bandAspectCrop(row, crop) {
@@ -2098,7 +2067,9 @@
         $("#laneLabelInput").value = laneLabelsToText(labels.map((label) => (label === "" ? "\u200B" : label)));
         $("#applyGroups").click();
         if (totalSamples() !== labels.length) return;
-        if (totalSamples() !== previousCount) {
+        // Merge 整膜模式：泳道数变化时不重算裁剪框（保持用户框选的整张 Marker+样本全幅），
+        // 否则 bandAspectCrop 会按新道数把膜压成细条，导致条带变黑/丢失。
+        if (totalSamples() !== previousCount && !MERGE_MODE) {
           state.rows.forEach((row) => { if (row.image) row.crop = bandAspectCrop(row, row.crop); });
         }
         renderLaneEditor();
@@ -2123,7 +2094,8 @@
       function syncLayoutControls() {
         $("#layoutMode").value = state.layoutMode;
         $("#footerLabel").value = state.footerLabel;
-        [["laneWidth", "laneWidthValue", state.laneWidth], ["rowGap", "rowGapValue", state.rowGap], ["labelSize", "labelSizeValue", state.labelSize]].forEach(([inputId, valueId, value]) => {
+        [["laneWidth", "laneWidthValue", state.laneWidth], ["rowGap", "rowGapValue", state.rowGap], ["labelSize", "labelSizeValue", state.labelSize], ["mergeRowHeight", "mergeRowHeightValue", state.mergeRowHeight]].forEach(([inputId, valueId, value]) => {
+          if (!$("#" + inputId) || !$("#" + valueId)) return;
           $("#" + inputId).value = value;
           $("#" + valueId).textContent = `${value} px`;
         });
@@ -2473,7 +2445,10 @@
           objectUrl: src
         };
         row.band = detectBandBounds(row);
-        row.crop = bandAspectCrop(row, { x: 0, y: 0, w: row.image.naturalWidth, h: row.image.naturalHeight });
+        // Merge 整膜模式：初始裁剪框保留整张图（含左侧 Marker 区），不套 N:1 细条
+        row.crop = MERGE_MODE
+          ? clampCrop(row, { x: 0, y: 0, w: row.image.naturalWidth, h: row.image.naturalHeight })
+          : bandAspectCrop(row, { x: 0, y: 0, w: row.image.naturalWidth, h: row.image.naturalHeight });
         return row;
       }
 
@@ -2914,7 +2889,13 @@
         }
       }
 
+      // Merge 模式有效行高：独立的 mergeRowHeight（高膜）；标准版沿用 rowHeight（1:1 锁定）
+      function effRowHeight() {
+        return MERGE_MODE ? (Number.isFinite(state.mergeRowHeight) ? state.mergeRowHeight : 280) : state.rowHeight;
+      }
+
       function geometry() {
+        const rh = effRowHeight();
         const compact = state.layoutMode === "compact";
         const matrixActive = conditionMatrixActive();
         const fractionActive = fractionLayoutActive();
@@ -2932,7 +2913,7 @@
         const showMarkerAxis = MERGE_MODE
           ? Boolean(state.showMarkerAxis)
           : Boolean(state.showMarkerAxis) && markerMwValues.length > 0;
-        const mwWidths = markerMwValues.map((value) => measuredWidth(`${value}`, mwSize, 500));
+        const mwWidths = markerMwValues.map((value) => measuredWidth(MERGE_MODE ? `${value} kDa` : `${value}`, mwSize, 500));
         const markerAxisWidth = showMarkerAxis
           ? Math.min(compact ? 150 : 185, Math.max(compact ? 78 : 96, Math.ceil(Math.max(...mwWidths, 38) + (compact ? 22 : 28))))
           : 0;
@@ -2944,16 +2925,18 @@
         // Merge 模式：抗体名称从左侧挪到条带右侧，右侧留白按最长抗体名自适应（水平固定、只上下可拖）
         const right = MERGE_MODE ? Math.max(24, Math.ceil(longestName + (compact ? 30 : 34))) : rightBase;
         const longestLaneLabel = Math.max(0, ...resolvedLaneLabels().map((label) => measuredWidth(label, state.labelSize)));
-        const bandWidth = totalSamples() * state.rowHeight;
-        const fractionHeaders = fractionActive ? uniformLabelRow(state.fractionGroups.map((group) => ({ text: group.name, maxWidth: Math.max(1, group.count * state.rowHeight - 6) })), state.labelSize, true) : null;
-        const fractionLabels = fractionActive ? uniformLabelRow(resolvedLaneLabels().map((text) => ({ text, maxWidth: Math.max(1, state.rowHeight - 4) })), state.labelSize) : null;
+        // Merge 模式：泳道宽与行高解耦——条带总宽按泳道宽算（细泳道），行高独立（高膜展示整张 Marker+样本）。
+        // 标准版保持原版 bandWidth = samples * rowHeight（1:1）。
+        const bandWidth = totalSamples() * (MERGE_MODE ? state.laneWidth : rh);
+        const fractionHeaders = fractionActive ? uniformLabelRow(state.fractionGroups.map((group) => ({ text: group.name, maxWidth: Math.max(1, (MERGE_MODE ? state.laneWidth : rh) - 6) })), state.labelSize, true) : null;
+        const fractionLabels = fractionActive ? uniformLabelRow(resolvedLaneLabels().map((text) => ({ text, maxWidth: Math.max(1, rh - 4) })), state.labelSize) : null;
         const width = left + bandWidth + right;
         // 标签宽度能放进单个泳道时就水平显示（不再强制 45°）；只有放不下才旋转。
         const labelAngle = compact && longestLaneLabel > Math.max(1, state.laneWidth - 4) ? Math.max(
           Math.acos(Math.min(1, Math.max(1, state.laneWidth - 4) / Math.max(1, longestLaneLabel))),
           Math.asin(Math.min(1, (state.labelSize + 4) / state.laneWidth))
         ) : 0;
-        const groupAngles = compact ? [] : state.groups.map((group) => fullLabelAngle(group.name, group.count * state.rowHeight, state.labelSize));
+        const groupAngles = compact ? [] : state.groups.map((group) => fullLabelAngle(group.name, group.count * rh, state.labelSize));
         const groupTop = state.groups.reduce((maximum, group, index) => Math.max(maximum, measuredWidth(group.name, state.labelSize) * Math.sin(groupAngles[index] || 0)), 0);
         const topGroups = matrixActive || fractionActive || (compact && state.showGroupBrackets && state.groups.length > 1 && totalSamples() > 1);
         // Merge 模式：顶部泳道标签保持原版倾斜样式，需和标准 compact 一样留出足够顶部高度
@@ -2973,7 +2956,7 @@
           ? matrixLastRowY + (state.conditionRows.length ? Math.max(22, Math.ceil(state.labelSize * 1.35)) : 18)
           : baseTop + (topGroups ? topGroupLineY + 8 : 0);
         const rowCount = Math.max(1, state.rows.length);
-        const contentBottom = top + rowCount * state.rowHeight + Math.max(0, rowCount - 1) * state.rowGap;
+        const contentBottom = top + rowCount * rh + Math.max(0, rowCount - 1) * state.rowGap;
         const footerLineY = contentBottom + 14;
         const footerLabelY = footerLineY + 23;
         const bottom = compact && state.footerLabel.trim() ? 86 : (state.showLanes ? 55 : 28);
@@ -3063,6 +3046,7 @@
       }
 
       function paintFigure(canvas, pixelScale = 1) {
+        const rh = effRowHeight();
         const g = geometry();
         canvas.width = Math.round(g.width * pixelScale);
         canvas.height = Math.round(g.height * pixelScale);
@@ -3230,16 +3214,16 @@
 
         const rows = state.rows.length ? state.rows : [{ name: "Protein 1", mw: "", image: null, crop: null }];
         rows.forEach((row, index) => {
-          const y = g.top + index * (state.rowHeight + state.rowGap);
+          const y = g.top + index * (rh + state.rowGap);
           ctx.fillStyle = "#111827";
           const proteinLabel = fittedLabel(row.name || `Protein ${index + 1}`, g.left - 30, state.labelSize);
           ctx.font = `700 ${proteinLabel.size}px Arial, "Microsoft YaHei", sans-serif`;
           ctx.textAlign = "right";
-          if (!MERGE_MODE) ctx.fillText(proteinLabel.text, g.left - 18, y + state.rowHeight / 2);
+          if (!MERGE_MODE) ctx.fillText(proteinLabel.text, g.left - 18, y + rh / 2);
           // Merge 模式：抗体名称固定在条带右侧，水平不动、上下可人工拖动对准条带（img4 标注）
           if (MERGE_MODE) {
             const name = row.name || `Protein ${index + 1}`;
-            const labelY = y + state.rowHeight / 2 + rowLabelDy(index);
+            const labelY = y + rh / 2 + rowLabelDy(index);
             ctx.save();
             ctx.textAlign = "left";
             ctx.textBaseline = "middle";
@@ -3264,76 +3248,66 @@
               ctx.strokeStyle = "#111827";
               ctx.lineWidth = 1;
               ctx.beginPath();
-              ctx.moveTo(g.left + g.bandWidth, y + state.rowHeight / 2);
-              ctx.lineTo(g.left + g.bandWidth + 18, y + state.rowHeight / 2);
+              ctx.moveTo(g.left + g.bandWidth, y + rh / 2);
+              ctx.lineTo(g.left + g.bandWidth + 18, y + rh / 2);
               ctx.stroke();
             }
-            ctx.fillText(mwLabel.text, g.left + g.bandWidth + (compact ? 24 : 17), y + state.rowHeight / 2);
+            ctx.fillText(mwLabel.text, g.left + g.bandWidth + (compact ? 24 : 17), y + rh / 2);
           }
-          const hasImage = drawContainedImage(ctx, row, g.left, y, g.bandWidth, state.rowHeight);
+          const hasImage = drawContainedImage(ctx, row, g.left, y, g.bandWidth, rh);
           if (!hasImage) {
             ctx.fillStyle = "#f0f3f7";
-            ctx.fillRect(g.left, y, g.bandWidth, state.rowHeight);
+            ctx.fillRect(g.left, y, g.bandWidth, rh);
             ctx.fillStyle = "#9aa6b7";
             ctx.font = "500 14px Arial, \"Microsoft YaHei\", sans-serif";
             ctx.textAlign = "center";
-            ctx.fillText("请上传这一行条带图", g.left + g.bandWidth / 2, y + state.rowHeight / 2);
+            ctx.fillText("请上传这一行条带图", g.left + g.bandWidth / 2, y + rh / 2);
           }
           if (state.showBorder) {
             ctx.strokeStyle = compact ? "#374151" : "#9ca8b9";
             ctx.lineWidth = 1;
-            ctx.strokeRect(g.left + .5, y + .5, g.bandWidth - 1, state.rowHeight - 1);
+            ctx.strokeRect(g.left + .5, y + .5, g.bandWidth - 1, rh - 1);
           }
           (row.splices || []).forEach((boundary) => {
             ctx.strokeStyle = "#111827";
             ctx.lineWidth = 2;
             ctx.beginPath();
             ctx.moveTo(g.left + boundary * laneWidth, y);
-            ctx.lineTo(g.left + boundary * laneWidth, y + state.rowHeight);
+            ctx.lineTo(g.left + boundary * laneWidth, y + rh);
             ctx.stroke();
           });
         });
 
-        // 左侧 Marker 分子量刻度轴：对每条膜，在最左列画 kDa 数值，刻度线纵向位置对齐
-        // 该膜识别出的 Marker 梯条带（row.band.markerLadder），可整体上下拖动校正（state.markerAxisDy）。
-        // 多膜时每条膜各自一列，上下累加。
+        // 左侧 Marker 分子量刻度轴：每行膜画一套固定预设 kDa 数值（带 " kDa" 单位）。
+        // Merge 模式用 PRESET_MW_POS 的非线性迁移位置（贴合真实 Marker 梯），不用自动识别、不做手动校正。
         if (g.showMarkerAxis) {
           const baseMwSize = compact ? state.labelSize : Math.max(12, state.labelSize - 3);
-          const dy = Number.isFinite(state.markerAxisDy) ? state.markerAxisDy : 0;
           rows.forEach((row, index) => {
-            const y = g.top + index * (state.rowHeight + state.rowGap);
-            const rowMidY = y + state.rowHeight / 2;
+            const y = g.top + index * (rh + state.rowGap);
+            const rowMidY = y + rh / 2;
+            const rawValues = MERGE_MODE
+              ? PRESET_MW
+              : (state.markerMw || []).map((value) => String(value ?? "").trim()).filter((value) => value !== "").map(Number);
             const values = MERGE_MODE
-              ? PRESET_MW.slice().map((v) => String(v))
-              : (state.markerMw || []).map((value) => String(value ?? "").trim()).filter((value) => value !== "");
-            const ladder = row.band && Array.isArray(row.band.markerLadder) && row.band.markerLadder.length ? row.band.markerLadder : null;
+              ? PRESET_MW.map((v) => `${v} kDa`)
+              : rawValues.map((v) => String(v));
             const axisTop = y + 4;
-            const axisBottom = y + state.rowHeight - 4;
-            // 行高不足以容纳全部预设刻度时，按步长抽稀并缩小字号，避免 kDa 数字挤成一团
+            const axisBottom = y + rh - 4;
             const usableH = Math.max(1, axisBottom - axisTop);
-            const maxTicks = Math.max(2, Math.floor(usableH / 12) + 1);
-            const stride = Math.max(1, Math.ceil(values.length / maxTicks));
-            const mwSize = Math.max(9, Math.min(baseMwSize, Math.floor(usableH / Math.min(values.length, maxTicks)) - 1));
-            const shownIndices = [];
-            for (let i = 0; i < values.length; i += stride) shownIndices.push(i);
-            if (shownIndices[shownIndices.length - 1] !== values.length - 1) shownIndices.push(values.length - 1);
+            // 行高足够时全画 8 个；极矮时抽稀（标准版/极端缩放下才触发）
+            const mwSize = Math.max(9, Math.min(baseMwSize, Math.floor(usableH / Math.max(1, values.length)) - 1));
             ctx.strokeStyle = "#111827";
             ctx.lineWidth = 1;
             ctx.beginPath();
             ctx.moveTo(g.markerAxisX + 2, axisTop);
             ctx.lineTo(g.markerAxisX + 2, axisBottom);
             ctx.stroke();
-            shownIndices.forEach((i) => {
-              const value = values[i];
-              let tickY;
-              if (ladder && ladder.length === values.length) {
-                tickY = rowMidY + ladder[i] * (state.rowHeight * 0.84) - state.rowHeight * 0.42;
-              } else if (values.length > 1) {
-                tickY = axisTop + (i / (values.length - 1)) * (axisBottom - axisTop);
-              } else {
-                tickY = rowMidY;
-              }
-              tickY = Math.max(axisTop, Math.min(axisBottom, tickY)) + dy;
+            values.forEach((value, i) => {
+              // Merge：按真实 Marker 迁移率的非线性预设位置；标准版：均匀
+              const rel = MERGE_MODE && PRESET_MW_POS[i] != null
+                ? PRESET_MW_POS[i]
+                : (values.length > 1 ? i / (values.length - 1) : 0.5);
+              const tickY = Math.max(axisTop, Math.min(axisBottom, y + rel * rh));
               const mwLabel = fittedLabel(value, g.markerAxisX + 46, mwSize, 500);
               ctx.fillStyle = "#111827";
               ctx.font = `500 ${mwLabel.size}px Arial, "Microsoft YaHei", sans-serif`;
@@ -3433,7 +3407,7 @@
       }
 
       function renderScale(dpi) {
-        return dpi / 2.54 / state.rowHeight;
+        return dpi / 2.54 / effRowHeight();
       }
 
       function profileRenderScale(dpi) {
@@ -3569,11 +3543,12 @@
       }
 
       function buildSvgText() {
+        const rh = effRowHeight();
         const g = geometry();
         const samples = Math.max(1, totalSamples());
         const laneWidth = g.bandWidth / samples;
         const profile = JOURNAL_PROFILES[state.exportProfile] || JOURNAL_PROFILES.preserve;
-        const widthCm = profile.targetWidthCm || g.width / state.rowHeight;
+        const widthCm = profile.targetWidthCm || g.width / rh;
         const heightCm = widthCm * g.height / g.width;
         const parts = [`<svg xmlns="http://www.w3.org/2000/svg" width="${widthCm.toFixed(4)}cm" height="${heightCm.toFixed(4)}cm" viewBox="0 0 ${g.width} ${g.height}">`, `<rect width="100%" height="100%" fill="white"/>`];
         const compact = state.layoutMode === "compact";
@@ -3660,43 +3635,39 @@
         }
         const rows = state.rows.length ? state.rows : [];
         rows.forEach((row, index) => {
-          const y = g.top + index * (state.rowHeight + state.rowGap);
+          const y = g.top + index * (rh + state.rowGap);
           const proteinLabel = fittedLabel(row.name || `Protein ${index + 1}`, g.left - 30, state.labelSize);
-          if (!MERGE_MODE) parts.push(`<text x="${g.left - 18}" y="${y + state.rowHeight / 2}" dominant-baseline="middle" text-anchor="end" font-family="Arial, Microsoft YaHei, sans-serif" font-size="${proteinLabel.size}" font-weight="700" fill="#111827">${xml(proteinLabel.text)}</text>`);
+          if (!MERGE_MODE) parts.push(`<text x="${g.left - 18}" y="${y + rh / 2}" dominant-baseline="middle" text-anchor="end" font-family="Arial, Microsoft YaHei, sans-serif" font-size="${proteinLabel.size}" font-weight="700" fill="#111827">${xml(proteinLabel.text)}</text>`);
           // Merge 模式：抗体名称固定在条带右侧（水平锁定），dy 来自用户上下微调
           if (MERGE_MODE) {
             const name = row.name || `Protein ${index + 1}`;
-            const labelY = y + state.rowHeight / 2 + rowLabelDy(index);
+            const labelY = y + rh / 2 + rowLabelDy(index);
             parts.push(`<text data-role="row-label" x="${g.left + g.bandWidth + 8}" y="${labelY}" dominant-baseline="middle" text-anchor="start" font-family="Arial, Microsoft YaHei, sans-serif" font-size="${state.labelSize}" font-weight="700" fill="#111827">${xml(name)}</text>`);
           }
           if (!MERGE_MODE && state.showMw && row.mw) {
             const mwLabel = fittedLabel(row.mw, g.right - 26, compact ? state.labelSize : Math.max(12, state.labelSize - 3), compact ? 700 : 500);
-            if (compact) parts.push(`<line x1="${g.left + g.bandWidth}" y1="${y + state.rowHeight / 2}" x2="${g.left + g.bandWidth + 18}" y2="${y + state.rowHeight / 2}" stroke="#111827"/>`);
-            parts.push(`<text x="${g.left + g.bandWidth + (compact ? 24 : 17)}" y="${y + state.rowHeight / 2}" dominant-baseline="middle" font-family="Arial, Microsoft YaHei, sans-serif" font-size="${mwLabel.size}" font-weight="${compact ? 700 : 500}" fill="${compact ? "#111827" : "#657187"}">${xml(mwLabel.text)}</text>`);
+            if (compact) parts.push(`<line x1="${g.left + g.bandWidth}" y1="${y + rh / 2}" x2="${g.left + g.bandWidth + 18}" y2="${y + rh / 2}" stroke="#111827"/>`);
+            parts.push(`<text x="${g.left + g.bandWidth + (compact ? 24 : 17)}" y="${y + rh / 2}" dominant-baseline="middle" font-family="Arial, Microsoft YaHei, sans-serif" font-size="${mwLabel.size}" font-weight="${compact ? 700 : 500}" fill="${compact ? "#111827" : "#657187"}">${xml(mwLabel.text)}</text>`);
           }
           if (row.image) {
-            parts.push(`<image href="${rowPng(row, g.bandWidth, state.rowHeight, renderScale(600))}" x="${g.left}" y="${y}" width="${g.bandWidth}" height="${state.rowHeight}"/>`);
+            parts.push(`<image href="${rowPng(row, g.bandWidth, rh, renderScale(600))}" x="${g.left}" y="${y}" width="${g.bandWidth}" height="${rh}"/>`);
           } else {
-            parts.push(`<rect x="${g.left}" y="${y}" width="${g.bandWidth}" height="${state.rowHeight}" fill="#f0f3f7"/>`);
+            parts.push(`<rect x="${g.left}" y="${y}" width="${g.bandWidth}" height="${rh}" fill="#f0f3f7"/>`);
           }
-          if (state.showBorder) parts.push(`<rect x="${g.left + .5}" y="${y + .5}" width="${g.bandWidth - 1}" height="${state.rowHeight - 1}" fill="none" stroke="${compact ? "#374151" : "#9ca8b9"}"/>`);
-          (row.splices || []).forEach((boundary) => parts.push(`<line x1="${g.left + boundary * laneWidth}" y1="${y}" x2="${g.left + boundary * laneWidth}" y2="${y + state.rowHeight}" stroke="#111827" stroke-width="2"/>`));
+          if (state.showBorder) parts.push(`<rect x="${g.left + .5}" y="${y + .5}" width="${g.bandWidth - 1}" height="${rh - 1}" fill="none" stroke="${compact ? "#374151" : "#9ca8b9"}"/>`);
+          (row.splices || []).forEach((boundary) => parts.push(`<line x1="${g.left + boundary * laneWidth}" y1="${y}" x2="${g.left + boundary * laneWidth}" y2="${y + rh}" stroke="#111827" stroke-width="2"/>`));
           // Merge 模式：左侧 Marker kDa 刻度轴（与画布同步，行高不足时抽稀）
           if (MERGE_MODE && g.showMarkerAxis) {
-            const values = PRESET_MW.slice().map(String);
-            const axisTop = y + 4, axisBottom = y + state.rowHeight - 4;
+            const values = PRESET_MW.map((v) => `${v} kDa`);
+            const axisTop = y + 4, axisBottom = y + rh - 4;
             const usableH = Math.max(1, axisBottom - axisTop);
-            const maxTicks = Math.max(2, Math.floor(usableH / 12) + 1);
-            const stride = Math.max(1, Math.ceil(values.length / maxTicks));
-            const mwSize = Math.max(9, Math.min(state.labelSize, Math.floor(usableH / Math.min(values.length, maxTicks)) - 1));
-            const shown = [];
-            for (let i = 0; i < values.length; i += stride) shown.push(i);
-            if (shown[shown.length - 1] !== values.length - 1) shown.push(values.length - 1);
-            const dy = Number.isFinite(state.markerAxisDy) ? state.markerAxisDy : 0;
-            parts.push(`<line x1="${g.markerAxisX + 2}" y1="${axisTop + dy}" x2="${g.markerAxisX + 2}" y2="${axisBottom + dy}" stroke="#111827"/>`);
-            shown.forEach((i) => {
-              const tickY = Math.max(axisTop, Math.min(axisBottom, axisTop + (i / (values.length - 1)) * (axisBottom - axisTop))) + dy;
-              parts.push(`<text data-role="marker-tick" x="${g.markerAxisX + 1}" y="${tickY}" text-anchor="end" dominant-baseline="middle" font-family="Arial, sans-serif" font-size="${mwSize}" fill="#111827">${values[i]}</text>`);
+            const mwSize = Math.max(9, Math.min(state.labelSize, Math.floor(usableH / values.length) - 1));
+            // 固定预设非线性迁移位置，不做 Marker 梯识别/手动校正
+            parts.push(`<line x1="${g.markerAxisX + 2}" y1="${axisTop}" x2="${g.markerAxisX + 2}" y2="${axisBottom}" stroke="#111827"/>`);
+            values.forEach((value, i) => {
+              const rel = PRESET_MW_POS[i] != null ? PRESET_MW_POS[i] : (i / (values.length - 1));
+              const tickY = Math.max(axisTop, Math.min(axisBottom, y + rel * rh));
+              parts.push(`<text data-role="marker-tick" x="${g.markerAxisX + 1}" y="${tickY}" text-anchor="end" dominant-baseline="middle" font-family="Arial, sans-serif" font-size="${mwSize}" fill="#111827">${value}</text>`);
               parts.push(`<line x1="${g.markerAxisX + 2}" y1="${tickY}" x2="${g.markerAxisX + 8}" y2="${tickY}" stroke="#111827"/>`);
             });
           }
@@ -3734,15 +3705,16 @@
       }
 
       function currentFigureMetrics() {
+        const rh = effRowHeight();
         const g = geometry();
         const profile = JOURNAL_PROFILES[state.exportProfile] || JOURNAL_PROFILES.preserve;
-        const naturalWidthCm = g.width / state.rowHeight;
+        const naturalWidthCm = g.width / rh;
         const figureWidthCm = profile.targetWidthCm || naturalWidthCm;
         const physicalScale = figureWidthCm / naturalWidthCm;
         return {
           figureWidthCm,
           figureHeightCm: figureWidthCm * g.height / g.width,
-          labelSizePt: state.labelSize / state.rowHeight / 2.54 * 72 * physicalScale,
+          labelSizePt: state.labelSize / rh / 2.54 * 72 * physicalScale,
           maxWidthCm: profile.maxWidthCm,
         };
       }
@@ -6779,6 +6751,7 @@
             fractionGroups: state.fractionGroups.map((group) => ({ name: group.name, count: group.count })),
             laneWidth: state.laneWidth,
             rowHeight: state.rowHeight,
+            mergeRowHeight: state.mergeRowHeight,
             rowGap: state.rowGap,
             labelSize: state.labelSize,
             showMw: state.showMw,
@@ -6977,6 +6950,7 @@
           fractionGroups,
           laneWidth: finiteInRange(settings.laneWidth, 28, 130, "泳道宽度"),
           rowHeight: finiteInRange(settings.rowHeight, 28, 130, "条带行高"),
+          mergeRowHeight: finiteInRange(settings.mergeRowHeight, 40, 600, "Merge 行高"),
           rowGap: finiteInRange(settings.rowGap, 0, 48, "行间距"),
           labelSize: finiteInRange(settings.labelSize, 14, 28, "标签字号"),
           showMw: booleanValue(settings.showMw, "分子量开关"),
@@ -7161,6 +7135,7 @@
         state.fractionGroups = settings.fractionGroups.map((group) => ({ ...group }));
         state.laneWidth = settings.rowHeight;
         state.rowHeight = settings.rowHeight;
+        state.mergeRowHeight = Number.isFinite(settings.mergeRowHeight) ? settings.mergeRowHeight : 280;
         state.rowGap = settings.rowGap;
         state.labelSize = settings.labelSize;
         state.showMw = settings.showMw;
@@ -7827,25 +7802,7 @@
           figureCanvas.style.cursor = "grabbing";
           return;
         }
-        // 命中最左侧 Marker 刻度轴列 => 上下拖动校正刻度（只改 markerAxisDy，不动泳道标签）
-        if (g.showMarkerAxis && point.x >= g.markerAxisX && point.x <= g.markerAxisX + 52 && point.y >= g.top - 8) {
-          const lane = -1; // 不触发泳道标签
-          const wholeMode = true;
-          const origins = snapshotAllLabelOffsets();
-          markerAxisDrag = { start: point, originDy: Number.isFinite(state.markerAxisDy) ? state.markerAxisDy : 0 };
-          labelDrag = {
-            lane: 0,
-            whole: wholeMode,
-            start: point,
-            origin: origins[0],
-            origins,
-          };
-          labelDrag.suppressLane = true; // 标记：本次只走 Marker 轴逻辑
-          event.preventDefault();
-          figureCanvas.setPointerCapture(event.pointerId);
-          figureCanvas.style.cursor = "grabbing";
-          return;
-        }
+        // Marker 刻度轴手动拖动校正逻辑已彻底删除：刻度固定均匀排布，不响应拖动
         const lane = figureLaneLabelAt(point);
         const wholeMode = event.shiftKey || lane < 0; // Shift 或点在空白处 => 整体平移
         event.preventDefault();
@@ -7884,12 +7841,6 @@
         }
         const deltaX = point.x - labelDrag.start.x;
         const deltaY = point.y - labelDrag.start.y;
-        if (markerAxisDrag) {
-          // Marker 刻度轴：只上下移动（dy），不影响泳道标签
-          state.markerAxisDy = markerAxisDrag.originDy + deltaY;
-          requestRender();
-          return;
-        }
         if (labelDrag.whole) {
           // 整体平移：所有标签加同一增量，保留彼此相对位置
           labelDrag.origins.forEach((origin, index) => {
@@ -7918,14 +7869,12 @@
         }
         if (!labelDrag) return;
         const wasWhole = labelDrag.whole;
-        const wasMarker = Boolean(markerAxisDrag);
         if (figureCanvas.hasPointerCapture(event.pointerId)) figureCanvas.releasePointerCapture(event.pointerId);
         labelDrag = null;
-        markerAxisDrag = null;
         figureCanvas.style.cursor = "default";
         markDirty();
         requestRender();
-        toast(wasMarker ? "Marker 刻度轴已上下微调" : (wasWhole ? "所有标签已整体平移" : "泳道标签左右位置已微调"));
+        toast(wasWhole ? "所有标签已整体平移" : "泳道标签左右位置已微调");
       }
       figureCanvas.addEventListener("pointerup", finishLabelDrag);
       figureCanvas.addEventListener("pointercancel", (event) => { if (labelDrag || rowLabelDrag) finishLabelDrag(event); });
@@ -8199,12 +8148,13 @@
         toast("已套用期刊紧凑样式");
       });
 
-      [["laneWidth", "laneWidthValue", "laneWidth"], ["rowGap", "rowGapValue", "rowGap"], ["labelSize", "labelSizeValue", "labelSize"]].forEach(([inputId, valueId, key]) => {
+      [["laneWidth", "laneWidthValue", "laneWidth"], ["rowGap", "rowGapValue", "rowGap"], ["labelSize", "labelSizeValue", "labelSize"], ["mergeRowHeight", "mergeRowHeightValue", "mergeRowHeight"]].forEach(([inputId, valueId, key]) => {
+        if (!$("#" + inputId)) return;
         $("#" + inputId).addEventListener("input", (event) => {
           const value = Number(event.target.value);
           state[key] = value;
           $("#" + valueId).textContent = `${event.target.value} px`;
-          if (key === "laneWidth") state.rowHeight = value;
+          if (key === "laneWidth" && !MERGE_MODE) state.rowHeight = value;
           markDirty();
           requestRender();
         });
@@ -8235,15 +8185,13 @@
       $("#resetLabelOffsets").addEventListener("click", () => {
         const hadLane = state.labelOffsets?.some((item) => item && (item.dx || item.dy));
         const hadRow = state.rowLabelOffsets?.some((v) => Number.isFinite(v) && v !== 0);
-        const hadMarker = Number.isFinite(state.markerAxisDy) && state.markerAxisDy !== 0;
-        if (!hadLane && !hadRow && !hadMarker) return toast("标签都在自动位置，无需重置");
+        if (!hadLane && !hadRow) return toast("标签都在自动位置，无需重置");
         state.labelOffsets = [];
         state.rowLabelOffsets = [];
         normalizeLabelOffsets(totalSamples());
-        state.markerAxisDy = 0;
         markDirty();
         requestRender();
-        toast("已恢复标签与 Marker 刻度轴自动排版");
+        toast("已恢复标签自动排版");
       });
       $("#exportPng").addEventListener("click", exportPng);
       $("#exportTiff").addEventListener("click", exportTiff);
