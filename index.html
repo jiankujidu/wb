@@ -3,29 +3,33 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
   <meta name="theme-color" content="#16a34a">
   <link rel="manifest" href="./manifest.webmanifest">
-  <meta name="description" content="实验室工作台中的 Western blot 本地组图、样本映射、ROI 辅助、灰度定量与曝光 QC 工具。">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2334d399%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%2316a34a%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2314532d%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22paper%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ffffff%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23f0fdf4%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22band%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%220%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23052e16%22%20stop-opacity%3D%22.12%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22.2%22%20stop-color%3D%22%23052e16%22%20stop-opacity%3D%221%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22.8%22%20stop-color%3D%22%23052e16%22%20stop-opacity%3D%221%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23052e16%22%20stop-opacity%3D%22.12%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3Cfilter%20id%3D%22soft%22%20x%3D%22-20%25%22%20y%3D%22-20%25%22%20width%3D%22140%25%22%20height%3D%22150%25%22%3E%0A%20%20%20%20%20%20%3CfeDropShadow%20dx%3D%220%22%20dy%3D%229%22%20stdDeviation%3D%2212%22%20flood-color%3D%22%23052e16%22%20flood-opacity%3D%22.26%22%2F%3E%0A%20%20%20%20%3C%2Ffilter%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22116%22%20fill%3D%22url%28%23bg%29%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M0%20116C0%2052%2052%200%20116%200h280c-64%2044-150%2074-246%2074C102%2074%2040%2092%200%20166Z%22%20fill%3D%22%23fff%22%20opacity%3D%22.07%22%2F%3E%0A%20%20%3Crect%20x%3D%2276%22%20y%3D%22106%22%20width%3D%22360%22%20height%3D%22300%22%20rx%3D%2244%22%20fill%3D%22url%28%23paper%29%22%20filter%3D%22url%28%23soft%29%22%2F%3E%0A%20%20%3Cg%20stroke%3D%22%2386efac%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%20stroke-dasharray%3D%221%2017%22%20opacity%3D%22.8%22%3E%0A%20%20%20%20%3Cpath%20d%3D%22M190%20146v220M256%20146v220M322%20146v220%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Cg%20fill%3D%22url%28%23band%29%22%3E%0A%20%20%20%20%3Crect%20x%3D%22122%22%20y%3D%22168%22%20width%3D%22268%22%20height%3D%2236%22%20rx%3D%2218%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%22122%22%20y%3D%22242%22%20width%3D%22268%22%20height%3D%2236%22%20rx%3D%2218%22%20opacity%3D%22.78%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%22122%22%20y%3D%22316%22%20width%3D%22268%22%20height%3D%2236%22%20rx%3D%2218%22%20opacity%3D%22.52%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%3C%2Fsvg%3E%0A">
-  <title>实验室工作台 · WB 组图与灰度</title>
+  <meta name="description" content="Dr.M LAB WB 科研工作台：在浏览器本地完成 Western blot 组图、样本映射、ROI 辅助、灰度定量与曝光 QC。">
+  <link rel="icon" type="image/x-icon" href="./favicon.ico?v=2" />
+  <link rel="icon" type="image/png" href="./favicon.png?v=2" />
+  <title>Dr.M LAB · WB 科研工作台</title>
   <style>
     :root {
-      --ink: #0f172a;
-      --muted: #64748b;
-      --line: #e4ebe8;
-      --bg: #f4f8f6;
+      --ink: #142a1f;
+      --muted: #5d7265;
+      --line: #d8e9dd;
+      --bg: #f4faf6;
       --panel: #ffffff;
       --blue: #16a34a;
       --blue-dark: #15803d;
-      --blue-soft: #ecfdf1;
-      --suite-teal: #0f9d58;
-      --suite-teal-dark: #0b7a43;
-      --suite-teal-soft: #dff6e8;
+      --blue-soft: #e7f7ed;
+      --suite-teal: #059669;
+      --suite-teal-dark: #047857;
+      --suite-teal-soft: #dcf5e6;
       --suite-amber: #d99022;
-      --mint: #e7f8ee;
-      --mint-ink: #0f7a43;
-      --orange: #22c55e;
-      --shadow: 0 24px 70px rgba(16, 24, 40, .14);
+      --mint: #dcf5e6;
+      --mint-ink: #065f46;
+      --orange: #ff8a4c;
+      --shadow: 0 24px 70px rgba(22, 101, 52, .15);
       --radius: 18px;
     }
 
@@ -37,9 +41,9 @@
       overflow-x: hidden;
       color: var(--ink);
       background:
-        radial-gradient(circle at 9% 7%, rgba(22, 163, 74, .10), transparent 24rem),
+        radial-gradient(circle at 9% 7%, rgba(22, 163, 74, .09), transparent 24rem),
         var(--bg);
-      font-family: Inter, "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+      font-family: Arial, "Microsoft YaHei", "PingFang SC", sans-serif;
     }
     button, input, textarea, select { font: inherit; }
     button, a { -webkit-tap-highlight-color: transparent; }
@@ -58,9 +62,9 @@
       gap: 18px;
       min-height: 76px;
       padding: 10px clamp(18px, 5vw, 74px) 13px;
-      border-bottom: 1px solid rgba(22, 163, 74, .22);
-      background: linear-gradient(120deg, rgba(255, 255, 255, .96), rgba(240, 253, 244, .96) 58%, rgba(236, 247, 240, .96));
-      box-shadow: 0 8px 28px rgba(16, 24, 40, .08);
+      border-bottom: 1px solid rgba(5, 150, 105, .22);
+      background: linear-gradient(120deg, rgba(255, 255, 255, .96), rgba(236, 253, 245, .96) 58%, rgba(228, 248, 235, .96));
+      box-shadow: 0 8px 28px rgba(20, 70, 45, .08);
       backdrop-filter: blur(16px);
     }
     .topbar::after {
@@ -81,7 +85,7 @@
       border-radius: 10px;
       color: #fff;
       background: linear-gradient(135deg, var(--suite-teal), var(--blue));
-      box-shadow: 0 8px 18px rgba(22, 163, 74, .22);
+      box-shadow: 0 8px 18px rgba(5, 150, 105, .22);
       font-size: 12px;
       font-weight: 900;
     }
@@ -100,7 +104,7 @@
       font-weight: 900;
       white-space: nowrap;
     }
-    .local-chip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #20a67a; box-shadow: 0 0 0 3px rgba(32, 166, 122, .13); }
+    .local-chip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 3px rgba(34, 197, 94, .15); }
     .suite-nav { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 14px; font-weight: 800; }
     .tool-tab {
       display: inline-flex;
@@ -112,7 +116,7 @@
       border-radius: 8px;
       white-space: nowrap;
     }
-    .tool-tab:hover, .tool-tab:focus-visible { border-color: rgba(22, 163, 74, .32); color: var(--suite-teal-dark); background: rgba(223, 246, 232, .7); }
+    .tool-tab:hover, .tool-tab:focus-visible { border-color: rgba(5, 150, 105, .32); color: var(--suite-teal-dark); background: rgba(220, 245, 230, .7); }
     .tool-tab[aria-current="page"] { border-color: rgba(22, 163, 74, .22); color: var(--blue-dark); background: linear-gradient(135deg, var(--suite-teal-soft), var(--blue-soft)); }
 
     .hero {
@@ -160,7 +164,7 @@
       font-weight: 850;
       transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
     }
-    .button:hover { transform: translateY(-1px); box-shadow: 0 10px 25px rgba(16, 24, 40, .12); }
+    .button:hover { transform: translateY(-1px); box-shadow: 0 10px 25px rgba(22, 101, 52, .14); }
     .button.primary { color: #fff; border-color: var(--blue); background: var(--blue); }
     .button.primary:hover { background: var(--blue-dark); }
     .button.ghost { background: rgba(255, 255, 255, .66); }
@@ -187,18 +191,18 @@
       width: 180px;
       height: 180px;
       border-radius: 50%;
-      background: rgba(34, 197, 94, .14);
+      background: rgba(255, 138, 76, .16);
       filter: blur(2px);
     }
     .window-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
     .window-title { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 850; }
     .window-dots { display: flex; gap: 5px; }
-    .window-dots i { display: block; width: 8px; height: 8px; border-radius: 50%; background: #cbd5e1; }
+    .window-dots i { display: block; width: 8px; height: 8px; border-radius: 50%; background: #d3e5d8; }
     .local-badge { padding: 7px 10px; border-radius: 999px; color: var(--mint-ink); background: var(--mint); font-size: 11px; font-weight: 900; letter-spacing: .05em; }
     .hero-canvas-shell { overflow: hidden; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
     #heroCanvas { display: block; width: 100%; max-width: 100%; height: auto; }
     .hero-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-top: 12px; }
-    .hero-metrics div { padding: 12px; border-radius: 12px; background: #eff9f2; }
+    .hero-metrics div { padding: 12px; border-radius: 12px; background: #f4faf6; }
     .hero-metrics strong, .hero-metrics span { display: block; }
     .hero-metrics strong { margin-bottom: 4px; font-size: 14px; }
     .hero-metrics span { color: var(--muted); font-size: 11px; }
@@ -212,7 +216,7 @@
       border: 1px solid var(--line);
       border-radius: var(--radius);
       background: var(--line);
-      box-shadow: 0 12px 40px rgba(16, 24, 40, .06);
+      box-shadow: 0 12px 40px rgba(22, 101, 52, .08);
     }
     .promise-strip div { padding: 24px 28px; background: rgba(255, 255, 255, .85); }
     .promise-strip strong, .promise-strip span { display: block; }
@@ -231,7 +235,7 @@
       max-width: 1440px;
       margin: 0 auto;
     }
-    .controls, .preview-panel { border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); box-shadow: 0 18px 50px rgba(16, 24, 40, .07); }
+    .controls, .preview-panel { border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); box-shadow: 0 18px 50px rgba(22, 101, 52, .09); }
     .controls { overflow: hidden; }
     .control-block { padding: 22px; border-bottom: 1px solid var(--line); }
     .control-block:last-child { border-bottom: 0; }
@@ -241,7 +245,7 @@
     label.caption { display: block; margin-bottom: 8px; color: var(--muted); font-size: 12px; font-weight: 800; }
     textarea, select, input[type="text"], input[type="number"] {
       width: 100%;
-      border: 1px solid #d7e3dc;
+      border: 1px solid #cfe6d7;
       border-radius: 10px;
       color: var(--ink);
       background: #fff;
@@ -249,6 +253,17 @@
     textarea { min-height: 74px; padding: 11px 12px; resize: vertical; line-height: 1.5; }
     select, input[type="text"], input[type="number"] { min-height: 40px; padding: 0 10px; }
     .field-help { margin: 8px 0 0; color: var(--muted); font-size: 11px; line-height: 1.55; }
+    .lane-editor { margin: 0 0 16px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: #f8fdfa; }
+    .lane-editor-head { display: flex; align-items: center; gap: 10px; }
+    .lane-editor-head .caption { margin: 0; white-space: nowrap; }
+    .lane-editor-head select { width: 110px; min-height: 36px; }
+    .lane-name-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+    .lane-name-item { display: grid; gap: 4px; }
+    .lane-name-item span { color: var(--muted); font-size: 10px; font-weight: 800; }
+    .lane-name-item input { min-height: 34px; font-size: 12px; }
+    .lane-dock { padding: 18px 22px; border-top: 1px solid var(--line); background: #f8fdfa; }
+    .lane-dock .lane-name-grid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+    .lane-version { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 999px; color: var(--mint-ink); background: var(--mint); font-size: 10px; font-weight: 900; }
     .group-summary { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
     .chip { padding: 7px 9px; border-radius: 999px; color: var(--blue-dark); background: var(--blue-soft); font-size: 11px; font-weight: 800; }
     .inline-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
@@ -266,7 +281,7 @@
     .hierarchy-option strong, .hierarchy-option span { display: block; }
     .hierarchy-option strong { color: var(--ink); font-size: 12px; }
     .hierarchy-option span { margin-top: 5px; font-size: 10px; line-height: 1.45; }
-    .hierarchy-option[aria-pressed="true"] { border-color: #86c9a3; color: var(--blue-dark); background: var(--blue-soft); box-shadow: inset 0 0 0 1px #bcebd0; }
+    .hierarchy-option[aria-pressed="true"] { border-color: #6fc98d; color: var(--blue-dark); background: var(--blue-soft); box-shadow: inset 0 0 0 1px #b3e3c4; }
     .hierarchy-option[aria-pressed="true"] strong { color: var(--blue-dark); }
 
     .dropzone {
@@ -274,10 +289,10 @@
       min-height: 104px;
       padding: 15px;
       place-items: center;
-      border: 1.5px dashed #8fc7a7;
+      border: 1.5px dashed #9dcbb0;
       border-radius: 12px;
       color: var(--muted);
-      background: #f6fdf9;
+      background: #f5fcf7;
       cursor: pointer;
       text-align: center;
       transition: border-color .18s ease, background .18s ease;
@@ -287,9 +302,9 @@
     .dropzone span { font-size: 11px; }
     .upload-status { min-height: 17px; margin: 8px 0 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
     .row-list { display: grid; gap: 10px; margin-top: 14px; }
-    .protein-row { padding: 11px; border: 1px solid var(--line); border-radius: 12px; background: #fbfcfe; }
+    .protein-row { padding: 11px; border: 1px solid var(--line); border-radius: 12px; background: #f9fdfa; }
     .protein-row-top { display: grid; grid-template-columns: 44px minmax(0, 1fr) 72px; gap: 8px; align-items: center; }
-    .row-thumb { display: grid; width: 44px; height: 38px; place-items: center; overflow: hidden; border: 1px solid var(--line); border-radius: 7px; color: #9aa8bb; background: #eef4f1; font-size: 10px; }
+    .row-thumb { display: grid; width: 44px; height: 38px; place-items: center; overflow: hidden; border: 1px solid var(--line); border-radius: 7px; color: #93ab9b; background: #eaf4ed; font-size: 10px; }
     .row-thumb img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1); }
     .protein-row input { min-width: 0; min-height: 36px; font-size: 12px; }
     .row-science { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 8px; }
@@ -310,7 +325,7 @@
     }
     .icon-button { min-width: 31px; padding: 0 7px; }
     .text-button { padding: 0 9px; }
-    .text-button:hover, .icon-button:hover { color: var(--blue); border-color: #a9d9bb; }
+    .text-button:hover, .icon-button:hover { color: var(--blue); border-color: #a3ddb5; }
     .text-button.danger:hover { color: #c02f2f; border-color: #edb5b5; }
     .text-button:disabled, .icon-button:disabled { opacity: .45; cursor: not-allowed; }
 
@@ -332,8 +347,8 @@
       padding: 12px 16px;
       border-radius: 11px;
       color: #fff;
-      background: #142033;
-      box-shadow: 0 14px 36px rgba(20, 32, 51, .24);
+      background: #142a1f;
+      box-shadow: 0 14px 36px rgba(20, 50, 32, .24);
       font-size: 13px;
       font-weight: 800;
     }
@@ -345,14 +360,27 @@
       min-height: 62px;
       padding: 12px 18px;
       border-bottom: 1px solid var(--line);
-      background: #fbfdfc;
+      background: #f9fdfa;
     }
     .preview-toolbar strong { font-size: 14px; }
     .status { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: 11px; }
-    .status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #20b486; box-shadow: 0 0 0 4px rgba(32, 180, 134, .12); }
-    .canvas-stage { min-height: 560px; padding: clamp(18px, 3vw, 40px); overflow: auto; background: #eef4f0; }
-    .figure-paper { width: max-content; min-width: 0; margin: 0 auto; padding: 18px; border-radius: 6px; background: #fff; box-shadow: 0 16px 38px rgba(16, 24, 40, .14); }
-    #figureCanvas { display: block; width: auto; max-width: none; height: auto; }
+    .status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 4px rgba(34, 197, 94, .14); }
+    .drag-hint { padding: 7px 18px; font-size: 11px; color: var(--muted); background: #f9fdfa; border-bottom: 1px solid var(--line); }
+    /* 条带行面板已移到画布上方：上传区居左固定宽，样本行卡片在右侧多列铺开，避免占用竖向空间 */
+    .row-editor-block { padding: 14px 18px; border-bottom: 1px solid var(--line); background: #f9fdfa; }
+    .row-editor-block .control-title { margin-bottom: 10px; }
+    .row-editor-block .control-title h3 { font-size: 14px; }
+    .row-editor-block .dropzone { min-height: 78px; padding: 10px; }
+    .row-editor-block .upload-status { margin-top: 6px; }
+    .row-editor-block .row-list {
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      align-items: start;
+      margin-top: 10px;
+    }
+    .row-editor-block .protein-row { padding: 10px; }
+    .canvas-stage { min-height: 560px; padding: clamp(18px, 3vw, 40px); overflow: auto; background: #eaf4ed; }
+    .figure-paper { width: max-content; min-width: 0; margin: 0 auto; padding: 18px; border-radius: 6px; background: #fff; box-shadow: 0 16px 38px rgba(30, 70, 45, .14); }
+    #figureCanvas { display: block; width: auto; max-width: none; height: auto; touch-action: none; }
     .figure-paper.is-wide { width: 100%; }
     #figureCanvas.is-wide { width: 100%; max-width: 100%; }
     .export-bar { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 16px 18px; border-top: 1px solid var(--line); }
@@ -383,17 +411,17 @@
       border-radius: 20px;
       color: var(--ink);
       background: #fff;
-      box-shadow: 0 35px 100px rgba(9, 24, 49, .28);
+      box-shadow: 0 35px 100px rgba(15, 45, 25, .28);
     }
-    dialog::backdrop { background: rgba(13, 25, 46, .64); backdrop-filter: blur(5px); }
+    dialog::backdrop { background: rgba(10, 35, 20, .64); backdrop-filter: blur(5px); }
     .dialog-head, .dialog-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; }
     .dialog-head { border-bottom: 1px solid var(--line); }
     .dialog-head h2 { margin: 0; font-size: 18px; }
     .dialog-head p { margin: 4px 0 0; color: var(--muted); font-size: 11px; }
     .dialog-body { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 16px; padding: 18px; }
-    .editor-stage { overflow: hidden; border-radius: 12px; background: #17202e; }
+    .editor-stage { overflow: hidden; border-radius: 12px; background: #132b1d; }
     #editorCanvas { display: block; width: 100%; height: auto; touch-action: none; cursor: crosshair; }
-    .editor-controls { padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: #f8faff; }
+    .editor-controls { padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: #f5fcf7; }
     .editor-controls h3 { margin-bottom: 16px; font-size: 14px; }
     .editor-controls .range-field { grid-template-columns: 1fr 42px; }
     .editor-copy { margin-top: 16px; padding-top: 15px; border-top: 1px solid var(--line); }
@@ -408,21 +436,36 @@
     .science-toolbar label { display: grid; gap: 5px; color: var(--muted); font-size: 11px; font-weight: 750; }
     .science-toolbar select, .science-toolbar input { min-width: 130px; min-height: 38px; }
     .check-grid { display: grid; gap: 10px; }
-    .check-section { padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: #fbfcfe; }
+    .check-section { padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: #f9fdfa; }
     .check-section h3 { margin: 0 0 9px; font-size: 14px; }
     .check-section ul { margin: 0; padding-left: 20px; color: var(--muted); font-size: 12px; line-height: 1.7; }
     .check-section.error { border-color: #efb5b5; background: #fff7f7; }
     .check-section.warning { border-color: #f2d19d; background: #fffaf1; }
     .check-section.pass { border-color: #a9dfcf; background: #f4fcf9; }
+    .gray-library { margin: 4px 0 14px; padding: 12px 14px; border: 1px solid #b7e3cd; border-radius: 12px; background: #f4fbf7; }
+    .gray-library-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .gray-library-head strong { font-size: 13px; color: #145a3a; }
+    .gray-library-head .field-help { margin: 3px 0 0; line-height: 1.5; }
+    .gray-library-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .gray-picks { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; margin: 10px 0; }
+    .gray-picks label { display: grid; gap: 5px; color: var(--muted); font-size: 11px; font-weight: 750; }
+    .gray-picks select { min-width: 190px; min-height: 36px; }
+    .gray-library-list { display: flex; flex-wrap: wrap; gap: 8px; }
+    .gray-item { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 9px; background: #fff; font-size: 11px; }
+    .gray-item .gray-tag { padding: 2px 7px; border-radius: 999px; font-size: 10px; font-weight: 750; }
+    .gray-item .gray-tag.target { background: #e7f3ff; color: #1d4ed8; }
+    .gray-item .gray-tag.loading { background: #fff1e0; color: #b45309; }
+    .gray-item .gray-tag.other { background: #eef1f4; color: #475569; }
     .quant-layout { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 16px; }
-    .quant-stage { overflow: auto; min-height: 360px; padding: 12px; border-radius: 12px; background: #17202e; }
+    .quant-stage { overflow: auto; min-height: 360px; padding: 12px; border-radius: 12px; background: #132b1d; }
+    .quant-stage canvas { display: block; max-width: none; }
     #quantCanvas, #grayReaderCanvas { display: block; max-width: 100%; height: auto; margin: auto; touch-action: none; cursor: crosshair; }
-    .quant-side { display: grid; align-content: start; gap: 11px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: #f8faff; }
+    .quant-side { display: grid; align-content: start; gap: 11px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: #f5fcf7; }
     .quant-side label { display: grid; gap: 5px; color: var(--muted); font-size: 11px; font-weight: 750; }
     .sample-map { width: 100%; border-collapse: collapse; font-size: 11px; }
     .sample-map th, .sample-map td { padding: 6px; border: 1px solid var(--line); text-align: left; }
     .sample-map input, .sample-map select { min-width: 90px; min-height: 31px; padding: 0 6px; font-size: 11px; }
-    .sample-import, .exposure-check { box-sizing: border-box; width: 100%; max-width: 100%; min-width: 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: #fbfcfe; }
+    .sample-import, .exposure-check { box-sizing: border-box; width: 100%; max-width: 100%; min-width: 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: #f9fdfa; }
     .sample-import summary, .exposure-check summary { cursor: pointer; font-size: 13px; font-weight: 850; }
     .sample-import textarea { width: 100%; min-height: 110px; margin-top: 10px; resize: vertical; font: 11px/1.55 Consolas, monospace; }
       .import-actions, .exposure-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
@@ -431,14 +474,14 @@
     .exposure-check[open] { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
     .exposure-check > * { min-width: 0; }
     .exposure-status { overflow-wrap: anywhere; white-space: normal; padding: 10px 12px; border-radius: 9px; font-size: 12px; line-height: 1.55; }
-    .exposure-status.consistent { color: #075d58; background: #e5f7f2; }
+    .exposure-status.consistent { color: #047857; background: #dcf5e6; }
     .exposure-status.review { color: #8a4d08; background: #fff3dd; }
     .exposure-status.insufficient { color: var(--muted); background: #eef2f8; }
     .results-table { width: 100%; max-width: 100%; overflow: auto; max-height: 260px; border: 1px solid var(--line); border-radius: 10px; }
     .results-table table { width: 100%; border-collapse: collapse; font-size: 10px; }
     .results-table th, .results-table td { padding: 6px; border-bottom: 1px solid var(--line); white-space: nowrap; text-align: right; }
     .results-table th:first-child, .results-table td:first-child { text-align: left; }
-    .quant-plot-card { display: grid; gap: 12px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: #fbfcfe; }
+    .quant-plot-card { display: grid; gap: 12px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: #f9fdfa; }
     .quant-plot-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px; }
     .quant-plot-head h3 { margin: 0; font-size: 14px; }
     .quant-plot-head p { max-width: 620px; margin: 4px 0 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
@@ -446,9 +489,9 @@
     .quant-plot-toolbar label { display: grid; gap: 5px; color: var(--muted); font-size: 11px; font-weight: 750; }
     .quant-plot-toolbar select { min-width: 150px; min-height: 38px; }
     .quant-plot-loading { min-height: 38px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 9px; background: #fff; font-size: 11px; }
-    #quantPlot { display: block; width: min(100%, 428px); height: auto; margin: auto; border-radius: 4px; background: #fff; box-shadow: 0 4px 18px rgba(20, 32, 51, .08); }
+    #quantPlot { display: block; width: min(100%, 428px); height: auto; margin: auto; border-radius: 4px; background: #fff; box-shadow: 0 4px 18px rgba(20, 50, 32, .08); }
     .panel-grid { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .panel-card { position: relative; min-height: 180px; padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: #f8faff; }
+    .panel-card { position: relative; min-height: 180px; padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: #f5fcf7; }
     .panel-card img { display: block; width: 100%; height: 150px; object-fit: contain; background: #fff; }
     .panel-label { position: absolute; top: 14px; left: 14px; z-index: 2; font: 700 18px Arial, sans-serif; }
     .history-list { display: grid; gap: 8px; }
@@ -463,8 +506,8 @@
       padding: 13px 16px;
       border-radius: 11px;
       color: #fff;
-      background: #17243a;
-      box-shadow: 0 16px 42px rgba(10, 24, 46, .24);
+      background: #12301f;
+      box-shadow: 0 16px 42px rgba(10, 40, 22, .24);
       font-size: 13px;
       opacity: 0;
       transform: translateY(12px);
@@ -495,6 +538,7 @@
       .promise-strip { margin-bottom: 58px; }
       .control-block { border-right: 0; border-bottom: 1px solid var(--line); }
       .control-block:last-child { border-bottom: 0; }
+      .row-editor-block .row-list { grid-template-columns: 1fr; }
       .canvas-stage { min-height: 390px; }
       .export-bar { align-items: flex-start; flex-direction: column; }
       .export-stack { width: 100%; }
@@ -527,20 +571,33 @@
       *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
     }
   </style>
+  <style>
+    .xm-contact{display:flex;align-items:center;gap:16px;max-width:1120px;margin:24px auto;padding:16px 18px;border:1px solid #bbf7d0;border-radius:18px;background:linear-gradient(135deg,#f0fdf4,#fff);box-shadow:0 8px 24px rgba(22,163,74,.08);color:#142a1f;font:14px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif}
+    .xm-contact-qr{width:104px;height:104px;flex:none;object-fit:contain;border:1px solid #dcfce7;border-radius:12px;background:#fff}
+    .xm-contact-info{display:grid;gap:4px;min-width:0}
+    .xm-contact-title{font-size:16px;font-weight:800;color:#15803d}
+    .xm-contact-line a{color:#15803d;text-decoration:none;word-break:break-all}
+    .xm-contact-line a:hover{text-decoration:underline}
+    @media(max-width:640px){.xm-contact{align-items:flex-start;gap:12px;padding:13px}.xm-contact-qr{width:84px;height:84px}}
+    .brand-mark-img,.suite-mark-img{display:block;object-fit:contain;background:#fff;border:1px solid #dcfce7;box-shadow:none;padding:2px}
+    .status-chip-logo{display:block;width:38px;height:38px;object-fit:contain;border-radius:10px;background:#fff;border:1px solid #dcfce7}
+  </style>
 </head>
 <body>
   <header class="topbar">
     <div class="suite-brand">
-      <a class="brand" href="https://weigenwu.github.io/ikun-calculator/" aria-label="返回实验室统一入口">
-        <span class="brand-mark" aria-hidden="true">Lab</span>
-        <span class="suite-brand-copy"><strong>实验室工作台</strong><small>WB 科研工作台</small></span>
+      <a class="brand" href="../ikun-calculator/" aria-label="返回Dr.M LAB科研工作台入口">
+        <img class="brand-mark brand-mark-img" src="./logo-mark.png" alt="" />
+        <span class="suite-brand-copy"><strong>Dr.M LAB</strong><small>WB 科研工作台</small></span>
       </a>
       <span class="local-chip" title="原始图片只在当前浏览器中处理">本地处理</span>
+      <span class="local-chip" id="buildChip" title="页面版本，用于确认已加载最新版">v2.18.3</span>
     </div>
     <nav class="suite-nav" aria-label="实验室工具套件">
-      <a class="tool-tab" href="https://weigenwu.github.io/ikun-calculator/">实验流程</a>
+      <a class="tool-tab" href="../ikun-calculator/">实验流程</a>
       <a class="tool-tab" href="#top" aria-current="page">WB</a>
-      <a class="tool-tab" href="https://if-group-pictures.onrender.com/" title="IF/IHC 图片需要上传至处理服务器；免费服务休眠后首次打开可能需要约 1 分钟">IF / IHC</a>
+      <a class="tool-tab" href="merge.html" title="Merge 图模式：上传整张带 Marker 的膜，裁剪后多行累加">Merge 图</a>
+      <a class="tool-tab" href="../if-group-pictures/" title="IF/IHC 图片处理工作台；本地使用时请先启动处理服务">IF / IHC</a>
     </nav>
   </header>
 
@@ -553,6 +610,7 @@
         <div class="hero-actions">
           <a class="button primary" href="#studio">现在开始组图</a>
           <button class="button ghost" data-open-gray-reader type="button">直接读取灰度</button>
+          <a class="button ghost" href="merge.html" type="button">Merge 整膜组图</a>
         </div>
         <p class="privacy-note">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 10V8a5 5 0 0 1 10 0v2m-9 0h8a2 2 0 0 1 2 2v7H6v-7a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -605,9 +663,18 @@
                 <span>组分跨列＋组内泳道标签</span>
               </button>
             </div>
+            <div class="lane-editor">
+              <div class="lane-editor-head">
+                <label class="caption" for="laneCountSelect">样本数（泳道数）</label>
+                <select id="laneCountSelect" aria-label="选择样本数（泳道数）"></select>
+              </div>
+              <label class="caption" style="margin:10px 0 0">Marker 分子量（kDa，对应各道，第1道通常是 Marker 梯）</label>
+              <textarea id="markerMwBatch" spellcheck="false" placeholder="例如 15, 16, 25" aria-label="批量输入 Marker 分子量 kDa"></textarea>
+              <p class="field-help" id="markerMwBatchHelp">每行一个数值，按顺序自动填入各张图卡片的分子量（kDa）框，例如 15、16、25 分别填到第 1、2、3 张图；也支持逗号/分号分隔与 × 简写。留空不改变对应卡片。</p>
+            </div>
             <label class="caption" id="groupInputCaption" for="groupInput">实验组名称与样本数</label>
             <textarea id="groupInput" spellcheck="false">Control × 1, Group 1 × 1, Group 2 × 1</textarea>
-            <p class="field-help" id="groupInputHelp">格式示例：Control × 3, Drug × 3；最多 24 个样本。</p>
+            <p class="field-help" id="groupInputHelp">支持逗号、换行或分号分隔；数量可用 ×、x、*、: 连接，例如 Control × 3、Drug x 3；只写名称默认 1 个样本。</p>
             <div id="laneLabelFields">
               <label class="caption" id="laneLabelCaption" for="laneLabelInput" style="margin-top:14px">泳道标签（可选）</label>
               <textarea id="laneLabelInput" spellcheck="false" placeholder="例如 Control, Group 1, Group 2"></textarea>
@@ -623,19 +690,6 @@
               <button class="button small" id="loadDemo" type="button">恢复示例</button>
             </div>
             <div class="group-summary" id="groupSummary"></div>
-          </section>
-
-          <section class="control-block">
-            <div class="control-title"><h3>条带行</h3><span class="step">2</span></div>
-            <input id="multiFile" type="file" accept=".png,.jpg,.jpeg,.webp,.bmp,.tif,.tiff,image/png,image/jpeg,image/webp,image/bmp,image/tiff" multiple hidden>
-            <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="上传条带图片">
-              <div><strong>拖入或选择条带图片</strong><span>PNG / JPG / WebP / BMP / 8-bit 灰度 TIFF，可一次多选</span></div>
-            </div>
-            <p class="upload-status" id="uploadStatus" role="status" aria-live="polite">尚未读取新图片</p>
-            <div class="row-list" id="rowList"></div>
-            <div class="inline-actions">
-              <button class="button small" id="addRow" type="button">＋ 新增空行</button>
-            </div>
           </section>
 
           <section class="control-block">
@@ -665,6 +719,7 @@
             </div>
             <div class="toggle-list">
               <label class="toggle"><input id="showMw" type="checkbox" checked> 显示分子量标签</label>
+              <label class="toggle"><input id="showMarkerAxis" type="checkbox" checked> 显示左侧 Marker 分子量刻度轴</label>
               <label class="toggle"><input id="showLanes" type="checkbox" disabled> 显示泳道编号</label>
               <label class="toggle"><input id="showBorder" type="checkbox" checked> 显示条带区域边框</label>
             </div>
@@ -675,9 +730,23 @@
           <div class="preview-toolbar">
             <strong>Figure 预览</strong>
             <span class="status" id="previewStatus">已在本地渲染</span>
+            <button class="button small" id="resetLabelOffsets" type="button" title="清除所有泳道标签的手动拖动位置，恢复自动排版">重置标签位置</button>
           </div>
+          <div class="drag-hint" id="labelDragHint">拖动标签 = 左右微调（上下已锁定）｜按住 Shift 拖动 或 拖空白处 = 整体平移所有标签</div>
+          <section class="control-block row-editor-block" id="rowEditorBlock">
+            <div class="control-title"><h3>条带行</h3><span class="step">2</span></div>
+            <input id="multiFile" type="file" accept=".png,.jpg,.jpeg,.webp,.bmp,.tif,.tiff,image/png,image/jpeg,image/webp,image/bmp,image/tiff" multiple hidden>
+            <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="上传条带图片">
+              <div><strong>拖入或选择条带图片</strong><span>PNG / JPG / WebP / BMP / 8-bit 或 16-bit 灰度 TIFF，可一次多选</span></div>
+            </div>
+            <p class="upload-status" id="uploadStatus" role="status" aria-live="polite">尚未读取新图片</p>
+            <div class="row-list" id="rowList"></div>
+            <div class="inline-actions">
+              <button class="button small" id="addRow" type="button">＋ 新增空行</button>
+            </div>
+          </section>
           <div class="canvas-stage">
-            <div class="figure-paper"><canvas id="figureCanvas" role="img" aria-label="Western blot 组图预览"></canvas></div>
+            <div class="figure-paper"><canvas id="figureCanvas" role="img" aria-label="Western blot 组图预览" title="拖动标签左右微调；按住 Shift 或拖空白处整体平移"></canvas></div>
           </div>
           <div class="export-bar">
             <div class="export-stack">
@@ -715,6 +784,15 @@
             </div>
             <p class="export-note">条带高度按 1 cm 导出；紧凑样式每个泳道宽 1 cm。项目、图片和记录均只在本地处理。</p>
           </div>
+          <div class="lane-dock" id="laneDock">
+            <div class="control-title"><h3>逐道设置</h3><span class="step">4</span></div>
+            <label class="caption" style="margin:0">各泳道样本名称</label>
+            <div class="lane-name-grid" id="laneNameGrid"></div>
+            <label class="caption" style="margin:10px 0 0">Marker 分子量（kDa，对应各道，第1道通常是 Marker 梯）</label>
+            <div class="lane-name-grid" id="markerMwGrid"></div>
+            <button class="button small" id="useBandCount" type="button" hidden></button>
+            <p class="field-help">泳道名称会显示在对应泳道上方；Marker 分子量会画在膜最左侧刻度轴上（对齐各道识别出的 Marker 梯位置）。改完点“应用分组与标签”。<span class="lane-version">新版</span></p>
+          </div>
         </section>
       </div>
     </section>
@@ -732,7 +810,16 @@
     </section>
   </main>
 
-  <footer><div><strong>FigureLab</strong> · WB 科研组图</div><div>浏览器原生运行 · 无需上传 · 无需安装</div></footer>
+  <section class="xm-contact" aria-label="Dr.M LAB联系方式">
+    <img class="xm-contact-qr" src="./wechat-qr.jpg" alt="微信扫码添加 Dr.M LAB（微信号：XiaoMBoshi）" width="104" height="104" />
+    <div class="xm-contact-info">
+      <div class="xm-contact-title">Dr.M LAB · 联系方式</div>
+      <div class="xm-contact-line">淘宝店铺：<a href="https://shop366984733.taobao.com" target="_blank" rel="noopener">shop366984733.taobao.com</a></div>
+      <div class="xm-contact-line">电话：<a href="tel:13092776316">13092776316</a></div>
+      <div class="xm-contact-line">微信号：XiaoMBoshi（扫码也可）</div>
+    </div>
+  </section>
+  <footer><div><strong>Dr.M LAB</strong> · WB 科研组图</div><div>浏览器原生运行 · 无需上传 · 无需安装</div></footer>
 
   <dialog id="imageEditor" aria-labelledby="editorTitle" aria-describedby="editorHelp">
     <div class="dialog-head">
@@ -818,8 +905,27 @@
         <button class="button small" id="initializeRois" type="button">按泳道等宽初始化</button>
         <button class="button small" id="suggestRois" type="button">信号建议 ROI</button>
         <button class="button small" id="guideRois" type="button">拉线即算当前灰度</button>
+        <button class="button small" id="quantZoomOut" type="button" title="缩小图像（也可在画布上滚轮向下）">－</button>
+        <button class="button small" id="quantZoomIn" type="button" title="放大图像（也可在画布上滚轮向上）">＋</button>
+        <button class="button small" id="quantZoomReset" type="button" title="恢复适应窗口">适应</button>
+        <label class="toggle"><input id="quantShowLaneNumbers" type="checkbox"> 显示泳道编号</label>
         <button class="button small primary" id="calculateQuant" type="button">生成分组归一化结果</button>
       </div>
+      <section class="gray-library" id="grayLibrarySection" aria-labelledby="grayLibraryTitle">
+        <div class="gray-library-head">
+          <div><strong id="grayLibraryTitle">灰度结果库 · 调取框</strong><p class="field-help">分析完的条带灰度自动存入本机；调取目的蛋白 + 内参即自动归一化并出 Prism 图，无需重新打开 TIFF。</p></div>
+          <div class="gray-library-actions">
+            <button class="button small" id="saveCurrentGray" type="button" title="把当前条带已分析的逐泳道灰度存入结果库">存入当前条带灰度</button>
+            <button class="button small danger" id="clearGrayLibrary" type="button">清空结果库</button>
+          </div>
+        </div>
+        <div class="gray-picks">
+          <label>目的蛋白<select id="grayTargetPick"><option value="">— 选择已存目的条带 —</option></select></label>
+          <label>上样内参<select id="grayLoadingPick"><option value="">— 选择已存内参条带 —</option></select></label>
+          <button class="button small primary" id="grayNormalize" type="button" disabled>调取并自动归一化</button>
+        </div>
+        <div class="gray-library-list" id="grayLibraryList" aria-live="polite"><p class="field-help" style="padding:8px">结果库为空。分析一条带子后点“存入当前条带灰度”，或点“生成分组归一化结果”时自动存入。</p></div>
+      </section>
       <div class="quant-layout">
         <div class="quant-stage"><canvas id="quantCanvas" width="900" height="500" tabindex="0" role="application" aria-label="原始 TIFF 灰度定量 ROI 编辑器"></canvas></div>
         <div class="quant-side">
@@ -828,7 +934,7 @@
           <div id="quantQuickResults" class="results-table" aria-live="polite"><p class="field-help" style="padding:10px">拉一条横线后，这里立即显示每个泳道的灰度。</p></div>
           <label class="toggle"><input id="quantMapLocked" type="checkbox"> 仅分组统计：锁定已核对的样本映射</label>
           <details id="quantManualDetails"><summary>手动微调与说明</summary><div style="display:grid;gap:9px;padding-top:9px">
-            <p class="field-help">黄色：条带 ROI；蓝色：同尺寸局部背景。可直接点击框后拖动；方向键微调，Shift 为 10 px，［/］统一缩放。</p>
+            <p class="field-help">黄色：条带 ROI；蓝色：同尺寸局部背景。点击框可拖动；选中框右下角的空心手柄可单独缩放该框（大条带请务必把黄框拉满）。方向键微调，Shift 为 10 px，［/］统一缩放全部泳道。画布上滚轮缩放图像，点“适应”复位；泳道编号默认隐藏，需要时勾选“显示泳道编号”。</p>
             <p class="field-help" id="quantPolarityNote">常规模式直接显示原始 TIFF。选择“反转”时只反转定量预览，原始 TIFF 与导出审计值不会被覆盖。</p>
             <p class="field-help" id="quantModeNote">常规定量使用目的蛋白/上样内参。GSDMB 裂解请选择 N/FL；同一内参在分子与分母中会相消，不再重复除以 GAPDH。</p>
             <p class="field-help">信号建议只分析当前裁剪区域，并按已设置的泳道数定位；请先排除 Marker 和无关泳道。</p>
@@ -845,7 +951,13 @@
         <input id="sampleMapFile" type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain" hidden>
         <div class="import-actions"><button class="button small" id="chooseSampleMapFile" type="button">选择 CSV / TSV</button><button class="button small primary" id="applySampleMapText" type="button">应用样本表</button><button class="button small" id="downloadSampleMapTemplate" type="button">下载模板</button></div>
       </details>
-      <div><h3>样本映射</h3><div class="results-table"><table class="sample-map"><thead><tr><th>泳道</th><th>样本 ID</th><th>组别</th><th>生物学重复</th><th>技术重复</th><th>排除</th><th>说明</th></tr></thead><tbody id="sampleMapBody"></tbody></table></div></div>
+      <div><h3>样本映射</h3>
+        <div class="gray-library-actions" style="margin:6px 0 8px">
+          <label class="field-help" style="display:flex;align-items:center;gap:6px">新增组别 <input id="newGroupName" type="text" maxlength="40" placeholder="例如 Group 3" style="min-width:140px"></label>
+          <button class="button small" id="addSampleGroup" type="button">添加到组别列表</button>
+          <span id="newGroupHint" class="field-help">组别不限于 3 个；也可在“实验组名称与样本数”里直接写更多组。</span>
+        </div>
+        <div class="results-table"><table class="sample-map"><thead><tr><th>泳道</th><th>样本 ID</th><th>组别</th><th>生物学重复</th><th>技术重复</th><th>排除</th><th>说明</th></tr></thead><tbody id="sampleMapBody"></tbody></table></div></div>
       <details class="exposure-check" id="exposureCheck">
         <summary>多曝光线性响应预筛查</summary>
         <p class="field-help">当前蛋白作为参考；加入同一膜、同一视野、仅曝光时间不同的其它原始 TIFF。至少 3 个时间点，使用完全相同的 ROI，不缩放、不配准，也不自动选择曝光。</p>
@@ -890,8 +1002,8 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="./tiff.js"></script>
-  <script src="./wb-core.js"></script>
+  <script src="./tiff.js?v=16bit-2"></script>
+  <script src="./wb-core.js?v=20261128"></script>
   <script>
     (() => {
       "use strict";
@@ -904,17 +1016,18 @@
       window.addEventListener("pointerdown", cancelStudioAnchorRestore, { once: true, passive: true });
       const MAX_ROWS = 20;
       const MAX_FILE_BYTES = 25 * 1024 * 1024;
-      const MAX_TOTAL_BYTES = 120 * 1024 * 1024;
+      const MAX_TOTAL_BYTES = 400 * 1024 * 1024;
       const MAX_PIXELS = 50_000_000;
-      const MAX_PROJECT_FILE_BYTES = 162 * 1024 * 1024;
+      const MAX_PROJECT_FILE_BYTES = 540 * 1024 * 1024;
       const PROJECT_KIND = "blotboard-project";
       const PROJECT_VERSION = 7;
       const SUPPORTED_PROJECT_VERSIONS = [1, 2, 3, 4, 5, 6, PROJECT_VERSION];
       const PROJECT_DB = "blotboard-wb";
       const PROJECT_STORE = "projects";
+      const GRAY_STORE = "grayResults"; // 持久化的灰度结果库：调取目的/内参灰度，无需重新解码 TIFF
       const AUTOSAVE_KEY = "current";
-      const TEMPLATE_KEY = "figurelab-wb-template-v2";
-      const REVISION_KEY = "figurelab-wb-revisions-v2";
+      const TEMPLATE_KEY = "xm-wb-template-v2";
+      const REVISION_KEY = "xm-wb-revisions-v2";
       const JOURNAL_PROFILES = {
         preserve: { label: "保持 1 cm/泳道", maxWidthCm: 18.3, targetWidthCm: null },
         single: { label: "单栏 8.9 cm", maxWidthCm: 8.9, targetWidthCm: 8.9 },
@@ -927,6 +1040,8 @@
         modifiedAt: new Date().toISOString(),
         groups: [{ name: "Control", count: 1 }, { name: "Group 1", count: 1 }, { name: "Group 2", count: 1 }],
         laneLabels: ["Control", "Group 1", "Group 2"],
+        // 每个泳道标签的手动位移（画布逻辑像素），由用户在预览上拖动生成。留空泳道同样占位。
+        labelOffsets: [],
         rows: [],
         layoutMode: "compact",
         footerLabel: "Cell line",
@@ -939,6 +1054,9 @@
         rowGap: 7,
         labelSize: 16,
         showMw: true,
+        showMarkerAxis: true,
+        markerMw: [],
+        markerAxisDy: 0,
         showLanes: false,
         showBorder: true,
         pngDpi: 300,
@@ -956,6 +1074,7 @@
       let toastTimer;
       let editorView;
       let pointerAction;
+      let editorHoverHandle = ""; // 当前悬停的裁剪把手（角/边），用于光标与高亮反馈
       let autosaveTimer;
       let autosaveRevision = 0;
       let autosavePaused = false;
@@ -969,9 +1088,12 @@
       let restoringRuntime = false;
       let quantView = null;
       let quantDrag = null;
+      let quantResize = null;
       let quantGuide = null;
+      let labelDrag = null; // 泳道标签拖拽状态
+      let markerAxisDrag = null; // Marker 刻度轴上下拖拽状态
       const quantQuickRows = new Set();
-      let grayReader = { items: [], index: -1, decoded: null, sourceCanvas: null, drag: null };
+      let grayReader = { items: [], index: -1, decoded: null, sourceCanvas: null, drag: null, laneCountTouched: false };
       let grayReaderLoadToken = 0;
       let exposureCheck = { rowKey: "", items: [], report: null };
       let exposureRunToken = 0;
@@ -1002,6 +1124,7 @@
           modifiedAt: state.modifiedAt,
           groups: state.groups.map((group) => ({ ...group })),
           laneLabels: [...state.laneLabels],
+          labelOffsets: (state.labelOffsets || []).map((item) => ({ ...item })),
           rows: state.rows.map(cloneRuntimeRow),
           layoutMode: state.layoutMode,
           footerLabel: state.footerLabel,
@@ -1014,6 +1137,9 @@
           rowGap: state.rowGap,
           labelSize: state.labelSize,
           showMw: state.showMw,
+          showMarkerAxis: state.showMarkerAxis,
+          markerMw: [...(state.markerMw || [])],
+          markerAxisDy: Number.isFinite(state.markerAxisDy) ? state.markerAxisDy : 0,
           showLanes: state.showLanes,
           showBorder: state.showBorder,
           pngDpi: state.pngDpi,
@@ -1051,6 +1177,7 @@
           modifiedAt: new Date().toISOString(),
           groups: snapshot.groups.map((group) => ({ ...group })),
           laneLabels: [...snapshot.laneLabels],
+          labelOffsets: Array.isArray(snapshot.labelOffsets) ? snapshot.labelOffsets.map((item) => ({ ...item })) : [],
           rows: snapshot.rows.map(cloneRuntimeRow),
           layoutMode: snapshot.layoutMode,
           footerLabel: snapshot.footerLabel,
@@ -1242,6 +1369,478 @@
         return fitAspectCrop(row, { x: 0, y: 0, w: row.image.naturalWidth, h: row.image.naturalHeight });
       }
 
+      function detectBandBounds(row) {
+        if (!row.image) return null;
+        // 16bit 化学发光图：优先用增强对比度副本（row.enhanced，若存在）识别条带，
+        // 避免原始窄动态范围被 8bit 化后对比度丢失导致识别失败。
+        const source = row.enhanced || row.image;
+        const width = source.naturalWidth;
+        const height = source.naturalHeight;
+        const sampleW = Math.min(600, width);
+        const sampleH = Math.min(600, height);
+        const canvas = document.createElement("canvas");
+        canvas.width = sampleW;
+        canvas.height = sampleH;
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
+        ctx.drawImage(source, 0, 0, width, height, 0, 0, sampleW, sampleH);
+        const data = ctx.getImageData(0, 0, sampleW, sampleH).data;
+        const luminance = (index) => 0.299 * data[index] + 0.587 * data[index + 1] + 0.114 * data[index + 2];
+        const rowSums = new Float64Array(sampleH);
+        for (let y = 0; y < sampleH; y += 1) {
+          let sum = 0;
+          for (let x = 0; x < sampleW; x += 2) sum += luminance((y * sampleW + x) * 4);
+          rowSums[y] = sum / Math.ceil(sampleW / 2);
+        }
+        const rowFrom = Math.floor(sampleH * 0.05);
+        const rowTo = Math.ceil(sampleH * 0.95);
+        const rowSorted = Array.from(rowSums.slice(rowFrom, rowTo)).sort((a, b) => a - b);
+        const rowMedian = rowSorted[Math.floor(rowSorted.length / 2)] || 0;
+        let minRow = rowFrom;
+        let maxRow = rowFrom;
+        for (let y = rowFrom; y < rowTo; y += 1) {
+          if (rowSums[y] < rowSums[minRow]) minRow = y;
+          if (rowSums[y] > rowSums[maxRow]) maxRow = y;
+        }
+        const darkBand = rowSums[minRow] <= rowMedian * 0.9;
+        // 整膜行和极差很小（近白 / 极淡膜）时，条带其实在 minRow（最暗那行），
+        // 而不是 maxRow（顶部空白）。常规 darkBand 判定会把这类淡图的 bandRow 选错，
+        // 导致识别出 0 道退回默认。这里按行极差自适应挑条带行。
+        const rowSpread = rowSums[maxRow] - rowSums[minRow];
+        const bandRow = rowSpread < 60 ? minRow : (darkBand ? minRow : maxRow);
+        const colSums = new Float64Array(sampleW);
+        let samples = 0;
+        for (let y = Math.max(0, bandRow - 2); y < Math.min(sampleH, bandRow + 3); y += 1) {
+          samples += 1;
+          for (let x = 0; x < sampleW; x += 1) colSums[x] += luminance((y * sampleW + x) * 4);
+        }
+        for (let x = 0; x < sampleW; x += 1) colSums[x] /= samples || 1;
+        const colFrom = Math.floor(sampleW * 0.05);
+        const colTo = Math.ceil(sampleW * 0.95);
+        const colSorted = Array.from(colSums.slice(colFrom, colTo)).sort((a, b) => a - b);
+        const colMedian = colSorted[Math.floor(colSorted.length / 2)] || 0;
+        // 常规阈值：暗膜找比背景暗 8% 的列，亮膜（反相）找比背景亮 8% 的列。
+        const threshold = darkBand ? colMedian * 0.92 : colMedian * 1.08;
+        let runs = [];
+        let run = null;
+        for (let x = colFrom; x < colTo; x += 1) {
+          const hit = darkBand ? colSums[x] < threshold : colSums[x] > threshold;
+          if (hit && !run) run = { start: x, end: x };
+          else if (hit) run.end = x;
+          else if (run) { runs.push(run); run = null; }
+        }
+        if (run) runs.push(run);
+        let bands = runs.filter((item) => item.end - item.start >= 1);
+        // 淡图自适应二次识别：常规判定出 0 道（近白膜 / 条带极淡 / 反相亮膜）时，
+        // 用「相对背景」的自适应阈值再找一次。条带 = 显著偏离背景的连续列。
+        // 加最小宽度 + 强度下限，避免把膜上杂点/拖尾误判成条带。
+        if (!bands.length) {
+          const lo = colSorted.length ? colSorted[0] : 0;
+          const hi = colSorted.length ? colSorted[colSorted.length - 1] : 0;
+          // 背景取中位；条带要偏离背景至少 3 灰度（或信号幅度的 1/8，取更严者）
+          const amplitude = Math.abs(hi - lo);
+          const minDev = Math.max(3, amplitude * 0.125);
+          const isDarkish = lo < colMedian - 2; // 膜上偏暗（正常 WB）
+          const hitOf = (x) => (isDarkish ? (colMedian - colSums[x]) : (colSums[x] - colMedian)) >= minDev;
+          runs = [];
+          run = null;
+          for (let x = colFrom; x < colTo; x += 1) {
+            if (hitOf(x) && !run) run = { start: x, end: x };
+            else if (hitOf(x)) run.end = x;
+            else if (run) { runs.push(run); run = null; }
+          }
+          if (run) runs.push(run);
+          // 过滤杂点：run 宽度至少 3 列（或采样宽度的 0.5%），且中心强度偏离背景
+          const minW = Math.min(3, Math.max(1, Math.floor((colTo - colFrom) * 0.005)));
+          bands = runs.filter((item) => {
+            const w = item.end - item.start + 1;
+            if (w < minW) return false;
+            let center = colSums[item.start];
+            for (let x = item.start; x <= item.end; x += 1) {
+              if (isDarkish ? colSums[x] < center : colSums[x] > center) center = colSums[x];
+            }
+            const dev = isDarkish ? colMedian - center : center - colMedian;
+            return dev >= minDev;
+          });
+        }
+        // 条带紧挨（右侧粗黑带连成一片）时，常规连续段会把多条合并成一条，
+        // 导致泳道数偏少。这里用「每列最小值剖面 + 局部谷 + 显著性(prominence)」
+        // 再找一次条带中心：只在峰值结果明显多于常规结果时才采用，
+        // 已识别良好的图（常规结果已足够）完全不动，保证原有行为不变。
+        let usedPeakLanes = false;
+        {
+          const profMin = new Float64Array(sampleW).fill(255);
+          const yy0 = Math.max(0, bandRow - 2);
+          const yy1 = Math.min(sampleH - 1, bandRow + 2);
+          for (let y = yy0; y <= yy1; y += 1) {
+            for (let x = 0; x < sampleW; x += 1) {
+              const value = luminance((y * sampleW + x) * 4);
+              if (value < profMin[x]) profMin[x] = value;
+            }
+          }
+          const smooth = new Float64Array(sampleW);
+          for (let x = 0; x < sampleW; x += 1) {
+            let sum = 0;
+            let n = 0;
+            for (let k = -2; k <= 2; k += 1) {
+              const j = x + k;
+              if (j >= 0 && j < sampleW) { sum += profMin[j]; n += 1; }
+            }
+            smooth[x] = sum / (n || 1);
+          }
+          const peakFrom = Math.floor(sampleW * 0.05);
+          const peakTo = Math.ceil(sampleW * 0.95);
+          const peakSorted = Array.from(smooth.slice(peakFrom, peakTo)).sort((a, b) => a - b);
+          const peakMedian = peakSorted.length ? peakSorted[Math.floor(peakSorted.length / 2)] : 0;
+          // 局部极小判定窗口固定 4；条带最小间距按采样宽度取约 1.7%（600 宽约 10px）。
+          // 两者解耦，避免窗口过大吞掉靠得近的淡带。
+          const win = 4;
+          const minGap = Math.max(6, Math.round(sampleW * 0.017));
+          const candidates = [];
+          for (let x = peakFrom + win; x < peakTo - win; x += 1) {
+            if (smooth[x] >= peakMedian - 1) continue;
+            let isMin = true;
+            for (let k = -win; k <= win; k += 1) {
+              if (smooth[x + k] < smooth[x]) { isMin = false; break; }
+            }
+            if (!isMin) continue;
+            let leftMax = smooth[x];
+            let rightMax = smooth[x];
+            for (let k = 1; k <= win; k += 1) {
+              if (smooth[x - k] > leftMax) leftMax = smooth[x - k];
+              if (smooth[x + k] > rightMax) rightMax = smooth[x + k];
+            }
+            const prominence = Math.min(leftMax, rightMax) - smooth[x];
+            if (prominence >= 8) candidates.push({ x, prominence });
+          }
+          candidates.sort((a, b) => b.prominence - a.prominence);
+          const kept = [];
+          for (const c of candidates) {
+            if (kept.every((k) => Math.abs(k.x - c.x) >= minGap)) kept.push(c);
+          }
+          kept.sort((a, b) => a.x - b.x);
+          if (kept.length > bands.length) {
+            const half = Math.max(2, Math.floor(minGap / 3));
+            bands = kept.map((c) => ({
+              start: Math.max(0, c.x - half),
+              end: Math.min(sampleW - 1, c.x + half)
+            }));
+            usedPeakLanes = true;
+          }
+        }
+        // 排除分子量 marker：marker 是一条竖向的梯状带，在主条带行上方仍持续发暗；
+        // 普通样本条带只在主条带行那一行有信号。若某条带中心列在主条带行上方
+        // 一段距离内有明显竖向暗带，就判定为 marker，不计入样本泳道。
+        if (bands.length > 1) {
+          const markerUpFrom = Math.max(0, Math.floor(bandRow - sampleH * 0.16));
+          const markerUpTo = Math.max(0, Math.floor(bandRow - sampleH * 0.035));
+          const markerThreshold = sampleH * 0.02;
+          const candidates = bands.map((item) => {
+            const cx = Math.round((item.start + item.end + 1) / 2);
+            let darkRows = 0;
+            for (let y = markerUpFrom; y < markerUpTo; y += 1) {
+              let minLum = 255;
+              for (let x = Math.max(0, cx - 2); x <= Math.min(sampleW - 1, cx + 2); x += 1) {
+                const value = luminance((y * sampleW + x) * 4);
+                if (value < minLum) minLum = value;
+              }
+              // 只有显著黑于背景的竖向带才可能是 marker。普通样本条带上方的拖尾、
+              // 背景纹理较浅（常见 0.7~0.9 倍背景），不应计入，否则会把全部泳道判成 marker。
+              if (minLum < colMedian * 0.6) darkRows += 1;
+            }
+            return { band: item, darkRows };
+          });
+          const filtered = candidates.filter((item) => item.darkRows <= markerThreshold).map((item) => item.band);
+          // marker 通常只占边缘一个泳道。若判定会删掉全部条带，说明阈值过宽
+          // （拖尾/噪声被误判），此时保留全部条带，避免自动识别失败退回默认道数。
+          if (filtered.length) bands = filtered;
+        }
+        // 识别 Marker 梯（第 1 道/最左竖向梯状带）的纵向条带位置：
+        // 在第 1 条带中心列做纵向剖面，找出比背景显著暗的连续段（marker 梯的多条带）。
+        // 返回的是原图相对纵向位置比例 [0~1]，供左侧分子量刻度轴对齐。识别不准时用户可在预览上上下拖动校正。
+        let markerLadder = [];
+        if (bands.length) {
+          const firstCx = Math.round((bands[0].start + bands[0].end + 1) / 2);
+          const colLo = Math.max(0, firstCx - 2);
+          const colHi = Math.min(sampleW - 1, firstCx + 2);
+          const colVals = new Float64Array(sampleH);
+          for (let y = 0; y < sampleH; y += 1) {
+            let v = Infinity;
+            for (let x = colLo; x <= colHi; x += 1) {
+              const value = luminance((y * sampleW + x) * 4);
+              if (value < v) v = value;
+            }
+            colVals[y] = v;
+          }
+          const vFrom = Math.floor(sampleH * 0.04);
+          const vTo = Math.ceil(sampleH * 0.96);
+          const vSorted = Array.from(colVals.slice(vFrom, vTo)).sort((a, b) => a - b);
+          const vMedian = vSorted.length ? vSorted[Math.floor(vSorted.length / 2)] : 0;
+          const vAmp = vSorted.length ? vSorted[vSorted.length - 1] - vSorted[0] : 0;
+          const vMinDev = Math.max(3, vAmp * 0.125);
+          // marker 梯：比背景暗的连续段（正常 WB 暗梯）。反相亮膜则比背景亮。
+          const darkish = vSorted.length ? vSorted[0] < vMedian - 2 : true;
+          const isHit = (y) => (darkish ? (vMedian - colVals[y]) : (colVals[y] - vMedian)) >= vMinDev;
+          const vRuns = [];
+          let vRun = null;
+          for (let y = vFrom; y < vTo; y += 1) {
+            if (isHit(y) && !vRun) vRun = { start: y, end: y };
+            else if (isHit(y)) vRun.end = y;
+            else if (vRun) { vRuns.push(vRun); vRun = null; }
+          }
+          if (vRun) vRuns.push(vRun);
+          const scaleY = height / sampleH;
+          markerLadder = vRuns
+            .filter((item) => (item.end - item.start + 1) >= 2)
+            .map((item) => Math.round((item.start + item.end + 1) * scaleY / 2 / height));
+        }
+        if (!bands.length) return { left: 0, right: width, centerY: Math.round((bandRow + 0.5) * height / sampleH), count: 0, boxes: [], laneCount: 0, laneCenters: [], emptyLanes: [], markerLadder };
+        const scaleX = width / sampleW;
+        const boxes = bands.map((item) => ({
+          left: item.start * scaleX,
+          right: (item.end + 1) * scaleX,
+          center: (item.start + item.end + 1) * scaleX / 2
+        }));
+        // 泳道数 = 实际检测到的条带数（marker 已排除）。不再按间距补"空泳道"：
+        // 真实 WB 图中条带间距本来就不均匀，仅凭间距补空道会凭空多算泳道，
+        // 导致标签与条带对不上。渲染层也已不因空泳道留白，这里直接按条带计。
+        const laneCenters = boxes.map((box) => box.center);
+        const emptyLanes = [];
+        let left = boxes[0].left;
+        let right = boxes[boxes.length - 1].right;
+        // 条带粘连时会把右侧一大片浓带合并、峰值法在饱和区找不到分隔而漏检，
+        // 导致裁剪右边界只到左半部分，右侧浓带被切掉，画面只剩一半条带。
+        // 这里按整行暗列的真实分布扩展左右边界，保证裁剪覆盖整行所有条带。
+        {
+          const smDark = new Float64Array(sampleW);
+          for (let i = 0; i < sampleW; i += 1) {
+            let sum = 0, n = 0;
+            for (let k = -2; k <= 2; k += 1) {
+              const j = i + k;
+              if (j >= 0 && j < sampleW) { sum += 255 - luminance((bandRow * sampleW + j) * 4); n += 1; }
+            }
+            smDark[i] = sum / (n || 1);
+          }
+          const pf = Math.floor(sampleW * 0.05), pt = Math.ceil(sampleW * 0.95);
+          const dSorted = Array.from(smDark.slice(pf, pt)).sort((a, b) => a - b);
+          const dMed = dSorted.length ? dSorted[Math.floor(dSorted.length / 2)] : 0;
+          const dMax = dSorted.length ? dSorted[dSorted.length - 1] : 255;
+          const dThr = dMed + (dMax - dMed) * 0.3;
+          let minX = -1, maxX = -1;
+          for (let i = pf; i < pt; i += 1) {
+            if (smDark[i] >= dThr) { if (minX < 0) minX = i; maxX = i; }
+          }
+          if (minX >= 0 && maxX > minX) {
+            const l = Math.max(0, (minX - 3) * scaleX);
+            const r = Math.min(width, (maxX + 4) * scaleX);
+            if (l < left) left = l;
+            if (r > right) right = r;
+          }
+        }
+
+        // [中心覆盖修正] 右侧浓带饱和粘连时峰值法在纯黑区找不到谷，中心会全挤在左侧，
+        // 导致编号/黄框只覆盖左半、右半浓带空着。仅当检测中心明显没覆盖整行时，
+        // 在原图全分辨率上找浓带区的真实谷位，把中心重新分布到整行；道数不变、识别逻辑不变。
+        // YAP 这类中心已均匀覆盖整行的图不会触发，行为与原来完全一致。
+        if (laneCenters.length >= 3) {
+          const cSpan = laneCenters[laneCenters.length - 1] - laneCenters[0];
+          const fullSpan = right - left;
+          const rightGap = fullSpan > 0 ? (right - laneCenters[laneCenters.length - 1]) / fullSpan : 0;
+          if (fullSpan > 0 && (cSpan / fullSpan < 0.66 || rightGap > 0.24)) {
+            try {
+              // 原图全分辨率列剖面（600 采样图会把饱和浓带间的浅谷抹平）
+              const fc = document.createElement("canvas");
+              fc.width = width; fc.height = height;
+              const fcx = fc.getContext("2d", { willReadFrequently: true });
+              fcx.drawImage(source, 0, 0);
+              const fd = fcx.getImageData(0, 0, width, height).data;
+              const fy = Math.max(0, Math.min(height - 1, Math.round((bandRow + 0.5) * height / sampleH)));
+              const y0 = Math.max(0, fy - 8), y1 = Math.min(height - 1, fy + 8);
+              const prof = new Float64Array(width);
+              for (let x = 0; x < width; x += 1) {
+                let mn = 255;
+                for (let y = y0; y <= y1; y += 1) {
+                  const idx = (y * width + x) * 4;
+                  const lum = 0.299 * fd[idx] + 0.587 * fd[idx + 1] + 0.114 * fd[idx + 2];
+                  if (lum < mn) mn = lum;
+                }
+                prof[x] = 255 - mn;
+              }
+              const smF = new Float64Array(width);
+              for (let x = 0; x < width; x += 1) {
+                let s = 0, n = 0;
+                for (let k = -2; k <= 2; k += 1) { const j = x + k; if (j >= 0 && j < width) { s += prof[j]; n += 1; } }
+                smF[x] = s / (n || 1);
+              }
+              // 饱和浓带区：最后一个已检出中心的右侧、到条带右边界之间，暗度显著高的连续段
+              const sFrom = Math.max(0, Math.ceil(laneCenters[laneCenters.length - 1]));
+              const sTo = Math.min(width - 1, Math.floor(right + (right - left) * 0.03));
+              let segMax = 0;
+              for (let x = sFrom; x <= sTo; x += 1) if (smF[x] > segMax) segMax = smF[x];
+              const darkThr = segMax * 0.58;
+              let denseFrom = -1, denseTo = -1;
+              for (let x = sFrom; x <= sTo; x += 1) {
+                if (smF[x] >= darkThr) { if (denseFrom < 0) denseFrom = x; denseTo = x; }
+              }
+              if (denseFrom >= 0 && denseTo - denseFrom > width * 0.03 && segMax >= 60) {
+                const wins = Math.max(3, Math.round(width * 0.005));
+                const valleys = [];
+                for (let x = denseFrom + wins; x <= denseTo - wins; x += 1) {
+                  // 滤掉浓带区最左边缘的假谷（边缘效应），它不代表条带间隙
+                  if (x - denseFrom <= width * 0.012) continue;
+                  let isMin = true;
+                  for (let k = -wins; k <= wins; k += 1) { if (smF[x + k] < smF[x]) { isMin = false; break; } }
+                  if (!isMin) continue;
+                  let lm = smF[x], rm = smF[x];
+                  for (let k = 1; k <= wins; k += 1) {
+                    if (smF[x - k] > lm) lm = smF[x - k];
+                    if (smF[x + k] > rm) rm = smF[x + k];
+                  }
+                  const prom = Math.min(lm, rm) - smF[x];
+                  if (prom >= segMax * 0.12) valleys.push(x);
+                }
+                const uniq = [];
+                for (const v of valleys) if (!uniq.length || v - uniq[uniq.length - 1] > wins * 2) uniq.push(v);
+                const denseCount = uniq.length + 1; // 谷数 + 1 = 浓带条数
+                const N = laneCenters.length;
+                // 左段淡带条数 = 总数 - 浓带条数；必须双方至少各留 2 条才采用
+                if (denseCount >= 2 && denseCount <= N - 2) {
+                  const lightCount = N - denseCount;
+                  const bounds = [denseFrom, ...uniq, denseTo];
+                  const denseCenters = [];
+                  for (let i = 0; i < bounds.length - 1; i += 1) denseCenters.push((bounds[i] + bounds[i + 1]) / 2);
+                  const newCenters = laneCenters.slice(0, lightCount).concat(denseCenters);
+                  if (newCenters.length === N) {
+                    const bw = Math.max(2, boxes[0].right - boxes[0].left);
+                    for (let i = 0; i < N; i += 1) {
+                      laneCenters[i] = newCenters[i];
+                      boxes[i].left = newCenters[i] - bw / 2;
+                      boxes[i].right = newCenters[i] + bw / 2;
+                      boxes[i].center = newCenters[i];
+                    }
+                  }
+                }
+              }
+            } catch (e) { /* 修正失败时保持原中心，绝不影响主流程 */ }
+          }
+        }
+        // [整行中心重标定] 上半段淡带双击/漏检时，中心会挤在前几条带上，右侧标注全空。
+        // 只在原图全分辨率剖面上能找到正好 N-1 个显著谷点时采用，谷点即道间分界；
+        // 重新取相邻分界中心点，保证每条真实条带都有一个编号/黄框。YAP 等图谷点数不符，不改。
+        if (laneCenters.length >= 4) {
+          try {
+            const N = laneCenters.length;
+            const ax0 = Math.max(0, Math.floor(left));
+            const ax1 = Math.min(width - 1, Math.ceil(right));
+            const ac = document.createElement("canvas");
+            ac.width = width; ac.height = height;
+            const acx = ac.getContext("2d", { willReadFrequently: true });
+            acx.drawImage(source, 0, 0);
+            const ad = acx.getImageData(0, 0, width, height).data;
+            const afy = Math.max(0, Math.min(height - 1, Math.round((bandRow + 0.5) * height / sampleH)));
+            const ay0 = Math.max(0, afy - 8), ay1 = Math.min(height - 1, afy + 8);
+            const ap = new Float64Array(width);
+            for (let x = ax0; x <= ax1; x += 1) {
+              let mn = 255;
+              for (let y = ay0; y <= ay1; y += 1) {
+                const idx = (y * width + x) * 4;
+                const lum = 0.299 * ad[idx] + 0.587 * ad[idx + 1] + 0.114 * ad[idx + 2];
+                if (lum < mn) mn = lum;
+              }
+              ap[x] = 255 - mn;
+            }
+            const as = new Float64Array(width);
+            for (let x = ax0; x <= ax1; x += 1) {
+              let s = 0, n = 0;
+              for (let k = -2; k <= 2; k += 1) { const j = x + k; if (j >= ax0 && j <= ax1) { s += ap[j]; n += 1; } }
+              as[x] = s / (n || 1);
+            }
+            let amx = 0;
+            for (let x = ax0; x <= ax1; x += 1) if (as[x] > amx) amx = as[x];
+            if (amx > 60) {
+              const win = Math.max(4, Math.round(width * 0.015));
+              const valleys = [];
+              for (let x = ax0 + win; x <= ax1 - win; x += 1) {
+                let isMin = true;
+                for (let k = -win; k <= win; k += 1) { if (as[x + k] < as[x]) { isMin = false; break; } }
+                if (!isMin) continue;
+                let lm = as[x], rm = as[x];
+                for (let k = 1; k <= win; k += 1) {
+                  if (as[x - k] > lm) lm = as[x - k];
+                  if (as[x + k] > rm) rm = as[x + k];
+                }
+                const prom = Math.min(lm, rm) - as[x];
+                if (prom < amx * 0.2) continue;
+                if (!valleys.length || x - valleys[valleys.length - 1] > win) valleys.push(x);
+              }
+              if (valleys.length === N - 1) {
+                const edgeThr = amx * 0.25;
+                let edgeL = -1, edgeR = -1;
+                for (let x = ax0; x <= ax1; x += 1) {
+                  if (as[x] >= edgeThr) { if (edgeL < 0) edgeL = x; edgeR = x; }
+                }
+                if (edgeL >= 0 && edgeR > edgeL) {
+                  const bounds = [edgeL, ...valleys, edgeR];
+                  const nextCenters = [];
+                  for (let i = 0; i < bounds.length - 1; i += 1) nextCenters.push((bounds[i] + bounds[i + 1]) / 2);
+                  let maxDiff = 0;
+                  let ok = nextCenters.length === N;
+                  for (let i = 0; i < N && ok; i += 1) {
+                    if (nextCenters[i] < left || nextCenters[i] > right) ok = false;
+                    if (i > 0 && nextCenters[i] <= nextCenters[i - 1]) ok = false;
+                    maxDiff = Math.max(maxDiff, Math.abs(nextCenters[i] - laneCenters[i]));
+                  }
+                  if (ok && maxDiff > width * 0.03) {
+                    const bw = Math.max(2, boxes[0].right - boxes[0].left);
+                    for (let i = 0; i < N; i += 1) {
+                      laneCenters[i] = nextCenters[i];
+                      boxes[i].left = nextCenters[i] - bw / 2;
+                      boxes[i].right = nextCenters[i] + bw / 2;
+                      boxes[i].center = nextCenters[i];
+                    }
+                  }
+                }
+              }
+            }
+          } catch (e) { /* 重标定失败时保持现有中心，绝不影响主流程 */ }
+        }
+        const margin = Math.max(2, (right - left) * 0.02);
+        left = Math.max(0, left - margin);
+        right = Math.min(width, right + margin);
+        return { left, right, centerY: Math.round((bandRow + 0.5) * height / sampleH), count: bands.length, boxes, laneCount: laneCenters.length, laneCenters, emptyLanes, markerLadder };
+      }
+
+      function bandAspectCrop(row, crop) {
+        const bounded = clampCrop(row, crop);
+        const ratio = Math.max(1, totalSamples());
+        const band = row.band;
+        let x;
+        let y;
+        let width;
+        let height;
+        if (band && band.right > band.left) {
+          width = band.right - band.left;
+          height = width / ratio;
+          x = band.left;
+          y = band.centerY - height / 2;
+        } else {
+          const centerX = bounded.x + bounded.w / 2;
+          const centerY = bounded.y + bounded.h / 2;
+          width = bounded.w;
+          height = bounded.h;
+          if (width / height > ratio) width = height * ratio;
+          else height = width / ratio;
+          x = centerX - width / 2;
+          y = centerY - height / 2;
+        }
+        if (height > row.image.naturalHeight) {
+          height = row.image.naturalHeight;
+          width = height * ratio;
+        }
+        x = Math.max(0, Math.min(row.image.naturalWidth - width, x));
+        y = Math.max(0, Math.min(row.image.naturalHeight - height, y));
+        return { x, y, w: width, h: height };
+      }
+
       function aspectCropFromAnchor(row, anchor, point, sx, sy) {
         const ratio = Math.max(1, totalSamples());
         const maxWidth = sx > 0 ? row.image.naturalWidth - anchor.x : anchor.x;
@@ -1254,13 +1853,55 @@
         return { x: sx > 0 ? anchor.x : anchor.x - width, y: sy > 0 ? anchor.y : anchor.y - height, w: width, h: height };
       }
 
+      // 按边把手缩放：固定对边，沿单方向拉伸，仍保持 ratio:1 的宽高比。
+      // handle: n/s 上下边（改高度，宽度按比例），e/w 左右边（改宽度，高度按比例）。
+      function aspectCropFromEdge(row, crop, handle, point) {
+        const ratio = Math.max(1, totalSamples());
+        const imgW = row.image.naturalWidth;
+        const imgH = row.image.naturalHeight;
+        let x = crop.x, y = crop.y, w = crop.w, h = crop.h;
+        if (handle === "e" || handle === "w") {
+          const anchorX = handle === "e" ? crop.x : crop.x + crop.w;
+          const wantedW = handle === "e" ? point.x - anchorX : anchorX - point.x;
+          const maxW = handle === "e" ? imgW - anchorX : anchorX;
+          w = Math.min(maxW, Math.max(Math.min(ratio, maxW), wantedW));
+          h = w / ratio;
+          x = handle === "e" ? anchorX : anchorX - w;
+          // 高度按比例变化时保持框中心 y 不变
+          y = crop.y + crop.h / 2 - h / 2;
+        } else {
+          const anchorY = handle === "s" ? crop.y : crop.y + crop.h;
+          const wantedH = handle === "s" ? point.y - anchorY : anchorY - point.y;
+          const maxH = handle === "s" ? imgH - anchorY : anchorY;
+          h = Math.min(maxH, Math.max(Math.min(1, maxH), wantedH));
+          w = h * ratio;
+          y = handle === "s" ? anchorY : anchorY - h;
+          x = crop.x + crop.w / 2 - w / 2;
+        }
+        x = Math.max(0, Math.min(imgW - w, x));
+        y = Math.max(0, Math.min(imgH - h, y));
+        return { x, y, w, h };
+      }
+
       function defaultLaneLabels(groups) {
         return groups.flatMap((group) => Array.from({ length: group.count }, (_, index) => group.count === 1 ? group.name : `${group.name}-${index + 1}`));
       }
 
+      function splitLaneLabelText(value) {
+        // 与 parseGroups 相同的宽松分隔符；末尾多写的逗号/换行不额外生成空白泳道。
+        const parts = String(value || "")
+          .replace(/[，；;、|｜\t]+/g, "\n")
+          .split(/[\n,]+/)
+          .map((item) => item.trim());
+        while (parts.length && parts[parts.length - 1] === "") parts.pop();
+        return parts;
+      }
+
       function parseLaneLabels(value, groups) {
-        const labels = value.replace(/[，；;]/g, ",").split(/[\n,]+/).map((item) => item.trim()).filter(Boolean);
-        if (!labels.length) return defaultLaneLabels(groups);
+        // 整个文本框完全留空时保留原有“回退默认标签”行为；逐道输入框的空位则用 ", " 连接，
+        // 这里按空项保留，使“留空的泳道”最终得到空字符串标签（绘制时不显示文字）。
+        if (!value.trim()) return defaultLaneLabels(groups);
+        const labels = splitLaneLabelText(value);
         const expected = groups.reduce((sum, group) => sum + group.count, 0);
         if (labels.length !== expected) throw new Error(`泳道标签需要 ${expected} 个，当前为 ${labels.length} 个`);
         if (labels.some((label) => label.length > 40)) throw new Error("单个泳道标签最多 40 个字符");
@@ -1274,15 +1915,151 @@
       function groupsFromLaneLabels(labels) {
         const groups = [];
         labels.forEach((label) => {
+          // 留空的泳道不显示标签：分组名用零宽空格占位，保证“名称 × 数量”文本仍可解析，且画面上不可见。
+          const name = label || "\u200B";
           const previous = groups[groups.length - 1];
-          if (previous?.name === label) previous.count += 1;
-          else groups.push({ name: label, count: 1 });
+          if (previous?.name === name) previous.count += 1;
+          else groups.push({ name, count: 1 });
         });
         return groups;
       }
 
       function resolvedLaneLabels() {
         return state.laneLabels.length === totalSamples() ? state.laneLabels : defaultLaneLabels(state.groups);
+      }
+
+      // 返回第 lane 道标签的手动位移；未调整过时为 {dx:0, dy:0}。
+      function labelOffset(lane) {
+        const item = state.labelOffsets?.[lane];
+        return { dx: Number.isFinite(item?.dx) ? item.dx : 0, dy: Number.isFinite(item?.dy) ? item.dy : 0 };
+      }
+
+      // 让 labelOffsets 长度与泳道数一致；多退少补。返回是否发生变化。
+      function normalizeLabelOffsets(count) {
+        const current = Array.isArray(state.labelOffsets) ? state.labelOffsets : [];
+        const next = Array.from({ length: count }, (_, index) => {
+          const item = current[index];
+          return { dx: Number.isFinite(item?.dx) ? item.dx : 0, dy: Number.isFinite(item?.dy) ? item.dy : 0 };
+        });
+        const changed = JSON.stringify(current) !== JSON.stringify(next);
+        state.labelOffsets = next;
+        return changed;
+      }
+
+      function renderLaneEditor(labels) {
+        const select = $("#laneCountSelect");
+        if (!select) return;
+        if (!select.options.length) {
+          for (let count = 1; count <= 24; count += 1) {
+            const option = document.createElement("option");
+            option.value = String(count);
+            option.textContent = `${count} 个泳道`;
+            select.append(option);
+          }
+        }
+        const source = Array.isArray(labels) ? labels : resolvedLaneLabels();
+        const count = Math.max(1, Math.min(24, source.length || totalSamples()));
+        select.value = String(count);
+        const preserveOption = $("#journalProfile")?.querySelector('option[value="preserve"]');
+        if (preserveOption) preserveOption.textContent = `保持 1 cm/泳道（${count} 道 = ${count} cm 条带）`;
+        const detectedCounts = [...new Set(state.rows.map((row) => row.band?.laneCount).filter((value) => Number.isInteger(value) && value >= 1 && value <= 24))];
+        const bandButton = $("#useBandCount");
+        if (bandButton) {
+          if (detectedCounts.length === 1 && detectedCounts[0] !== count) {
+            bandButton.hidden = false;
+            bandButton.dataset.count = String(detectedCounts[0]);
+            bandButton.textContent = `检测到 ${detectedCounts[0]} 条条带，点此设为 ${detectedCounts[0]} 道`;
+          } else {
+            bandButton.hidden = true;
+            delete bandButton.dataset.count;
+          }
+        }
+        $("#laneNameGrid").replaceChildren(...Array.from({ length: count }, (_, index) => {
+          const item = document.createElement("label");
+          item.className = "lane-name-item";
+          const caption = document.createElement("span");
+          caption.textContent = `第 ${index + 1} 道`;
+          const input = document.createElement("input");
+          input.type = "text";
+          input.maxLength = 40;
+          // 留空即表示该泳道不显示标签（例如原图中的空泳道），不再自动补“泳道 N”。
+          input.value = source[index] ?? "";
+          input.placeholder = "留空不显示";
+          input.setAttribute("aria-label", `第 ${index + 1} 道泳道名称，留空则不显示`);
+          item.append(caption, input);
+          return item;
+        }));
+        renderMarkerMwGrid(count);
+      }
+
+      function renderMarkerMwGrid(count) {
+        const grid = $("#markerMwGrid");
+        if (!grid) return;
+        const source = Array.isArray(state.markerMw) ? state.markerMw : [];
+        grid.replaceChildren(...Array.from({ length: count }, (_, index) => {
+          const item = document.createElement("label");
+          item.className = "lane-name-item";
+          const caption = document.createElement("span");
+          caption.textContent = `第 ${index + 1} 道`;
+          const input = document.createElement("input");
+          input.type = "text";
+          input.inputMode = "decimal";
+          input.maxLength = 10;
+          // 填数字即 kDa 值；留空则该道不画刻度。第1道通常是 Marker 梯。
+          input.value = source[index] != null ? String(source[index]) : "";
+          input.placeholder = "kDa（可留空）";
+          input.setAttribute("aria-label", `第 ${index + 1} 道 Marker 分子量 kDa`);
+          input.addEventListener("input", () => {
+            // 手动改某一道时清空批量框，避免下次点“应用”时批量值覆盖手动结果。
+            const batchBox = $("#markerMwBatch");
+            if (batchBox) batchBox.value = "";
+            const raw = input.value.trim();
+            if (raw === "" || !/^\d+(?:\.\d+)?$/.test(raw)) {
+              state.markerMw = state.markerMw.slice(0, count);
+              if (raw !== "") state.markerMw[index] = raw;
+            } else {
+              state.markerMw = Array.from({ length: count }, (_, i) => (state.markerMw[i] != null ? state.markerMw[i] : ""));
+              state.markerMw[index] = raw;
+            }
+            state.demoLoaded = false;
+            markDirty();
+            requestRender();
+          });
+          item.append(caption, input);
+          return item;
+        }));
+        // 保持长度对齐
+        if (state.markerMw.length !== count) {
+          state.markerMw = Array.from({ length: count }, (_, i) => (i < (state.markerMw || []).length ? (state.markerMw[i] || "") : ""));
+        }
+      }
+
+      function laneEditorLabels() {
+        // 保留空字符串：留空的泳道不显示标签，不再自动补“泳道 N”。
+        return [...$("#laneNameGrid").querySelectorAll("input")].map((input) => input.value.trim());
+      }
+
+      function applyLaneEditor() {
+        const labels = laneEditorLabels();
+        const previousCount = totalSamples();
+        const sameCount = previousCount === labels.length;
+        let groups;
+        if (sameCount && state.fractionMode && fractionLayoutActive()) groups = state.fractionGroups.map((group) => ({ ...group }));
+        else if (sameCount && state.showGroupBrackets) groups = state.groups.map((group) => ({ ...group }));
+        else groups = groupsFromLaneLabels(labels);
+        $("#groupInput").value = groupsToText(groups);
+        // 修复：空标签（如识别后新增的泳道）若直接拼成 ", , "，applyGroups 里的
+        // splitLaneLabelText 会把末尾空项全部 pop 掉，导致道数被还原、自动识别的泳道数失效。
+        // 用零宽空格占位（与 groupsFromLaneLabels 的约定一致，绘制时不可见），保证空泳道不丢失。
+        $("#laneLabelInput").value = laneLabelsToText(labels.map((label) => (label === "" ? "\u200B" : label)));
+        $("#applyGroups").click();
+        if (totalSamples() !== labels.length) return;
+        if (totalSamples() !== previousCount) {
+          state.rows.forEach((row) => { if (row.image) row.crop = bandAspectCrop(row, row.crop); });
+        }
+        renderLaneEditor();
+        renderGroupSummary();
+        requestRender();
       }
 
       function conditionMatrixActive() {
@@ -1307,6 +2084,7 @@
           $("#" + valueId).textContent = `${value} px`;
         });
         $("#showMw").checked = state.showMw;
+        $("#showMarkerAxis").checked = state.showMarkerAxis;
         $("#showLanes").checked = state.showLanes;
         $("#showBorder").checked = state.showBorder;
         syncHierarchyControls();
@@ -1326,21 +2104,22 @@
         $("#conditionMatrixFields").hidden = mode !== "matrix";
         if (mode === "fraction") {
           $("#groupInputCaption").textContent = "顶部组分名称与泳道数";
-          $("#groupInputHelp").textContent = "格式示例：Cytoplasmic fraction × 2, Nuclear fraction × 2；组分只用于成图标注。";
+          $("#groupInputHelp").textContent = "支持逗号、换行或分号分隔；数量可用 ×、x、*、: 连接，例如 Cytoplasmic fraction × 2、Nuclear fraction x 2；组分只用于成图标注。";
           $("#laneLabelCaption").textContent = "各组分内的泳道标签（必填）";
           $("#laneLabelHelp").textContent = "按泳道顺序填写，例如 NC, sh, NC, sh；数量须与总泳道数一致。灰度定量分组请在样本映射中另行核对。";
           $("#applyGroups").textContent = "应用组分与泳道标签";
         } else if (mode === "matrix") {
           $("#groupInputCaption").textContent = "顶部来源大组与泳道数";
-          $("#groupInputHelp").textContent = "格式示例：NK × 2, WT × 4, OE × 4；每个大组的数量应覆盖对应泳道。";
+          $("#groupInputHelp").textContent = "支持逗号、换行或分号分隔；数量可用 ×、x、*、: 连接，例如 NK × 2、WT x 4、OE * 4；每个大组的数量应覆盖对应泳道。";
           $("#applyGroups").textContent = "应用分组与条件矩阵";
         } else {
           $("#groupInputCaption").textContent = "实验组名称与样本数";
-          $("#groupInputHelp").textContent = "格式示例：Control × 3, Drug × 3；适合同一细胞系内直接比较。";
+          $("#groupInputHelp").textContent = "支持逗号、换行或分号分隔；数量可用 ×、x、*、: 连接，例如 Control × 3、Drug x 3；只写名称默认 1 个样本。";
           $("#laneLabelCaption").textContent = "泳道标签（可选）";
           $("#laneLabelHelp").textContent = "逗号分隔，数量须与总样本数一致；留空会自动生成。";
           $("#applyGroups").textContent = "应用分组与标签";
         }
+        renderLaneEditor();
       }
 
       function syncLaneToggleAvailability() {
@@ -1351,16 +2130,38 @@
       }
 
       function parseGroups(value) {
-        const chunks = value.replace(/[，；;]/g, ",").split(/[\n,]+/).map((item) => item.trim()).filter(Boolean);
+        // 分隔符：逗号、中文逗号、分号、中文分号、顿号、竖线、制表符、换行，混用也可以。
+        // 数量连接符：×、x、X、*、:、：；单独的“× 4”表示沿用上一组的名称、数量 4。
+        // 只写名称不写数量时按 1 个样本处理，例如“Control, Group 1, Group 2”。
+        const text = String(value || "");
+        if (!text.trim()) throw new Error("请至少输入一个分组");
+        const chunks = text
+          .replace(/[，；;、|｜\t]+/g, "\n")
+          .split(/[\n,]+/)
+          .map((item) => item.trim())
+          .filter(Boolean);
         if (!chunks.length) throw new Error("请至少输入一个分组");
-        const groups = chunks.map((chunk) => {
-          const match = chunk.match(/^(.+?)(?:\s*[×xX*:：]\s*|\s+)(\d+)$/);
-          if (!match) throw new Error(`无法识别“${chunk}”，请使用“名称 × 数量”`);
-          const count = Number(match[2]);
-          if (!count || count > 24) throw new Error(`“${chunk}”的样本数需要在 1–24 之间`);
-          const name = match[1].trim();
+
+        const groups = [];
+        chunks.forEach((chunk) => {
+          // 数量独占一项：重复上一组名称。这样“Group 2 × 1, × 4”不会被当成错误。
+          const repeat = chunk.match(/^(?:[×xX*:：]\s*)?(\d+)$/);
+          if (repeat) {
+            const count = Number(repeat[1]);
+            if (count < 0 || count > 24) throw new Error(`“${chunk}”的样本数需要在 0–24 之间`);
+            if (!groups.length) throw new Error(`“${chunk}”缺少组名，请先写组名再写数量`);
+            groups.push({ name: groups[groups.length - 1].name, count });
+            return;
+          }
+
+          // 优先按显式连接符拆分；“Group 1 × 4”会被正确拆成名称“Group 1”、数量 4。
+          const match = chunk.match(/^(.+?)\s*[×xX*:：]\s*(\d+)$/);
+          const name = match ? match[1].trim() : chunk;
+          const count = match ? Number(match[2]) : 1;
+          if (!name) throw new Error(`“${chunk}”缺少组名`);
+          if (count < 0 || count > 24) throw new Error(`“${chunk}”的样本数需要在 0–24 之间`);
           if (name.length > 40) throw new Error("单个分组名称最多 40 个字符");
-          return { name, count };
+          groups.push({ name, count });
         });
         if (groups.reduce((sum, group) => sum + group.count, 0) > 24) throw new Error("总样本数最多为 24");
         return groups;
@@ -1374,6 +2175,48 @@
 
       function groupsToText(groups) {
         return groups.map((group) => `${group.name} × ${group.count}`).join(", ");
+      }
+
+      // 批量解析 Marker 分子量：与“实验组名称与样本数”相同的宽松简写语法。
+      // 例如 "180 × 3, 135 x 2, 100" -> ["180","180","180","135","135","100"]
+      // "× 3" 独占一项时沿用上一个数值；纯数值不带数量按 1 道计；空项表示留空一道。
+      function parseMarkerMwBatch(value) {
+        const text = String(value || "");
+        const chunks = text
+          .replace(/[，；;、|｜\t]+/g, "\n")
+          .split(/[\n,]+/)
+          .map((item) => item.trim())
+          .filter((item) => item !== "");
+        const result = [];
+        let lastValue = "";
+        chunks.forEach((chunk) => {
+          // 数量独占一项：重复上一个数值。例如 "180, × 3" -> 180,180,180,180
+          const repeat = chunk.match(/^(?:[×xX*:：]\s*)?(\d+)$/);
+          if (repeat && !/^\d/.test(chunk.trim())) {
+            const count = Math.min(24, Math.max(0, Number(repeat[1])));
+            for (let i = 0; i < count; i += 1) result.push(lastValue);
+            return;
+          }
+          // 数值 × 数量："180 × 3"、"135 x 2"、"95*4"
+          const match = chunk.match(/^([+-]?\d+(?:\.\d+)?)\s*[×xX*:：]\s*(\d+)$/);
+          if (match) {
+            const val = match[1];
+            const count = Math.min(24, Math.max(0, Number(match[2])));
+            lastValue = val;
+            for (let i = 0; i < count; i += 1) result.push(val);
+            return;
+          }
+          // 纯数值：一道
+          if (/^[+-]?\d+(?:\.\d+)?$/.test(chunk)) {
+            lastValue = chunk;
+            result.push(chunk);
+            return;
+          }
+          // 其它写法（如带单位）原样作为一道，交由渲染层显示
+          lastValue = chunk;
+          result.push(chunk);
+        });
+        return result.slice(0, 24);
       }
 
       function renderGroupSummary() {
@@ -1397,6 +2240,50 @@
         });
       }
 
+      // 缩略图自适应：窄动态范围的图（如低对比度 16-bit TIFF）在 44x38 下会看起来空白。
+      // 按背景众数 + 1% 分位做拉伸，只用于缩略图显示，不改变原始像素与定量数据。
+      function makeThumbnailSrc(image) {
+        if (!image || !image.naturalWidth) return "";
+        const maxSide = 360;
+        const scale = Math.min(1, maxSide / Math.max(image.naturalWidth, image.naturalHeight));
+        const w = Math.max(1, Math.round(image.naturalWidth * scale));
+        const h = Math.max(1, Math.round(image.naturalHeight * scale));
+        const canvas = document.createElement("canvas");
+        canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
+        ctx.drawImage(image, 0, 0, w, h);
+        const frame = ctx.getImageData(0, 0, w, h);
+        const data = frame.data;
+        const hist = new Uint32Array(256);
+        for (let i = 0; i < data.length; i += 4) hist[data[i]] += 1;
+        const total = w * h;
+        let lo = 0;
+        let acc = 0;
+        for (let v = 0; v < 256; v += 1) { acc += hist[v]; if (acc >= total * 0.01) { lo = v; break; } }
+        let hi = 255;
+        acc = 0;
+        for (let v = 255; v >= 0; v -= 1) { acc += hist[v]; if (acc >= total * 0.01) { hi = v; break; } }
+        if (hi - lo >= 60) return "";
+        let mode = 0;
+        let modeCount = 0;
+        for (let v = 0; v < 256; v += 1) { if (hist[v] > modeCount) { modeCount = hist[v]; mode = v; } }
+        let srcLo, srcHi;
+        if (mode >= 128) { srcLo = lo; srcHi = Math.max(mode, lo + 8); }
+        else { srcLo = Math.min(mode, hi - 8); srcHi = hi; }
+        if (srcHi - srcLo < 8) return "";
+        const span = srcHi - srcLo;
+        const lut = new Uint8Array(256);
+        for (let v = 0; v < 256; v += 1) lut[v] = Math.max(0, Math.min(255, Math.round((v - srcLo) * 255 / span)));
+        for (let i = 0; i < data.length; i += 4) {
+          const gray = lut[data[i]];
+          data[i] = gray; data[i + 1] = gray; data[i + 2] = gray;
+        }
+        ctx.putImageData(frame, 0, 0);
+        return canvas.toDataURL("image/png");
+      }
+
+      // 依据背景众数做对比度归一化，还原「看图软件」里的白底黑带效果。
+      // 只压缩偏灰的背景区间，不裁切、不改变条带位置与形状；定量仍走原始像素，不受影响。
       async function decodeTiffImage(file) {
         if (!window.WBTiff) throw new Error("TIFF 解码器未加载");
         const decoded = window.WBTiff.decode(await file.arrayBuffer(), MAX_PIXELS);
@@ -1405,8 +2292,12 @@
         canvas.height = decoded.height;
         const ctx = canvas.getContext("2d");
         const imageData = ctx.createImageData(decoded.width, decoded.height);
+        // 忠实呈现原始灰度：不做直方图拉伸。
+        // 窄动态范围的图（信号只差 20 多级）一旦拉伸，会把噪声和边缘一起放大,
+        // 在 Figure 的小尺寸下变成灰雾糊团；原始灰度反而锐利清晰,与看图软件一致。
         for (let source = 0, target = 0; source < decoded.pixels.length; source += 1, target += 4) {
-          const value = decoded.pixels[source];
+          let value = decoded.pixels[source];
+          if (value < 0) value = 0; else if (value > 255) value = 255;
           imageData.data[target] = value;
           imageData.data[target + 1] = value;
           imageData.data[target + 2] = value;
@@ -1416,12 +2307,54 @@
         const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
         if (!blob) throw new Error("TIFF 预览生成失败");
         const src = URL.createObjectURL(blob);
+        let image;
         try {
-          return { src, image: await loadImage(src) };
-        } catch (error) {
+          image = await loadImage(src);
+        } finally {
           URL.revokeObjectURL(src);
-          throw error;
         }
+        // 16bit 化学发光图：原始灰度窄动态范围（条带与背景常只差几十级），
+        // 右移 8 位转 8bit 后对比度被压扁，detectBandBounds 几乎识别不出条带。
+        // 这里用保留 16bit 精度的 quantPixels 做「局部对比度归一化」，生成一张
+        // 增强对比度的副本仅供自动识别使用（显示仍用原样 image，避免灰雾糊团）。
+        let enhanced = image;
+        if (decoded.quantPixels) {
+          const q = decoded.quantPixels; // 0..255 浮点，保留 16bit 精度
+          // 大数组（千万级像素）不能用 Math.min/max.apply，会栈溢出；用循环求极值。
+          let minV = Infinity;
+          let maxV = -Infinity;
+          for (let qi = 0; qi < q.length; qi += 1) {
+            if (q[qi] < minV) minV = q[qi];
+            if (q[qi] > maxV) maxV = q[qi];
+          }
+          const range = maxV - minV;
+          if (range > 4) {
+            const ec = document.createElement("canvas");
+            ec.width = decoded.width;
+            ec.height = decoded.height;
+            const ectx = ec.getContext("2d");
+            const eimg = ectx.createImageData(decoded.width, decoded.height);
+            for (let i = 0, t = 0; i < q.length; i += 1, t += 4) {
+              let v = Math.round(((q[i] - minV) / range) * 255);
+              if (v < 0) v = 0; else if (v > 255) v = 255;
+              eimg.data[t] = v;
+              eimg.data[t + 1] = v;
+              eimg.data[t + 2] = v;
+              eimg.data[t + 3] = 255;
+            }
+            ectx.putImageData(eimg, 0, 0);
+            const eblob = await new Promise((resolve) => ec.toBlob(resolve, "image/png"));
+            if (eblob) {
+              const esrc = URL.createObjectURL(eblob);
+              try {
+                enhanced = await loadImage(esrc);
+              } finally {
+                URL.revokeObjectURL(esrc);
+              }
+            }
+          }
+        }
+        return { src, image, enhanced };
       }
 
       function usedUploadBytes(excludingId) {
@@ -1452,14 +2385,16 @@
           throw new Error(`${file.name}：暂不支持该格式，请先转为 PNG 或 JPG`);
         }
         if (file.size > MAX_FILE_BYTES) throw new Error(`${file.name}：单张图片不能超过 25 MB`);
-        if (!skipTotalLimit && usedUploadBytes(replacingId) + file.size > MAX_TOTAL_BYTES) throw new Error("当前项目图片总量不能超过 120 MB");
+        if (!skipTotalLimit && usedUploadBytes(replacingId) + file.size > MAX_TOTAL_BYTES) throw new Error("当前项目图片总量不能超过 400 MB");
         let src;
         let image;
+        let enhanced;
         try {
-          if (isTiff) ({ src, image } = await decodeTiffImage(file));
+          if (isTiff) ({ src, image, enhanced } = await decodeTiffImage(file));
           else {
             src = URL.createObjectURL(file);
             image = await loadImage(src);
+            enhanced = null;
           }
           if (image.naturalWidth * image.naturalHeight > MAX_PIXELS) throw new Error(`${file.name}：图片像素过大，请控制在 5000 万像素以内`);
         } catch (error) {
@@ -1483,6 +2418,7 @@
           sourceSha256: await sha256Blob(file),
           src,
           image,
+          enhanced,
           crop: null,
           brightness: 100,
           contrast: 100,
@@ -1492,12 +2428,13 @@
           bytes: file.size,
           objectUrl: src
         };
-        row.crop = maximumAspectCrop(row);
+        row.band = detectBandBounds(row);
+        row.crop = bandAspectCrop(row, { x: 0, y: 0, w: row.image.naturalWidth, h: row.image.naturalHeight });
         return row;
       }
 
       function blankRow() {
-        return { id: ++idCounter, rowKey: newRowKey(), name: `Protein ${idCounter}`, mw: "", role: "target", membraneId: "", nonAdjacent: false, splices: [], sourceFile: null, sourceName: "", sourceType: "", sourceBytes: 0, sourceLastModified: 0, sourceSha256: "", src: "", image: null, crop: null, brightness: 100, contrast: 100, backgroundClean: 0, rotation: 0, invert: false, bytes: 0, objectUrl: null };
+        return { id: ++idCounter, rowKey: newRowKey(), name: `Protein ${idCounter}`, mw: "", role: "target", membraneId: "", nonAdjacent: false, splices: [], sourceFile: null, sourceName: "", sourceType: "", sourceBytes: 0, sourceLastModified: 0, sourceSha256: "", src: "", image: null, enhanced: null, crop: null, brightness: 100, contrast: 100, backgroundClean: 0, rotation: 0, invert: false, bytes: 0, objectUrl: null };
       }
 
       function demoStrip(intensities, seed) {
@@ -1543,6 +2480,7 @@
         state.modifiedAt = new Date().toISOString();
         state.groups = [{ name: "Control", count: 1 }, { name: "Group 1", count: 1 }, { name: "Group 2", count: 1 }];
         state.laneLabels = defaultLaneLabels(state.groups);
+        state.labelOffsets = [];
         state.layoutMode = "compact";
         state.footerLabel = "Cell line";
         state.showGroupBrackets = false;
@@ -1694,7 +2632,8 @@
           thumb.className = "row-thumb";
           if (row.src) {
             const img = document.createElement("img");
-            img.src = row.src;
+            if (row.thumbSrc == null && row.image) row.thumbSrc = makeThumbnailSrc(row.image);
+            img.src = row.thumbSrc || row.src;
             img.alt = "";
             thumb.append(img);
           } else {
@@ -1712,7 +2651,27 @@
           mw.placeholder = "kDa";
           mw.maxLength = 20;
           mw.setAttribute("aria-label", `第 ${index + 1} 行分子量`);
-          mw.addEventListener("input", () => { row.mw = mw.value; state.demoLoaded = false; markDirty(); requestRender(); });
+          mw.addEventListener("input", (event) => {
+            // 输入纯数字时自动补上 kDa 单位；已带单位、范围值等其它格式保持原样。
+            // 删除操作不补，否则退格删掉单位时会被反复加回来，根本删不掉。
+            const raw = mw.value;
+            const trimmed = raw.trim();
+            const isDelete = event && event.inputType && String(event.inputType).startsWith("delete");
+            if (!isDelete && /^\d+(?:\.\d+)?$/.test(trimmed)) {
+              const caret = typeof mw.selectionStart === "number" ? mw.selectionStart : trimmed.length;
+              const formatted = `${trimmed} kDa`;
+              mw.value = formatted;
+              // 光标留在数字之后、单位之前，方便连续输入数字。
+              const pos = Math.max(0, Math.min(caret, trimmed.length));
+              try { mw.setSelectionRange(pos, pos); } catch (_) { /* 不支持时忽略 */ }
+              row.mw = formatted;
+            } else {
+              row.mw = raw;
+            }
+            state.demoLoaded = false;
+            markDirty();
+            requestRender();
+          });
           top.append(thumb, name, mw);
 
           const science = document.createElement("div");
@@ -1880,12 +2839,23 @@
           if (added) {
             markDirty();
             renderRows();
+            const bandCounts = [...new Set(state.rows.map((row) => row.band?.laneCount).filter((value) => Number.isInteger(value) && value >= 1 && value <= 24))];
+            if (bandCounts.length === 1 && bandCounts[0] !== totalSamples()) {
+              const count = bandCounts[0];
+              const previous = laneEditorLabels();
+              renderLaneEditor(Array.from({ length: count }, (_, index) => previous[index] ?? ""));
+              applyLaneEditor();
+            } else {
+              renderLaneEditor();
+            }
             requestRender();
           }
           const failureCount = failures.reduce((sum, failure) => sum + failure.count, 0);
           const failureSummary = failureCount ? `；失败 ${failureCount}：${failures.slice(0, 2).map((failure) => failure.message).join("；")}${failures.length > 2 ? "；…" : ""}` : "";
-          $("#uploadStatus").textContent = `已添加 ${added} 张${failureSummary}`;
-          toast(failureCount ? `完成：成功 ${added}，失败 ${failureCount}` : `已添加 ${added} 张条带图`);
+          const bandHint = $("#useBandCount");
+          const suggestion = !bandHint.hidden && bandHint.dataset.count ? `；检测到 ${bandHint.dataset.count} 条条带，建议设为 ${bandHint.dataset.count} 道` : "";
+          $("#uploadStatus").textContent = `已添加 ${added} 张${failureSummary}${suggestion}`;
+          toast(failureCount ? `完成：成功 ${added}，失败 ${failureCount}${suggestion}` : `已添加 ${added} 张条带图${suggestion}`);
         } finally {
           endImageMutation();
         }
@@ -1900,15 +2870,20 @@
         const mwSize = compact ? state.labelSize : Math.max(12, state.labelSize - 3);
         const longestMw = Math.max(0, ...state.rows.map((row) => measuredWidth(row.mw, mwSize, compact ? 700 : 500)));
         const leftContent = Math.max(longestName, longestCondition);
-        const left = Math.min(compact ? 240 : 360, Math.max(compact ? 105 : 166, Math.ceil(leftContent + (compact ? 28 : 34))));
+        // 左侧是否要画 Marker 分子量刻度轴（需开启开关且填了至少一个 kDa 值）
+        const markerMwValues = (state.markerMw || []).map((value) => String(value ?? "").trim()).filter((value) => value !== "");
+        const showMarkerAxis = Boolean(state.showMarkerAxis) && markerMwValues.length > 0;
+        const markerAxisWidth = showMarkerAxis ? Math.min(compact ? 150 : 185, Math.max(compact ? 78 : 96, Math.ceil(Math.max(...markerMwValues.map((value) => measuredWidth(`${value}`, mwSize, 500)), 38) + (compact ? 22 : 28)))) : 0;
+        const left = markerAxisWidth + Math.min(compact ? 240 : 360, Math.max(compact ? 105 : 166, Math.ceil(leftContent + (compact ? 28 : 34))));
+        const markerAxisX = markerAxisWidth;
         const right = state.showMw ? Math.min(compact ? 190 : 220, Math.max(compact ? 83 : 116, Math.ceil(longestMw + (compact ? 30 : 34)))) : 24;
         const longestLaneLabel = Math.max(0, ...resolvedLaneLabels().map((label) => measuredWidth(label, state.labelSize)));
         const bandWidth = totalSamples() * state.rowHeight;
         const fractionHeaders = fractionActive ? uniformLabelRow(state.fractionGroups.map((group) => ({ text: group.name, maxWidth: Math.max(1, group.count * state.rowHeight - 6) })), state.labelSize, true) : null;
         const fractionLabels = fractionActive ? uniformLabelRow(resolvedLaneLabels().map((text) => ({ text, maxWidth: Math.max(1, state.rowHeight - 4) })), state.labelSize) : null;
         const width = left + bandWidth + right;
-        const labelAngle = compact ? Math.max(
-          Math.PI / 4,
+        // 标签宽度能放进单个泳道时就水平显示（不再强制 45°）；只有放不下才旋转。
+        const labelAngle = compact && longestLaneLabel > Math.max(1, state.laneWidth - 4) ? Math.max(
           Math.acos(Math.min(1, Math.max(1, state.laneWidth - 4) / Math.max(1, longestLaneLabel))),
           Math.asin(Math.min(1, (state.labelSize + 4) / state.laneWidth))
         ) : 0;
@@ -1936,7 +2911,14 @@
         const footerLabelY = footerLineY + 23;
         const bottom = compact && state.footerLabel.trim() ? 86 : (state.showLanes ? 55 : 28);
         const height = contentBottom + bottom;
-        return { width, height, left, right, top, bottom, bandWidth, contentBottom, topGroups, topGroupLineY, topGroupLabelY, matrixActive, matrixFirstRowY, matrixRowStep, fractionActive, fractionHeaders, fractionLabels, fractionHeaderCenterY, fractionLaneLabelY, footerLineY, footerLabelY, labelAngle, groupAngles };
+        return { width, height, left, right, top, bottom, bandWidth, contentBottom, topGroups, topGroupLineY, topGroupLabelY, matrixActive, matrixFirstRowY, matrixRowStep, fractionActive, fractionHeaders, fractionLabels, fractionHeaderCenterY, fractionLaneLabelY, footerLineY, footerLabelY, labelAngle, groupAngles, showMarkerAxis, markerAxisX };
+      }
+
+      function laneSourceRegions(row, crop) {
+        // 整图一次绘制，不按检测出的泳道中心切段重绘。
+        // 条带间距不均匀时，切段会导致段间重叠/错位，看起来像硬拼上去的。
+        // 原图自身的空白与拼接痕迹会原样保留；拼接边界标记由调用方单独画线。
+        return [{ x: crop.x, y: crop.y, w: crop.w, h: crop.h, empty: false }];
       }
 
       function drawContainedImage(ctx, row, x, y, width, height) {
@@ -1944,7 +2926,9 @@
         ctx.fillRect(x, y, width, height);
         if (!row.image || !row.crop) return false;
         const crop = fitAspectCrop(row, row.crop);
-        const scale = width / crop.w;
+        const regions = laneSourceRegions(row, crop);
+        const laneWidth = width / regions.length;
+        const scale = laneWidth / (crop.w / regions.length);
         const drawHeight = crop.h * scale;
         const drawY = y + (height - drawHeight) / 2;
         ctx.save();
@@ -1953,41 +2937,61 @@
         ctx.clip();
         const backgroundClean = Number(row.backgroundClean) || 0;
         const rotation = Number(row.rotation) || 0;
-        if (backgroundClean > 0 || rotation !== 0) {
-          const transformScale = Math.max(1, Math.abs(ctx.getTransform().a) || 1);
-          const processedWidth = Math.max(1, Math.min(Math.ceil(crop.w), Math.ceil(width * transformScale)));
-          const processedHeight = Math.max(1, Math.round(processedWidth * crop.h / crop.w));
-          const processed = document.createElement("canvas");
-          processed.width = processedWidth;
-          processed.height = processedHeight;
-          const processedContext = processed.getContext("2d", { willReadFrequently: true });
-          processedContext.fillStyle = "#fff";
-          processedContext.fillRect(0, 0, processedWidth, processedHeight);
-          processedContext.save();
-          processedContext.filter = `brightness(${row.brightness}%) contrast(${row.contrast}%) invert(${row.invert ? 100 : 0}%)`;
-          if (rotation) {
-            processedContext.translate(processedWidth / 2, processedHeight / 2);
-            processedContext.rotate(rotation * Math.PI / 180);
-            processedContext.scale(processedWidth / crop.w, processedHeight / crop.h);
-            processedContext.translate(-(crop.x + crop.w / 2), -(crop.y + crop.h / 2));
-            processedContext.drawImage(row.image, 0, 0);
+        regions.forEach((region, index) => {
+          const dx = x + index * laneWidth;
+          // 即使是自动判定的"空泳道"也必须照常画原图内容：
+          // 检测可能把间距不均的浓条带误判为空道，静默留白会凭空抹掉真实条带。
+          if (backgroundClean > 0 || rotation !== 0) {
+            const transformScale = Math.max(1, Math.abs(ctx.getTransform().a) || 1);
+            const processedWidth = Math.max(1, Math.min(Math.ceil(region.w), Math.ceil(laneWidth * transformScale)));
+            const processedHeight = Math.max(1, Math.round(processedWidth * region.h / region.w));
+            const processed = document.createElement("canvas");
+            processed.width = processedWidth;
+            processed.height = processedHeight;
+            const processedContext = processed.getContext("2d", { willReadFrequently: true });
+            processedContext.fillStyle = "#fff";
+            processedContext.fillRect(0, 0, processedWidth, processedHeight);
+            processedContext.save();
+            processedContext.filter = `brightness(${row.brightness}%) contrast(${row.contrast}%) invert(${row.invert ? 100 : 0}%)`;
+            if (rotation) {
+              processedContext.translate(processedWidth / 2, processedHeight / 2);
+              processedContext.rotate(rotation * Math.PI / 180);
+              processedContext.scale(processedWidth / region.w, processedHeight / region.h);
+              processedContext.translate(-(region.x + region.w / 2), -(region.y + region.h / 2));
+              processedContext.drawImage(row.image, 0, 0);
+            } else {
+              processedContext.drawImage(row.image, region.x, region.y, region.w, region.h, 0, 0, processedWidth, processedHeight);
+            }
+            processedContext.restore();
+            if (backgroundClean > 0) {
+              const imageData = processedContext.getImageData(0, 0, processedWidth, processedHeight);
+              imageData.data.set(window.WBCore.flattenDisplayBackground({ rgba: imageData.data, width: processedWidth, height: processedHeight, strength: backgroundClean }));
+              processedContext.putImageData(imageData, 0, 0);
+            }
+            ctx.filter = "none";
+            ctx.drawImage(processed, dx, drawY, laneWidth, drawHeight);
           } else {
-            processedContext.drawImage(row.image, crop.x, crop.y, crop.w, crop.h, 0, 0, processedWidth, processedHeight);
+            ctx.filter = `brightness(${row.brightness}%) contrast(${row.contrast}%) invert(${row.invert ? 100 : 0}%)`;
+            ctx.drawImage(row.image, region.x, region.y, region.w, region.h, dx, drawY, laneWidth, drawHeight);
           }
-          processedContext.restore();
-          if (backgroundClean > 0) {
-            const imageData = processedContext.getImageData(0, 0, processedWidth, processedHeight);
-            imageData.data.set(window.WBCore.flattenDisplayBackground({ rgba: imageData.data, width: processedWidth, height: processedHeight, strength: backgroundClean }));
-            processedContext.putImageData(imageData, 0, 0);
-          }
-          ctx.filter = "none";
-          ctx.drawImage(processed, x, drawY, width, drawHeight);
-        } else {
-          ctx.filter = `brightness(${row.brightness}%) contrast(${row.contrast}%) invert(${row.invert ? 100 : 0}%)`;
-          ctx.drawImage(row.image, crop.x, crop.y, crop.w, crop.h, x, drawY, width, drawHeight);
-        }
+        });
         ctx.restore();
         return true;
+      }
+
+      // 标签/编号对齐到该膜真实识别出的条带中心；没有识别结果时退回等宽泳道中心。
+      function laneCenterX(lane, laneWidth, g) {
+        const fallback = g.left + (lane + 0.5) * laneWidth;
+        const count = totalSamples();
+        const row = state.rows.find((item) => item.image && item.crop && item.band
+          && Array.isArray(item.band.laneCenters) && item.band.laneCenters.length === count
+          && Number.isFinite(item.band.laneCenters[lane]));
+        if (!row) return fallback;
+        const crop = fitAspectCrop(row, row.crop);
+        if (!crop || !(crop.w > 0)) return fallback;
+        const x = g.left + (row.band.laneCenters[lane] - crop.x) / crop.w * g.bandWidth;
+        if (!Number.isFinite(x)) return fallback;
+        return Math.max(g.left, Math.min(g.left + g.bandWidth, x));
       }
 
       function paintFigure(canvas, pixelScale = 1) {
@@ -2030,10 +3034,12 @@
           });
           ctx.lineCap = "butt";
           g.fractionLabels.lines.forEach((lines, lane) => {
+            if (!resolvedLaneLabels()[lane]) return; // 留空的泳道不绘制标签
+            const offset = labelOffset(lane);
             const firstY = g.fractionLaneLabelY - (lines.length - 1) * g.fractionLabels.lineStep / 2;
             ctx.font = `700 ${g.fractionLabels.size}px Arial, "Microsoft YaHei", sans-serif`;
             ctx.textAlign = "center";
-            lines.forEach((line, index) => ctx.fillText(line, g.left + (lane + .5) * laneWidth, firstY + index * g.fractionLabels.lineStep));
+            lines.forEach((line, index) => ctx.fillText(line, g.left + (lane + .5) * laneWidth + offset.dx, firstY + index * g.fractionLabels.lineStep + offset.dy));
           });
         } else if (g.matrixActive) {
           let laneOffset = 0;
@@ -2095,11 +3101,17 @@
             ctx.lineCap = "butt";
           }
           resolvedLaneLabels().forEach((value, lane) => {
-            ctx.save();
-            ctx.translate(g.left + lane * laneWidth + Math.min(6, laneWidth * .15), g.top - 8);
-            ctx.rotate(-g.labelAngle);
-            ctx.textAlign = "left";
+            if (!value) return; // 留空的泳道不绘制标签
+            const offset = labelOffset(lane);
+            const cx = laneCenterX(lane, laneWidth, g) + offset.dx;
+            ctx.textAlign = "center";
             ctx.font = `700 ${state.labelSize}px Arial, "Microsoft YaHei", sans-serif`;
+            const W = measuredWidth(value, state.labelSize, 700);
+            const ang = g.labelAngle;
+            const lift = (W / 2) * Math.sin(ang) + (state.labelSize / 2) * Math.cos(ang);
+            ctx.save();
+            ctx.translate(cx, g.top - 8 - lift + offset.dy);
+            ctx.rotate(-ang);
             ctx.fillText(value, 0, 0);
             ctx.restore();
           });
@@ -2179,6 +3191,51 @@
           });
         });
 
+        // 左侧 Marker 分子量刻度轴：对每条膜，在最左列画 kDa 数值，刻度线纵向位置对齐
+        // 该膜识别出的 Marker 梯条带（row.band.markerLadder），可整体上下拖动校正（state.markerAxisDy）。
+        // 多膜时每条膜各自一列，上下累加。
+        if (g.showMarkerAxis) {
+          const mwSize = compact ? state.labelSize : Math.max(12, state.labelSize - 3);
+          const dy = Number.isFinite(state.markerAxisDy) ? state.markerAxisDy : 0;
+          rows.forEach((row, index) => {
+            const y = g.top + index * (state.rowHeight + state.rowGap);
+            const rowMidY = y + state.rowHeight / 2;
+            const values = (state.markerMw || []).map((value) => String(value ?? "").trim()).filter((value) => value !== "");
+            const ladder = row.band && Array.isArray(row.band.markerLadder) && row.band.markerLadder.length ? row.band.markerLadder : null;
+            const axisTop = y + 4;
+            const axisBottom = y + state.rowHeight - 4;
+            ctx.strokeStyle = "#111827";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(g.markerAxisX + 2, axisTop);
+            ctx.lineTo(g.markerAxisX + 2, axisBottom);
+            ctx.stroke();
+            values.forEach((value, i) => {
+              let tickY;
+              if (ladder && ladder.length === values.length) {
+                tickY = rowMidY + ladder[i] * (state.rowHeight * 0.84) - state.rowHeight * 0.42;
+              } else if (values.length > 1) {
+                tickY = axisTop + (i / (values.length - 1)) * (axisBottom - axisTop);
+              } else {
+                tickY = rowMidY;
+              }
+              tickY = Math.max(axisTop, Math.min(axisBottom, tickY)) + dy;
+              const mwLabel = fittedLabel(value, g.markerAxisX + 46, mwSize, 500);
+              ctx.fillStyle = "#111827";
+              ctx.font = `500 ${mwLabel.size}px Arial, "Microsoft YaHei", sans-serif`;
+              ctx.textAlign = "right";
+              ctx.textBaseline = "middle";
+              ctx.fillText(mwLabel.text, g.markerAxisX + 1, tickY);
+              ctx.strokeStyle = "#111827";
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              ctx.moveTo(g.markerAxisX + 2, tickY);
+              ctx.lineTo(g.markerAxisX + 8, tickY);
+              ctx.stroke();
+            });
+          });
+        }
+
         if (compact && state.footerLabel.trim()) {
           ctx.strokeStyle = "#111827";
           ctx.lineWidth = 4;
@@ -2198,7 +3255,7 @@
           ctx.fillStyle = "#657187";
           ctx.font = "500 12px Arial, sans-serif";
           ctx.textAlign = "center";
-          for (let lane = 0; lane < samples; lane += 1) ctx.fillText(String(lane + 1), g.left + (lane + .5) * laneWidth, y);
+          for (let lane = 0; lane < samples; lane += 1) ctx.fillText(String(lane + 1), laneCenterX(lane, laneWidth, g), y);
         }
         return g;
       }
@@ -2420,9 +3477,11 @@
             laneOffset += group.count;
           });
           resolvedLaneLabels().forEach((value, lane) => {
+            if (!value) return; // 留空的泳道不绘制标签
+            const offset = labelOffset(lane);
             const lines = g.fractionLabels.lines[lane];
             const firstY = g.fractionLaneLabelY - (lines.length - 1) * g.fractionLabels.lineStep / 2;
-            parts.push(`<text data-role="fraction-lane-label" data-label="${xml(value)}" text-anchor="middle" font-family="Arial, Microsoft YaHei, sans-serif" font-size="${g.fractionLabels.size}" font-weight="700" fill="#111827">${lines.map((line, index) => `<tspan x="${g.left + (lane + .5) * laneWidth}" y="${firstY + index * g.fractionLabels.lineStep}" dominant-baseline="middle">${xml(line)}</tspan>`).join("")}</text>`);
+            parts.push(`<text data-role="fraction-lane-label" data-label="${xml(value)}" text-anchor="middle" font-family="Arial, Microsoft YaHei, sans-serif" font-size="${g.fractionLabels.size}" font-weight="700" fill="#111827">${lines.map((line, index) => `<tspan x="${g.left + (lane + .5) * laneWidth + offset.dx}" y="${firstY + index * g.fractionLabels.lineStep + offset.dy}" dominant-baseline="middle">${xml(line)}</tspan>`).join("")}</text>`);
           });
         } else if (g.matrixActive) {
           let laneOffset = 0;
@@ -2459,9 +3518,14 @@
             });
           }
           resolvedLaneLabels().forEach((value, lane) => {
-            const x = g.left + lane * laneWidth + Math.min(6, laneWidth * .15);
-            const y = g.top - 8;
-            parts.push(`<text data-role="lane-label" transform="translate(${x} ${y}) rotate(${-g.labelAngle * 180 / Math.PI})" text-anchor="start" dominant-baseline="middle" font-family="Arial, Microsoft YaHei, sans-serif" font-size="${state.labelSize}" font-weight="700" fill="#111827">${xml(value)}</text>`);
+            if (!value) return; // 留空的泳道不绘制标签
+            const offset = labelOffset(lane);
+            const x = laneCenterX(lane, laneWidth, g) + offset.dx;
+            const W = measuredWidth(value, state.labelSize, 700);
+            const ang = g.labelAngle;
+            const lift = (W / 2) * Math.sin(ang) + (state.labelSize / 2) * Math.cos(ang);
+            const y = g.top - 8 - lift + offset.dy;
+            parts.push(`<text data-role="lane-label" transform="translate(${x} ${y}) rotate(${-ang * 180 / Math.PI})" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Microsoft YaHei, sans-serif" font-size="${state.labelSize}" font-weight="700" fill="#111827">${xml(value)}</text>`);
           });
         } else {
           let laneOffset = 0;
@@ -2503,7 +3567,7 @@
           parts.push(`<line x1="${g.left + 1}" y1="${g.footerLineY}" x2="${g.left + g.bandWidth - 1}" y2="${g.footerLineY}" stroke="#111827" stroke-width="4" stroke-linecap="round"/>`);
           parts.push(`<text x="${g.left + g.bandWidth / 2}" y="${g.footerLabelY}" dominant-baseline="middle" text-anchor="middle" font-family="Arial, Microsoft YaHei, sans-serif" font-size="${footer.size}" font-weight="700" fill="#111827">${xml(footer.text)}</text>`);
         } else if (state.showLanes) {
-          for (let lane = 0; lane < samples; lane += 1) parts.push(`<text x="${g.left + (lane + .5) * laneWidth}" y="${g.height - 15}" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#657187">${lane + 1}</text>`);
+          for (let lane = 0; lane < samples; lane += 1) parts.push(`<text x="${laneCenterX(lane, laneWidth, g)}" y="${g.height - 15}" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#657187">${lane + 1}</text>`);
         }
         parts.push("</svg>");
         return parts.join("");
@@ -2661,7 +3725,7 @@
           }
           ctx.fillStyle = "#4b5563";
           ctx.font = "22px Arial, sans-serif";
-          ctx.fillText(`FigureLab WB · ${new Date().toISOString()} · project ${state.projectId}`, 90, canvas.height - 65);
+          ctx.fillText(`Dr.M LAB WB · ${new Date().toISOString()} · project ${state.projectId}`, 90, canvas.height - 65);
           const jpeg = new Uint8Array(await (await canvasBlob(canvas, "image/jpeg", .94)).arrayBuffer());
           pages.push({ jpeg, width: canvas.width, height: canvas.height, dpi: 150 });
         }
@@ -2690,7 +3754,7 @@
             portableProjectObject(),
           ]);
           const manifest = {
-            schema: "figurelab-wb-compliance-package-v1",
+            schema: "xm-wb-compliance-package-v1",
             project_id: state.projectId,
             created_at_utc: new Date().toISOString(),
             app_version: window.WBCore.ENGINE_VERSION,
@@ -2705,7 +3769,7 @@
             preflight: report,
           };
           const entries = [
-            { name: "README.txt", data: "FigureLab WB 投稿合规包\r\n\r\noriginals/：原始上传文件（未修改）\r\nfigure/：最终 PNG、TIFF、PDF 与可编辑 SVG\r\nsource-data/：完整未裁剪原图 PDF\r\naudit/：处理记录、投稿检查和清单\r\nproject/：可重新打开的项目文件\r\n\r\n灰度定量始终从原始 TIFF 重算；未发现端点饱和不等于处于线性检测范围。\r\n" },
+            { name: "README.txt", data: "Dr.M LAB WB 投稿合规包\r\n\r\noriginals/：原始上传文件（未修改）\r\nfigure/：最终 PNG、TIFF、PDF 与可编辑 SVG\r\nsource-data/：完整未裁剪原图 PDF\r\naudit/：处理记录、投稿检查和清单\r\nproject/：可重新打开的项目文件\r\n\r\n淘宝店铺：https://shop366984733.taobao.com\r\n电话：13092776316\r\n微信号：XiaoMBoshi（网页底部也可扫码）\r\n\r\n灰度定量始终从原始 TIFF 重算；未发现端点饱和不等于处于线性检测范围。\r\n" },
             { name: `figure/${fileName("png", `${state.pngDpi}dpi`)}`, data: new Uint8Array(await png.arrayBuffer()) },
             { name: `figure/${fileName("tiff", `${state.pngDpi}dpi`)}`, data: new Uint8Array(await tiff.arrayBuffer()) },
             { name: `figure/${fileName("pdf", `${state.pngDpi}dpi`)}`, data: new Uint8Array(await pdf.arrayBuffer()) },
@@ -2759,6 +3823,270 @@
         const value = Number($("#grayReaderLaneCount").value);
         if (!Number.isInteger(value) || value < 1 || value > 24) throw new Error("泳道数必须是 1–24 的整数");
         return value;
+      }
+
+      // 基于解码后的灰度像素检测条带：返回数量、整体左右边界、条带中心 Y 与每条带的中心 X。
+      // 算法与组图的 detectBandBounds 一致：行方向找条带中心，再在列方向按信号分段。
+      function detectTiffBands(decoded, polarity = "dark") {
+        const { pixels, width, height } = decoded;
+        if (!pixels || !width || !height) return null;
+        const sampleW = Math.min(600, width);
+        const sampleH = Math.min(600, height);
+        const dark = polarity !== "bright";
+        const scaleX = width / sampleW;
+        const scaleY = height / sampleH;
+        const sourceX = (x) => Math.min(width - 1, Math.floor((x + 0.5) * scaleX));
+        const sourceY = (y) => Math.min(height - 1, Math.floor((y + 0.5) * scaleY));
+        const rowSums = new Float64Array(sampleH);
+        for (let y = 0; y < sampleH; y += 1) {
+          let sum = 0;
+          for (let x = 0; x < sampleW; x += 2) sum += pixels[sourceY(y) * width + sourceX(x)];
+          rowSums[y] = sum / Math.ceil(sampleW / 2);
+        }
+        const from = Math.floor(sampleH * 0.05);
+        const to = Math.ceil(sampleH * 0.95);
+        const sorted = Array.from(rowSums.slice(from, to)).sort((a, b) => a - b);
+        const median = sorted[Math.floor(sorted.length / 2)] || 0;
+        let best = from;
+        for (let y = from; y < to; y += 1) {
+          if (dark ? rowSums[y] < rowSums[best] : rowSums[y] > rowSums[best]) best = y;
+        }
+        // 亮带图：背景可能接近 0，median*1.1 仍≈0 会让绝大多数亮带图在这里被误判为“无条带”。
+        // 用动态范围（5%~95% 分位差）判定行对比；dark 分支保持原判定不变。
+        let rowGate;
+        if (dark) {
+          rowGate = rowSums[best] <= median * 0.9;
+        } else {
+          const low = sorted[Math.floor(sorted.length * 0.05)] || 0;
+          const high = sorted[Math.floor(sorted.length * 0.95)] || 0;
+          const range = Math.max(1, high - low);
+          rowGate = rowSums[best] >= median + range * 0.05;
+        }
+        if (!rowGate) return null;
+        const colSums = new Float64Array(sampleW);
+        const bandYMin = Math.max(0, best - 2);
+        const bandYMax = Math.min(sampleH, best + 3);
+        let samples = 0;
+        for (let y = bandYMin; y < bandYMax; y += 1) {
+          const row = sourceY(y) * width;
+          samples += 1;
+          for (let x = 0; x < sampleW; x += 1) colSums[x] += pixels[row + sourceX(x)];
+        }
+        for (let x = 0; x < sampleW; x += 1) colSums[x] /= samples || 1;
+        const colFrom = Math.floor(sampleW * 0.05);
+        const colTo = Math.ceil(sampleW * 0.95);
+        const colSorted = Array.from(colSums.slice(colFrom, colTo)).sort((a, b) => a - b);
+        const colMedian = colSorted[Math.floor(colSorted.length / 2)] || 0;
+        // dark 分支阈值保持原样（不改既有 10 道检测结果）。
+        // bright 分支：暗背景下 colMedian≈0，原 colMedian*1.08≈0 会把噪声全算成条带、相邻带粘连。
+        // 改用以动态范围为基准的阈值 high - range*0.6，亮带与暗背景都能正确分段。
+        let threshold;
+        if (dark) {
+          threshold = colMedian * 0.92;
+        } else {
+          const colLow = colSorted[Math.floor(colSorted.length * 0.05)] || 0;
+          const colHigh = colSorted[Math.floor(colSorted.length * 0.95)] || 0;
+          const colRange = Math.max(1, colHigh - colLow);
+          threshold = colHigh - colRange * 0.6;
+        }
+        const runs = [];
+        let run = null;
+        const minLength = Math.max(1, Math.floor(sampleW * 0.004));
+        for (let x = colFrom; x < colTo; x += 1) {
+          const hit = dark ? colSums[x] < threshold : colSums[x] > threshold;
+          if (hit) {
+            if (!run) run = { start: x, end: x };
+            else run.end = x;
+          } else if (run) {
+            if (run.end - run.start + 1 >= minLength) runs.push(run);
+            run = null;
+          }
+        }
+        if (run && run.end - run.start + 1 >= minLength) runs.push(run);
+        if (!runs.length || runs.length > 24) return null;
+        let bands = runs.map((item) => ({ start: item.start, end: item.end }));
+        // 条带紧挨（右侧粗黑带连成一片）时，常规连续段会把多条合并成一条，
+        // 导致灰度读取的道数偏少（例如 TGF 只识别到 8 道）。这里沿用组图检测
+        // 的「每列最小值剖面 + 局部谷 + 显著性」再找一次条带中心：只在峰值结果
+        // 明显多于连续段结果时才采用，已识别良好的图（YAP 等）完全不动。
+        {
+          const profMin = new Float64Array(sampleW).fill(255);
+          const yy0 = Math.max(0, best - 2);
+          const yy1 = Math.min(sampleH - 1, best + 2);
+          for (let y = yy0; y <= yy1; y += 1) {
+            const row = sourceY(y) * width;
+            for (let x = 0; x < sampleW; x += 1) {
+              const value = pixels[row + sourceX(x)];
+              if (value < profMin[x]) profMin[x] = value;
+            }
+          }
+          const smooth = new Float64Array(sampleW);
+          for (let x = 0; x < sampleW; x += 1) {
+            let sum = 0, n = 0;
+            for (let k = -2; k <= 2; k += 1) {
+              const j = x + k;
+              if (j >= 0 && j < sampleW) { sum += profMin[j]; n += 1; }
+            }
+            smooth[x] = sum / (n || 1);
+          }
+          const peakFrom = Math.floor(sampleW * 0.05);
+          const peakTo = Math.ceil(sampleW * 0.95);
+          const peakSorted = Array.from(smooth.slice(peakFrom, peakTo)).sort((a, b) => a - b);
+          const peakMedian = peakSorted.length ? peakSorted[Math.floor(peakSorted.length / 2)] : 0;
+          const win = 4;
+          const minGap = Math.max(6, Math.round(sampleW * 0.017));
+          const candidates = [];
+          // dark：亮背景暗条带，找亮度局部极小；bright：暗背景亮条带，找亮度局部极大。
+          for (let x = peakFrom + win; x < peakTo - win; x += 1) {
+            if (dark ? smooth[x] >= peakMedian - 1 : smooth[x] <= peakMedian + 1) continue;
+            let isMin = true;
+            for (let k = -win; k <= win; k += 1) {
+              if (dark ? smooth[x + k] < smooth[x] : smooth[x + k] > smooth[x]) { isMin = false; break; }
+            }
+            if (!isMin) continue;
+            let leftMax = smooth[x];
+            let rightMax = smooth[x];
+            for (let k = 1; k <= win; k += 1) {
+              if (dark ? smooth[x - k] > leftMax : smooth[x - k] < leftMax) leftMax = smooth[x - k];
+              if (dark ? smooth[x + k] > rightMax : smooth[x + k] < rightMax) rightMax = smooth[x + k];
+            }
+            const prominence = dark ? Math.min(leftMax, rightMax) - smooth[x] : smooth[x] - Math.max(leftMax, rightMax);
+            if (prominence >= 8) candidates.push({ x, prominence });
+          }
+          candidates.sort((a, b) => b.prominence - a.prominence);
+          const keptPeaks = [];
+          for (const c of candidates) {
+            if (keptPeaks.every((k) => Math.abs(k.x - c.x) >= minGap)) keptPeaks.push(c);
+          }
+          keptPeaks.sort((a, b) => a.x - b.x);
+          if (keptPeaks.length > bands.length) {
+            const half = Math.max(2, Math.floor(minGap / 3));
+            bands = keptPeaks.map((c) => ({
+              start: Math.max(0, c.x - half),
+              end: Math.min(sampleW - 1, c.x + half)
+            }));
+          }
+        }
+        // 排除分子量 marker：marker 在主条带行上方仍有竖向暗带，普通样本条带没有。
+        if (bands.length > 1) {
+          const markerUpFrom = Math.max(0, Math.floor(best - sampleH * 0.16));
+          const markerUpTo = Math.max(0, Math.floor(best - sampleH * 0.035));
+          const markerThreshold = sampleH * 0.02;
+          const evaluated = bands.map((item) => {
+            const cx = Math.round((item.start + item.end + 1) / 2);
+            let darkRows = 0;
+            for (let y = markerUpFrom; y < markerUpTo; y += 1) {
+              let extreme = dark ? 255 : 0;
+              for (let x = Math.max(0, cx - 2); x <= Math.min(sampleW - 1, cx + 2); x += 1) {
+                const value = pixels[sourceY(y) * width + sourceX(x)];
+                if (dark ? value < extreme : value > extreme) extreme = value;
+              }
+              if (dark ? extreme < colMedian * 0.6 : extreme > colMedian * 1.4) darkRows += 1;
+            }
+            return { band: item, darkRows };
+          });
+          const filtered = evaluated.filter((item) => item.darkRows <= markerThreshold).map((item) => item.band);
+          if (filtered.length) bands = filtered;
+        }
+        if (!bands.length) return null;
+        const boxes = bands.map((item) => ({
+          left: item.start * scaleX,
+          right: (item.end + 1) * scaleX,
+          center: (item.start + item.end + 1) * scaleX / 2,
+        }));
+
+        // [灰度 ROI 全行定位] 峰值法可能把 12 条道的中心全挤在左侧淡带上，
+        // 右侧浓带没有 ROI。只在中心跨度明显小于整行条带范围时，按原图全分辨率
+        // 剖面重新确定整行左右边界；YAP 等中心已覆盖整行的图不会触发。
+        let grayLeft = null;
+        let grayRight = null;
+        {
+          const N = boxes.length;
+          const centerSpan = N > 1 ? boxes[N - 1].center - boxes[0].center : 0;
+          if (N >= 4) {
+            try {
+              const hi = (decoded.quantPixels && decoded.quantPixels.length === width * height)
+                ? decoded.quantPixels : pixels;
+              // tiff.js 的 quantPixels 已归一化到 0..255 尺度（16bit 保留低 8 位精度）。
+              const hiMax = 255;
+              const fy = sourceY(best);
+              const yy0 = Math.max(0, fy - 8);
+              const yy1 = Math.min(height - 1, fy + 8);
+              const prof = new Float64Array(width);
+              for (let x = 0; x < width; x += 1) {
+                let mn = hiMax;
+                for (let y = yy0; y <= yy1; y += 1) {
+                  const v = hi[y * width + x];
+                  if (v < mn) mn = v;
+                }
+                prof[x] = hiMax - mn;
+              }
+              const sm = new Float64Array(width);
+              for (let x = 0; x < width; x += 1) {
+                let s = 0;
+                let n = 0;
+                for (let k = -2; k <= 2; k += 1) {
+                  const j = x + k;
+                  if (j >= 0 && j < width) { s += prof[j]; n += 1; }
+                }
+                sm[x] = s / (n || 1);
+              }
+              let mx = 0;
+              for (let x = 0; x < width; x += 1) if (sm[x] > mx) mx = sm[x];
+              if (mx > 0) {
+                const threshold = mx * 0.25;
+                let onset = -1;
+                let end = -1;
+                for (let x = 0; x < width; x += 1) {
+                  if (sm[x] >= threshold) {
+                    if (onset < 0) onset = x;
+                    end = x;
+                  }
+                }
+                const fullSpan = end - onset;
+                if (onset >= 0 && fullSpan > N * 8 && centerSpan < fullSpan * 0.72) {
+                  let boundsLeft = onset;
+                  const win = Math.max(4, Math.round(width * 0.005));
+                  const raw = [];
+                  for (let x = onset + win; x <= end - win; x += 1) {
+                    let isMin = true;
+                    for (let k = -win; k <= win; k += 1) {
+                      if (sm[x + k] < sm[x]) { isMin = false; break; }
+                    }
+                    if (!isMin) continue;
+                    let lm = sm[x];
+                    let rm = sm[x];
+                    for (let k = 1; k <= win; k += 1) {
+                      if (sm[x - k] > lm) lm = sm[x - k];
+                      if (sm[x + k] > rm) rm = sm[x + k];
+                    }
+                    const prom = Math.min(lm, rm) - sm[x];
+                    if (prom >= mx * 0.12 && (!raw.length || x - raw[raw.length - 1].x > win * 2)) raw.push({ x, prom });
+                  }
+                  if (raw.length >= N) boundsLeft = raw[0].x;
+                  if (end - boundsLeft >= N * 8) {
+                    grayLeft = boundsLeft;
+                    grayRight = end;
+                    const bw = Math.max(2, boxes[0].right - boxes[0].left);
+                    for (let i = 0; i < N; i += 1) {
+                      const cx = grayLeft + (i + 0.5) * (grayRight - grayLeft + 1) / N;
+                      boxes[i].center = cx;
+                      boxes[i].left = cx - bw / 2;
+                      boxes[i].right = cx + bw / 2;
+                    }
+                  }
+                }
+              }
+            } catch (e) {
+              grayLeft = null;
+              grayRight = null;
+            }
+          }
+        }
+        const left = grayLeft == null ? boxes[0].left : grayLeft;
+        const right = grayRight == null ? boxes[boxes.length - 1].right : grayRight;
+        const centerY = Math.round((best + 0.5) * scaleY);
+        return { count: boxes.length, left, right, centerY, boxes };
       }
 
       function grayReaderRoiHeight() {
@@ -2816,7 +4144,7 @@
           context.fillStyle = "#d8e2f0";
           context.font = "700 18px Arial";
           context.textAlign = "center";
-          context.fillText(grayReaderCurrentItem()?.loading ? "正在读取 TIFF…" : "请选择原始 8-bit TIFF", canvas.width / 2, canvas.height / 2);
+          context.fillText(grayReaderCurrentItem()?.loading ? "正在读取 TIFF…" : "请选择原始 8-bit 或 16-bit TIFF", canvas.width / 2, canvas.height / 2);
           return;
         }
         const decoded = grayReader.decoded;
@@ -2985,12 +4313,35 @@
           item.height = decoded.height;
           grayReader.decoded = decoded;
           grayReader.sourceCanvas = grayReaderSourceCanvas(decoded);
+          const polarity = $("#grayReaderPolarity").value === "bright" ? "bright" : "dark";
+          let bands = detectTiffBands(decoded, polarity);
+          let polarityHint = "";
+          // 用户选反了条带外观时自动用另一种极性再试，并把下拉框纠正过来，避免整表“待读取”。
+          if (!bands) {
+            const other = polarity === "bright" ? "dark" : "bright";
+            const otherBands = detectTiffBands(decoded, other);
+            if (otherBands) {
+              bands = otherBands;
+              $("#grayReaderPolarity").value = other;
+              polarityHint = `已自动识别条带外观为“${other === "bright" ? "白色条带 / 暗背景" : "黑色条带 / 亮背景"}”；`;
+            }
+          }
           renderGrayReaderProgress();
           renderGrayReaderResults();
           paintGrayReader();
-          $("#grayReaderStatus").textContent = item.measurements.length
-            ? "这张图已读取；如需修正，重新横向拉线即可覆盖本张结果。"
-            : "从第一道左边缘横向拖到最后一道右边缘，线放在条带中心；松开即算。";
+          if (bands && !grayReader.laneCountTouched) {
+            // 自动检测条带并直接读取：按检测到的整体范围与条带中心 Y 放置 ROI。
+            if (bands.count !== grayReaderLaneCount()) {
+              $("#grayReaderLaneCount").value = String(bands.count);
+              clearGrayReaderBatchMeasurements();
+            }
+            const notePrefix = `${polarityHint}已自动检测 ${bands.count} 条条带并读取；`;
+            calculateGrayReaderLine({ x: bands.left, y: bands.centerY }, { x: bands.right, y: bands.centerY }, notePrefix);
+          } else if (item.measurements.length) {
+            $("#grayReaderStatus").textContent = "这张图已读取；如需修正，重新横向拉线即可覆盖本张结果。";
+          } else {
+            $("#grayReaderStatus").textContent = `${polarityHint}请从第一道左边缘横向拖到最后一道右边缘，线放在条带中心；松开即算。`;
+          }
         } catch (error) {
           if (token !== grayReaderLoadToken) return;
           item.loading = false;
@@ -3009,11 +4360,12 @@
       async function startGrayReaderBatch(fileList, sortByPath = false) {
         const selected = Array.from(fileList || []);
         const tiffs = selected.filter((file) => /\.tiff?$/i.test(file.name));
+        const priorLaneCountTouched = grayReader.laneCountTouched;
         if (sortByPath) tiffs.sort((left, right) => (left.webkitRelativePath || left.name).localeCompare(right.webkitRelativePath || right.name, "zh-CN", { numeric: true }));
         if (!tiffs.length) {
           grayReaderLoadToken += 1;
           releaseGrayReaderImage();
-          grayReader = { items: [], index: -1, decoded: null, sourceCanvas: null, drag: null };
+          grayReader = { items: [], index: -1, decoded: null, sourceCanvas: null, drag: null, laneCountTouched: false };
           renderGrayReaderProgress();
           renderGrayReaderResults();
           paintGrayReader();
@@ -3042,6 +4394,7 @@
           decoded: null,
           sourceCanvas: null,
           drag: null,
+          laneCountTouched: priorLaneCountTouched,
         };
         renderGrayReaderProgress();
         renderGrayReaderResults();
@@ -3049,10 +4402,17 @@
         const ignored = selected.length - tiffs.length;
         if (tiffs.length > 200) toast("一次最多读取 200 张 TIFF，已载入前 200 张");
         else if (ignored) toast(`已忽略 ${ignored} 个非 TIFF 文件`);
-        await loadGrayReaderIndex(0);
+        // 自动模式：逐张加载并自动检测/放置 ROI，直到全部处理完成。
+        // 手动模式（用户已指定泳道数）：只加载第一张，由用户逐张点“下一张”拉线。
+        const total = grayReader.items.length;
+        if (grayReader.laneCountTouched) {
+          await loadGrayReaderIndex(0);
+        } else {
+          for (let index = 0; index < total; index += 1) await loadGrayReaderIndex(index);
+        }
       }
 
-      function calculateGrayReaderLine(start, end) {
+      function calculateGrayReaderLine(start, end, notePrefix = "") {
         const item = grayReaderCurrentItem();
         if (!grayReader.decoded || !item) return;
         try {
@@ -3065,7 +4425,7 @@
           if (roiHeight > grayReader.decoded.height - 4) throw new Error(`ROI 高度不能超过 ${Math.max(2, grayReader.decoded.height - 4)} px`);
           const polarity = $("#grayReaderPolarity").value === "bright" ? "bright" : "dark";
           const placed = window.WBCore.laneRoisAtBandCenter({
-            pixels: grayReader.decoded.pixels,
+            pixels: grayReader.decoded.pixels, quantPixels: grayReader.decoded.quantPixels,
             width: grayReader.decoded.width,
             height: grayReader.decoded.height,
             crop: { x: left, y: 0, w: right - left, h: grayReader.decoded.height },
@@ -3075,7 +4435,7 @@
             roiHeight,
           });
           const measurements = placed.lanes.map((lane) => window.WBCore.quantifyRoiPair({
-            pixels: grayReader.decoded.pixels,
+            pixels: grayReader.decoded.pixels, quantPixels: grayReader.decoded.quantPixels,
             width: grayReader.decoded.width,
             height: grayReader.decoded.height,
             band: lane.band,
@@ -3089,7 +4449,8 @@
           item.roiHeight = roiHeight;
           item.roiMethod = placed.method;
           item.error = "";
-          $("#grayReaderStatus").textContent = `第 ${grayReader.index + 1} 张已读取 ${laneCount} 条泳道 · ROI 高 ${roiHeight} px。`;
+          item.autoReadDone = true;
+          $("#grayReaderStatus").textContent = `${notePrefix}第 ${grayReader.index + 1} 张已读取 ${laneCount} 条泳道 · ROI 高 ${roiHeight} px。`;
           renderGrayReaderResults();
           renderGrayReaderProgress();
           const unfinished = grayReader.items.filter((entry) => !entry.measurements.length && !entry.error).length;
@@ -3218,6 +4579,7 @@
         if (!laneCountChanged && groupsChanged && state.quant.locked && !confirm("成图分组已变化；将同步修改逐泳道定量组别、解锁样本映射并清除旧结果。继续吗？")) return false;
         state.groups = nextGroups;
         state.laneLabels = nextLaneLabels;
+        normalizeLabelOffsets(nextSequence.length);
         if (laneCountChanged) {
           state.conditionRows = [];
           state.fractionGroups = [];
@@ -3338,6 +4700,22 @@
           body.append(row);
         });
         syncSampleMapLockUi();
+      }
+
+      function addSampleGroup() {
+        if (state.quant.locked) return toast("请先取消样本映射锁定");
+        const input = $("#newGroupName");
+        const name = (input?.value || "").trim();
+        if (!name) return toast("请先输入要新增的组别名称");
+        if (state.groups.some((group) => group.name === name)) return toast("该组别已存在");
+        state.groups = [...state.groups, { name, count: 0 }];
+        $("#groupInput").value = groupsToText(state.groups);
+        renderGroupSummary();
+        syncQuantSelectors(quantView?.row?.rowKey);
+        renderSampleMap();
+        markDirty();
+        if (input) input.value = "";
+        toast(`已添加组别“${name}”，可在下方样本映射里选择`);
       }
 
       function importedGroups(samples) {
@@ -3547,6 +4925,7 @@
         $("#quantDialog").showModal();
         await loadQuantRow();
         renderQuantResults();
+        refreshGrayLibrary();
       }
 
       async function loadQuantRow() {
@@ -3566,7 +4945,8 @@
             : "";
           $("#quantPolarity").value = entry?.polarity || pairedPolarity || "dark";
           $("#quantMembrane").value = row.membraneId || "";
-          quantView = { row, decoded };
+          const previousZoom = quantView?.zoom || 1;
+          quantView = { row, decoded, zoom: previousZoom };
           quantGuide = null;
           if (entry?.method === "manual-row-line-v1") quantQuickRows.add(row.rowKey);
           paintQuantCanvas();
@@ -3620,7 +5000,7 @@
         if (existing?.confirmed && !confirm("信号建议会覆盖当前已确认的 ROI，继续吗？")) return;
         try {
           const crop = row.crop ? fitAspectCrop(row, row.crop) : { x: 0, y: 0, w: decoded.width, h: decoded.height };
-          const suggestion = window.WBCore.suggestLaneRois({ pixels: decoded.pixels, width: decoded.width, height: decoded.height, crop, laneCount: totalSamples(), polarity: $("#quantPolarity").value });
+          const suggestion = window.WBCore.suggestLaneRois({ pixels: decoded.pixels, quantPixels: decoded.quantPixels, width: decoded.width, height: decoded.height, crop, laneCount: totalSamples(), polarity: $("#quantPolarity").value });
           state.quant.rois[row.rowKey] = {
             polarity: $("#quantPolarity").value === "bright" ? "bright" : "dark",
             confirmed: false,
@@ -3644,7 +5024,7 @@
 
       function quantQuickMeasurements(entry, decoded) {
         return entry.lanes.map((lane) => window.WBCore.quantifyRoiPair({
-          pixels: decoded.pixels,
+          pixels: decoded.pixels, quantPixels: decoded.quantPixels,
           width: decoded.width,
           height: decoded.height,
           band: lane.band,
@@ -3744,7 +5124,7 @@
           const crop = row.crop ? fitAspectCrop(row, row.crop) : { x: 0, y: 0, w: decoded.width, h: decoded.height };
           const requestedHeight = Math.round(Number($("#quantRoiHeight").value));
           const roiHeight = Math.max(2, Math.min(Math.floor(crop.h * .36), Number.isFinite(requestedHeight) ? requestedHeight : Math.round(crop.h * .22)));
-          const placed = window.WBCore.laneRoisAtBandCenter({ pixels: decoded.pixels, width: decoded.width, height: decoded.height, crop, laneCount: totalSamples(), polarity: $("#quantPolarity").value, bandCenterY: y, roiHeight });
+          const placed = window.WBCore.laneRoisAtBandCenter({ pixels: decoded.pixels, quantPixels: decoded.quantPixels, width: decoded.width, height: decoded.height, crop, laneCount: totalSamples(), polarity: $("#quantPolarity").value, bandCenterY: y, roiHeight });
           state.quant.rois[row.rowKey] = {
             polarity: $("#quantPolarity").value === "bright" ? "bright" : "dark",
             confirmed: false,
@@ -3785,6 +5165,39 @@
         invalidateExposureReport();
       }
 
+      function applyQuantZoom() {
+        const canvas = $("#quantCanvas");
+        if (!canvas) return;
+        const zoom = Math.max(.5, Math.min(4, quantView?.zoom || 1));
+        if (quantView) quantView.zoom = zoom;
+        canvas.style.width = `${Math.round(canvas.width * zoom)}px`;
+        canvas.style.height = `${Math.round(canvas.height * zoom)}px`;
+      }
+
+      function setQuantZoom(nextZoom, anchorClientX, anchorClientY) {
+        if (!quantView) return;
+        const stage = $("#quantCanvas").closest(".quant-stage");
+        const rect = stage.getBoundingClientRect();
+        const oldZoom = quantView.zoom || 1;
+        const zoom = Math.max(.5, Math.min(4, nextZoom));
+        const localX = Number.isFinite(anchorClientX) ? anchorClientX - rect.left : rect.width / 2;
+        const localY = Number.isFinite(anchorClientY) ? anchorClientY - rect.top : rect.height / 2;
+        const contentX = (stage.scrollLeft + localX) / oldZoom;
+        const contentY = (stage.scrollTop + localY) / oldZoom;
+        quantView.zoom = zoom;
+        applyQuantZoom();
+        stage.scrollLeft = Math.max(0, contentX * zoom - localX);
+        stage.scrollTop = Math.max(0, contentY * zoom - localY);
+        paintQuantCanvas();
+      }
+
+      function quantResizeHandlePoint() {
+        if (!quantView || !$("#quantManualDetails").open) return null;
+        const roi = selectedQuantRoi();
+        if (!roi) return null;
+        return { x: (roi.x + roi.w) * quantView.scale, y: (roi.y + roi.h) * quantView.scale };
+      }
+
       function paintQuantCanvas() {
         if (!quantView) return;
         const { row, decoded } = quantView;
@@ -3795,6 +5208,7 @@
         canvas.width = Math.max(1, Math.round(decoded.width * scale));
         canvas.height = Math.max(1, Math.round(decoded.height * scale));
         quantView.scale = scale;
+        applyQuantZoom();
         const ctx = canvas.getContext("2d");
         ctx.fillStyle = "#111827";
         ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -3822,7 +5236,7 @@
           ctx.strokeStyle = type === "band" ? "#ffd43b" : "#35c9ff";
           ctx.lineWidth = laneIndex === selectedLane && type === selectedType ? 4 : 2;
           ctx.strokeRect(roi.x * scale, roi.y * scale, roi.w * scale, roi.h * scale);
-          if (type === "band") {
+          if (type === "band" && $("#quantShowLaneNumbers")?.checked) {
             ctx.fillStyle = "rgba(0,0,0,.65)";
             ctx.fillRect(roi.x * scale, roi.y * scale, 34, 22);
             ctx.fillStyle = "#fff";
@@ -3830,6 +5244,12 @@
             ctx.fillText(String(laneIndex + 1), roi.x * scale + 10, roi.y * scale + 16);
           }
         }));
+        const handle = quantResizeHandlePoint();
+        if (handle) {
+          ctx.strokeStyle = "#fff";
+          ctx.lineWidth = 2;
+          ctx.strokeRect(handle.x - 5, handle.y - 5, 10, 10);
+        }
       }
 
       function selectedQuantRoi() {
@@ -3986,7 +5406,7 @@
         panel.inert = true;
         try {
           if (entrySnapshot.lanes.length !== sampleSnapshot.length) throw new Error("当前 ROI 数量与泳道数不一致，请重新初始化");
-          if (runItems.reduce((sum, item) => sum + item.file.size, 0) > MAX_TOTAL_BYTES) throw new Error("曝光文件总量不能超过 120 MB");
+          if (runItems.reduce((sum, item) => sum + item.file.size, 0) > MAX_TOTAL_BYTES) throw new Error("曝光文件总量不能超过 400 MB");
           if (sourceWidth * sourceHeight * runItems.length > 120_000_000) throw new Error("曝光序列解码后像素过多，请减少文件数量或图像尺寸");
           const includedLanes = sampleSnapshot.map((sample, index) => ({ sample, index })).filter(({ sample }) => !sample.excluded);
           if (!includedLanes.length) throw new Error("没有可用于检查的泳道");
@@ -3999,7 +5419,7 @@
             if (image.width !== sourceWidth || image.height !== sourceHeight) throw new Error(`${item.file.name} 的尺寸与当前参考 TIFF 不一致；不会自动缩放或配准`);
             const lanes = includedLanes.map(({ index }) => ({
               lane: index + 1,
-              ...window.WBCore.quantifyRoiPair({ pixels: image.pixels, width: image.width, height: image.height, band: entrySnapshot.lanes[index].band, background: entrySnapshot.lanes[index].background, polarity: entrySnapshot.polarity }),
+              ...window.WBCore.quantifyRoiPair({ pixels: image.pixels, quantPixels: image.quantPixels, width: image.width, height: image.height, band: entrySnapshot.lanes[index].band, background: entrySnapshot.lanes[index].background, polarity: entrySnapshot.polarity }),
             }));
             decoded.push({ time: item.time, lanes });
             if (!item.sha256) item.sha256 = await sha256Blob(item.file);
@@ -4076,17 +5496,150 @@
         downloadBlob(new Blob([rowsToCsv(rows)], { type: "text/csv;charset=utf-8" }), `${artifactStem()}-${safeFilePart(report.rowName)}-exposure-check.csv`);
       }
 
+      // ===== 灰度结果库 UI 与自动化 =====
+      let grayCache = [];
+
+      function grayRoleLabel(role) {
+        return role === "loading" ? "内参" : role === "target" ? "目的蛋白" : "其他";
+      }
+
+      function grayPickOptions(select, roleFilter, includeEmpty) {
+        const previous = select.value;
+        const items = grayCache.filter((item) => !roleFilter || item.role === roleFilter);
+        select.replaceChildren(...(includeEmpty
+          ? [new Option(roleFilter === "loading" ? "— 选择已存内参条带 —" : "— 选择已存目的条带 —", "")]
+          : []).concat(items.map((item) => new Option(`${item.name}（${item.laneCount} 道 · ${new Date(item.savedAt).toLocaleString("zh-CN")}）`, item.id))));
+        select.value = items.some((item) => item.id === previous) ? previous : "";
+      }
+
+      function renderGrayLibrary() {
+        const list = $("#grayLibraryList");
+        if (!list) return;
+        if (!grayCache.length) {
+          list.innerHTML = '<p class="field-help" style="padding:8px">结果库为空。分析一条带子后点“存入当前条带灰度”，或点“生成分组归一化结果”时自动存入。</p>';
+        } else {
+          list.innerHTML = grayCache.map((item) => `<div class="gray-item" data-gray-id="${xml(item.id)}">
+            <span class="gray-tag ${item.role === "loading" ? "loading" : item.role === "target" ? "target" : "other"}">${xml(grayRoleLabel(item.role))}</span>
+            <strong>${xml(item.name)}</strong><span>${item.laneCount} 道</span>
+            <span>${new Date(item.savedAt).toLocaleString("zh-CN")}</span>
+            <button class="text-button danger" data-gray-delete type="button" title="删除这条灰度结果">删除</button>
+          </div>`).join("");
+          list.querySelectorAll("[data-gray-delete]").forEach((button) => {
+            button.addEventListener("click", async (event) => {
+              const id = event.target.closest("[data-gray-id]")?.dataset.grayId;
+              if (!id) return;
+              try {
+                await deleteGrayResult(id);
+                await refreshGrayLibrary();
+                toast("已从结果库删除");
+              } catch (error) { toast(`删除失败：${error.message}`); }
+            });
+          });
+        }
+        grayPickOptions($("#grayTargetPick"), "target", true);
+        grayPickOptions($("#grayLoadingPick"), "loading", true);
+        syncGrayNormalizeButton();
+      }
+
+      function syncGrayNormalizeButton() {
+        const button = $("#grayNormalize");
+        if (button) button.disabled = !($("#grayTargetPick")?.value && $("#grayLoadingPick")?.value);
+      }
+
+      async function refreshGrayLibrary() {
+        try {
+          grayCache = await listGrayResults();
+          renderGrayLibrary();
+        } catch (error) { console.warn("灰度结果库读取失败", error); }
+      }
+
+      // 把某条 row 的逐泳道灰度测量结果存入结果库。measure(row) 复用 quantifyRoiPair 的纯数值结果。
+      async function saveRowGrayToLibrary(row, measurements) {
+        if (!row || !Array.isArray(measurements) || !measurements.length) return null;
+        // 按 rowKey 去重：同一条带重复分析时覆盖更新，不产生重复条目
+        const existing = grayCache.find((item) => item.rowKey === row.rowKey);
+        const record = {
+          id: existing?.id || (typeof crypto.randomUUID === "function" ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`),
+          rowKey: row.rowKey,
+          name: row.name || "未命名条带",
+          role: row.role === "loading" ? "loading" : row.role === "target" ? "target" : "other",
+          membraneId: row.membraneId || "",
+          polarity: state.quant.rois[row.rowKey]?.polarity || "dark",
+          roiMethod: state.quant.rois[row.rowKey]?.method || "manual",
+          laneCount: measurements.length,
+          lanes: measurements,
+          savedAt: new Date().toISOString(),
+        };
+        try {
+          await putGrayResult(record);
+          return record;
+        } catch (error) { console.warn("灰度结果入库失败", error); return null; }
+      }
+
+      async function saveCurrentGray() {
+        if (!quantView) return toast("请先在上方选择 ROI 条带行并拉线分析");
+        const row = quantView.row;
+        const entry = state.quant.rois[row.rowKey];
+        if (!entry?.lanes?.length) return toast("请先为该条带初始化 ROI / 拉线分析");
+        try {
+          const decoded = await decodeQuantRow(row);
+          const measurements = entry.lanes.map((lane) => window.WBCore.quantifyRoiPair({ pixels: decoded.pixels, quantPixels: decoded.quantPixels, width: decoded.width, height: decoded.height, band: lane.band, background: lane.background, polarity: entry.polarity }));
+          const saved = await saveRowGrayToLibrary(row, measurements);
+          if (!saved) return toast("存入失败，请重试");
+          await refreshGrayLibrary();
+          toast(`已存入“${saved.name}”的 ${saved.laneCount} 道灰度`);
+        } catch (error) { toast(`存入失败：${error.message}`); }
+      }
+
+      // 调取目的+内参的已存灰度，做归一化并自动出 Prism 图（无需 TIFF、无需重新测量）
+      async function normalizeFromLibrary() {
+        const targetId = $("#grayTargetPick").value;
+        const loadingId = $("#grayLoadingPick").value;
+        if (!targetId || !loadingId) return toast("请选择已存的目的蛋白和内参");
+        if (targetId === loadingId) return toast("目的蛋白和内参不能是同一条灰度结果");
+        const target = grayCache.find((item) => item.id === targetId);
+        const loading = grayCache.find((item) => item.id === loadingId);
+        if (!target || !loading) return toast("所选灰度结果已不存在，请刷新结果库");
+        if (target.laneCount !== loading.laneCount) return toast(`泳道数不一致：目的 ${target.laneCount} 道，内参 ${loading.laneCount} 道`);
+        ensureSampleMap();
+        const samples = state.quant.sampleMap;
+        if (target.lanes.length !== samples.length) return toast(`样本映射为 ${samples.length} 道，与灰度结果 ${target.lanes.length} 道不一致，请先在下方核对样本映射`);
+        try {
+          const targetInput = { key: target.id, name: target.name, lanes: target.lanes };
+          const loadingInput = { key: loading.id, name: loading.name, lanes: loading.lanes };
+          const normalized = window.WBCore.normalizeMeasurements([targetInput], loadingInput, samples, state.quant.controlGroup);
+          state.quant.results = {
+            computedAt: new Date().toISOString(),
+            normalizationMode: "loading",
+            ratioFormula: "target/loading",
+            loadingKey: loading.id,
+            loadingName: loading.name,
+            membraneId: loading.membraneId || target.membraneId || "gray-library",
+            normalized,
+            summary: window.WBCore.summarizeNormalized(normalized),
+            source: "gray-library",
+          };
+          markDirty();
+          renderQuantResults();
+          toast(`已调取“${target.name} / ${loading.name}”自动归一化，Prism 图已更新`);
+        } catch (error) { toast(`归一化失败：${error.message}`); }
+      }
+
       async function calculateQuantification() {
         if (!quantView) return;
         const currentEntry = state.quant.rois[quantView.row.rowKey];
         if (!currentEntry) return toast("请先为当前蛋白初始化 ROI");
         currentEntry.confirmed = true;
         currentEntry.polarity = $("#quantPolarity").value === "bright" ? "bright" : "dark";
+        // 一旦确认当前条带灰度，立即自动存入结果库（不受后续映射/膜编号等校验影响）
+        await saveCurrentGray();
         state.quant.locked = $("#quantMapLocked").checked;
         state.quant.normalizationMode = quantNormalizationMode();
         if (state.quant.normalizationMode === "loading") state.quant.loadingKey = $("#quantLoading").value;
         state.quant.controlGroup = $("#quantControlGroup").value;
-        if (!state.quant.locked) return toast("即时灰度已显示；如需分组 Fold / Prism 图，请先锁定已核对的样本映射");
+        if (!state.quant.locked) {
+          return toast("即时灰度已显示并存入结果库；如需分组 Fold / Prism 图，请先锁定已核对的样本映射");
+        }
         const mappingIssue = sampleMapIssue();
         if (mappingIssue) return toast(mappingIssue);
         const paired = state.quant.normalizationMode === "paired-band";
@@ -4126,11 +5679,8 @@
           const measure = async (row) => {
             const decoded = await decodeQuantRow(row);
             const entry = state.quant.rois[row.rowKey];
-            return {
-              key: row.rowKey,
-              name: row.name,
-              lanes: entry.lanes.map((lane) => window.WBCore.quantifyRoiPair({ pixels: decoded.pixels, width: decoded.width, height: decoded.height, band: lane.band, background: lane.background, polarity: entry.polarity })),
-            };
+            const measurements = entry.lanes.map((lane) => window.WBCore.quantifyRoiPair({ pixels: decoded.pixels, quantPixels: decoded.quantPixels, width: decoded.width, height: decoded.height, band: lane.band, background: lane.background, polarity: entry.polarity }));
+            return { key: row.rowKey, name: row.name, lanes: measurements };
           };
           const loading = await measure(loadingRow);
           const targets = [];
@@ -4164,8 +5714,9 @@
           };
           markDirty();
           renderQuantResults();
-          $("#quantStatus").textContent = `已从原始 TIFF 重算 ${normalized.length} 条结果；预览调整未参与计算。`;
-          toast(paired ? "GSDMB N/FL 已计算，可直接绘图和导出" : "灰度定量完成，可直接导出 Prism 列式数据");
+          $("#quantStatus").textContent = `已从原始 TIFF 重算 ${normalized.length} 条结果；预览调整未参与计算，灰度已自动存入结果库。`;
+          toast(paired ? "GSDMB N/FL 已计算，可直接绘图和导出" : "灰度定量完成，已自动存入结果库，可直接导出 Prism 列式数据");
+          refreshGrayLibrary();
         } catch (error) { toast(`定量失败：${error.message}`); }
         finally { endImageMutation(); }
       }
@@ -4229,12 +5780,13 @@
       function quantPlotModel(selectedKey = $("#quantPlotTarget").value) {
         const results = state.quant.results;
         if (!results || !selectedKey) return null;
-        const rows = results.normalized.filter((row) => row.targetKey === selectedKey && !row.excluded && Number.isFinite(row.biologicalRatio));
+        // 作图统一使用表中“Fold”列（对照=1），不再直接画目的/内参原始比值。
+        const rows = results.normalized.filter((row) => row.targetKey === selectedKey && !row.excluded && Number.isFinite(row.foldChange));
         if (!rows.length) return null;
         const orderedGroups = [...new Set([...uniqueGroupNames(), ...rows.map((row) => row.group)])];
         const groups = orderedGroups.map((name) => {
           const values = new Map();
-          rows.filter((row) => row.group === name).forEach((row) => values.set(String(row.biologicalReplicate), row.biologicalRatio));
+          rows.filter((row) => row.group === name).forEach((row) => values.set(String(row.biologicalReplicate), row.foldChange));
           return { name, values: [...values.values()] };
         }).filter((group) => group.values.length);
         if (!groups.length) return null;
@@ -4247,6 +5799,7 @@
           targetName: rows[0].target,
           loadingName: results.loadingName,
           normalizationMode: results.normalizationMode || "loading",
+          plotMetric: "fold-change",
           ratioFormula: results.ratioFormula || "target/loading",
           controlGroup: state.quant.controlGroup,
           groups,
@@ -4433,12 +5986,14 @@
         });
 
         ctx.save();
-        ctx.translate(27.16, plot.top + plot.height / 2);
+        ctx.translate(16, plot.top + plot.height / 2);
         ctx.rotate(-Math.PI / 2);
         ctx.fillStyle = "#000";
         ctx.textAlign = "center";
-        const yAxisTitle = model.normalizationMode === "paired-band" ? "Cleavage ratio" : "Relative protein expression";
-        const yAxisSubtitle = model.normalizationMode === "paired-band" ? "(N / full-length)" : `(${model.loadingName} adjusted)`;
+        const yAxisTitle = model.normalizationMode === "paired-band" ? "Cleavage fold change" : "Relative protein expression";
+        const yAxisSubtitle = model.normalizationMode === "paired-band"
+          ? "(N / FL, Fold)"
+          : `(Fold, ${model.controlGroup || "control"} = 1)`;
         fitCanvasText(ctx, yAxisTitle, plot.height - 8, 12, 8);
         ctx.fillText(yAxisTitle, 0, -6, plot.height - 8);
         fitCanvasText(ctx, yAxisSubtitle, plot.height - 8, 12, 8);
@@ -4477,10 +6032,10 @@
           const pLabel = model.groups.length === 2 ? "P" : "adjusted P";
           const comparisons = model.statistics.comparisons.map((comparison) => `${comparison.controlGroup} vs ${comparison.group}: ${pLabel}=${formatAdjustedP(comparison.pAdjusted)}${significanceStars(comparison.pAdjusted) ? ` (${significanceStars(comparison.pAdjusted)})` : " (ns)"}`).join("；");
           const omitted = significant.length > displayedSignificant.length ? ` 图中仅显示前 ${displayedSignificant.length} 条显著性括号；全部比较与 P 值见此处及 Plot_Stats。` : "";
-          const metric = model.normalizationMode === "paired-band" ? "N/FL（不再除 GAPDH）" : `${model.targetName} / ${model.loadingName}`;
+          const metric = model.normalizationMode === "paired-band" ? "N/FL Fold（不再除 GAPDH）" : `${model.targetName} / ${model.loadingName} 的 Fold（对照=1）`;
           status.textContent = `${metric}；${groupStatus}。柱=均值，误差线=SD；${method}，df=${model.statistics.df}；${comparisons}。${omitted}`;
         } else {
-          const metric = model.normalizationMode === "paired-band" ? "N/FL（不再除 GAPDH）" : `${model.targetName} / ${model.loadingName}`;
+          const metric = model.normalizationMode === "paired-band" ? "N/FL Fold（不再除 GAPDH）" : `${model.targetName} / ${model.loadingName} 的 Fold（对照=1）`;
           status.textContent = `${metric}；${groupStatus}。已绘制均值、SD 和独立点；未运行统计检验：${model.statisticsError}`;
         }
         return model;
@@ -4584,7 +6139,7 @@
           { name: "Summary", rows: [["target", "group", "n", "mean", "sd"], ...results.summary.map((row) => [row.target, row.group, row.n, row.mean ?? "NA", row.sd ?? "NA"])] },
           { name: "QC", rows: [["target", "sample_id", "codes"], ...results.normalized.map((row) => [row.target, row.sampleId, [...new Set(row.qc)].join(";")])] },
           ...(plotModel ? [{ name: "Plot_Data", rows: quantPlotDataRows(plotModel) }, { name: "Plot_Stats", rows: quantPlotStatisticsRows(plotModel) }] : []),
-          { name: "Metadata", rows: [["key", "value"], ["engine_version", window.WBCore.ENGINE_VERSION], ["computed_at_utc", results.computedAt], ["project_id", state.projectId], ["normalization_mode", paired ? "paired-band cleavage" : "loading control"], ["ratio_formula", results.ratioFormula], [paired ? "fragment_numerator" : "target", paired ? results.numeratorName : plotModel?.targetName || "NA"], [paired ? "full_length_denominator" : "loading_control", paired ? results.denominatorName : results.loadingName], ["gapdh_in_cleavage_ratio", paired ? "not used; cancels algebraically in N/FL" : "NA"], ["membrane_id", results.membraneId], ["control_group", state.quant.controlGroup], ["plot_target", plotModel?.targetName || "NA"], ["plot_metric", paired ? "background-corrected N/full-length biological-replicate ratio" : "target/loading biological-replicate ratio"], ["plot_style", "User Prism 10.4.1 reference; dynamic group-count canvas; Arial; mean with sample SD and all points"], ["plot_group_colors", plotModel ? plotModel.groups.map((group, index) => `${group.name}=${plotColors[index].toUpperCase()}`).join("; ") : "NA"], ["note", "All values recalculated from original 8-bit TIFF pixels; inverted preview never overwrote the source TIFF."], ["fiji_intden_note", "Polarity-adjusted band ROI pixel sum for Fiji/JAR comparison only; no background subtraction."], ["linear_range_note", "No endpoint saturation does not prove linear detection range."]] },
+          { name: "Metadata", rows: [["key", "value"], ["engine_version", window.WBCore.ENGINE_VERSION], ["computed_at_utc", results.computedAt], ["project_id", state.projectId], ["normalization_mode", paired ? "paired-band cleavage" : "loading control"], ["ratio_formula", results.ratioFormula], [paired ? "fragment_numerator" : "target", paired ? results.numeratorName : plotModel?.targetName || "NA"], [paired ? "full_length_denominator" : "loading_control", paired ? results.denominatorName : results.loadingName], ["gapdh_in_cleavage_ratio", paired ? "not used; cancels algebraically in N/FL" : "NA"], ["membrane_id", results.membraneId], ["control_group", state.quant.controlGroup], ["plot_target", plotModel?.targetName || "NA"], ["plot_metric", paired ? "background-corrected N/full-length biological-replicate ratio" : "target/loading biological-replicate ratio"], ["plot_style", "User Prism 10.4.1 reference; dynamic group-count canvas; Arial; mean with sample SD and all points"], ["plot_group_colors", plotModel ? plotModel.groups.map((group, index) => `${group.name}=${plotColors[index].toUpperCase()}`).join("; ") : "NA"], ["note", "All values recalculated from original TIFF pixels (16-bit linearly mapped to 8-bit for analysis); inverted preview never overwrote the source TIFF."], ["fiji_intden_note", "Polarity-adjusted band ROI pixel sum for Fiji/JAR comparison only; no background subtraction."], ["linear_range_note", "No endpoint saturation does not prove linear detection range."]] },
           ...prism.map((table) => ({ name: `Prism_${table.name}`, rows: table.rows })),
         ];
       }
@@ -4688,7 +6243,7 @@
             if (state.panels.filter((panel) => panel.type !== "wb").length >= 11) throw new Error("每个多面板项目最多加入 11 张外部图片");
             if (file.size > MAX_FILE_BYTES) throw new Error("单张图片不能超过 25 MB");
             const panelBytes = state.panels.reduce((sum, panel) => sum + (panel.sourceFile?.size || 0), 0);
-            if (usedUploadBytes() + panelBytes + file.size > MAX_TOTAL_BYTES) throw new Error("当前项目原图总量不能超过 120 MB");
+            if (usedUploadBytes() + panelBytes + file.size > MAX_TOTAL_BYTES) throw new Error("当前项目原图总量不能超过 400 MB");
             let src;
             let image;
             if (/\.tiff?$/i.test(file.name)) ({ src, image } = await decodeTiffImage(file));
@@ -4971,9 +6526,10 @@
         let blocked = false;
         const pending = new Promise((resolve, reject) => {
           if (!window.indexedDB) return reject(new Error("浏览器未提供 IndexedDB"));
-          const request = indexedDB.open(PROJECT_DB, 1);
+          const request = indexedDB.open(PROJECT_DB, 2);
           request.onupgradeneeded = () => {
             if (!request.result.objectStoreNames.contains(PROJECT_STORE)) request.result.createObjectStore(PROJECT_STORE, { keyPath: "key" });
+            if (!request.result.objectStoreNames.contains(GRAY_STORE)) request.result.createObjectStore(GRAY_STORE, { keyPath: "id" });
           };
           request.onsuccess = () => {
             if (blocked) return request.result.close();
@@ -5032,6 +6588,38 @@
         });
       }
 
+      // ===== 灰度结果库（IndexedDB 独立 store，跨项目/跨会话持久保存）=====
+      // 每条记录保存一条带子的逐泳道灰度测量结果（纯数值），调取后可直接归一化，无需原始 TIFF。
+      async function listGrayResults() {
+        const db = await openProjectDb();
+        return new Promise((resolve, reject) => {
+          const transaction = db.transaction(GRAY_STORE, "readonly");
+          const request = transaction.objectStore(GRAY_STORE).getAll();
+          request.onsuccess = () => resolve((request.result || []).sort((a, b) => String(b.savedAt || "").localeCompare(String(a.savedAt || ""))));
+          request.onerror = () => reject(request.error || new Error("读取灰度结果库失败"));
+        });
+      }
+
+      async function putGrayResult(record) {
+        const db = await openProjectDb();
+        return new Promise((resolve, reject) => {
+          const transaction = db.transaction(GRAY_STORE, "readwrite");
+          transaction.objectStore(GRAY_STORE).put(record);
+          transaction.oncomplete = () => resolve(record);
+          transaction.onerror = () => reject(transaction.error || new Error("保存灰度结果失败"));
+        });
+      }
+
+      async function deleteGrayResult(id) {
+        const db = await openProjectDb();
+        return new Promise((resolve, reject) => {
+          const transaction = db.transaction(GRAY_STORE, "readwrite");
+          transaction.objectStore(GRAY_STORE).delete(id);
+          transaction.oncomplete = () => resolve();
+          transaction.onerror = () => reject(transaction.error || new Error("删除灰度结果失败"));
+        });
+      }
+
       function projectSnapshot() {
         return {
           kind: PROJECT_KIND,
@@ -5042,6 +6630,7 @@
           settings: {
             groups: state.groups.map((group) => ({ name: group.name, count: group.count })),
             laneLabels: [...state.laneLabels],
+            labelOffsets: (state.labelOffsets || []).map((item) => ({ dx: item?.dx || 0, dy: item?.dy || 0 })),
             layoutMode: state.layoutMode,
             footerLabel: state.footerLabel,
             showGroupBrackets: state.showGroupBrackets,
@@ -5225,9 +6814,17 @@
         const fractionGroupsValid = parsedFractionGroups.length > 0 && parsedFractionGroups.reduce((sum, group) => sum + group.count, 0) === laneCount;
         if (fractionMode && !fractionGroupsValid) throw new Error("项目中的组分跨度与总泳道数不一致");
         const fractionGroups = fractionGroupsValid ? parsedFractionGroups : [];
+        const labelOffsets = Array.isArray(settings.labelOffsets)
+          ? settings.labelOffsets.slice(0, laneCount).map((item) => ({
+              dx: Number.isFinite(item?.dx) ? Math.max(-2000, Math.min(2000, item.dx)) : 0,
+              dy: Number.isFinite(item?.dy) ? Math.max(-2000, Math.min(2000, item.dy)) : 0,
+            }))
+          : [];
+        while (labelOffsets.length < laneCount) labelOffsets.push({ dx: 0, dy: 0 });
         const normalizedSettings = {
           groups,
           laneLabels: [...settings.laneLabels],
+          labelOffsets,
           layoutMode: settings.layoutMode,
           footerLabel: settings.footerLabel,
           showGroupBrackets: project.version >= 3 ? booleanValue(settings.showGroupBrackets, "顶部来源分组开关") : false,
@@ -5359,7 +6956,7 @@
             const sourceBlob = item.source.blob instanceof Blob ? item.source.blob : dataUrlToBlob(item.source.dataUrl);
             if (sourceBlob.size !== item.source.size) throw new Error(`${item.source.name}：项目内文件大小校验失败`);
             totalBytes += sourceBlob.size;
-            if (totalBytes > MAX_TOTAL_BYTES) throw new Error("项目原始图片总量超过 120 MB");
+            if (totalBytes > MAX_TOTAL_BYTES) throw new Error("项目原始图片总量超过 400 MB");
             const file = new File([sourceBlob], item.source.name, { type: item.source.type || sourceBlob.type, lastModified: item.source.lastModified });
             const row = await rowFromFile(file, undefined, true);
             temporaryRows.push(row);
@@ -5382,7 +6979,7 @@
             const sourceBlob = item.source.blob instanceof Blob ? item.source.blob : dataUrlToBlob(item.source.dataUrl);
             if (sourceBlob.size !== item.source.size) throw new Error(`${item.source.name}：多面板文件大小校验失败`);
             totalBytes += sourceBlob.size;
-            if (totalBytes > MAX_TOTAL_BYTES) throw new Error("项目原始图片总量超过 120 MB");
+            if (totalBytes > MAX_TOTAL_BYTES) throw new Error("项目原始图片总量超过 400 MB");
             const file = new File([sourceBlob], item.source.name, { type: item.source.type || sourceBlob.type, lastModified: item.source.lastModified });
             let src;
             let image;
@@ -5409,6 +7006,8 @@
         state.modifiedAt = hydrated.modifiedAt;
         state.groups = settings.groups;
         state.laneLabels = settings.laneLabels;
+        state.labelOffsets = Array.isArray(settings.labelOffsets) ? settings.labelOffsets.map((item) => ({ ...item })) : [];
+        normalizeLabelOffsets(totalSamples());
         state.layoutMode = settings.layoutMode;
         state.footerLabel = settings.footerLabel;
         state.showGroupBrackets = settings.showGroupBrackets;
@@ -5444,7 +7043,7 @@
       }
 
       async function importProjectFile(file) {
-        if (file.size > MAX_PROJECT_FILE_BYTES) return toast("项目文件过大，不能超过约 162 MB");
+        if (file.size > MAX_PROJECT_FILE_BYTES) return toast("项目文件过大，不能超过约 540 MB");
         if (pendingMutations) return toast("当前图片仍在处理中，请稍后再打开项目");
         const workspace = $(".workspace");
         workspace.inert = true;
@@ -5761,12 +7360,35 @@
         ctx.restore();
         ctx.strokeStyle = "#ffc400";
         const cssScale = Math.max(.01, editorCanvas.getBoundingClientRect().width / width);
-        const handleSize = Math.max(10, 10 / cssScale);
-        ctx.lineWidth = Math.max(3, 2 / cssScale);
+        // 命中区仍用大半径（30px）保证灵敏度；视觉把手改为小尺寸，避免遮住条带看不到框选效果。
+        const visualSize = Math.max(6, 8 / cssScale);
+        ctx.lineWidth = Math.max(1.5, 1.5 / cssScale);
         ctx.strokeRect(x, y, w, h);
-        [[x, y], [x + w, y], [x, y + h], [x + w, y + h]].forEach(([hx, hy]) => {
-          ctx.fillStyle = "#ffc400";
-          ctx.fillRect(hx - handleSize / 2, hy - handleSize / 2, handleSize, handleSize);
+        // 四角 + 四边中点把手；扁框时边中点更好点、更好拖。
+        // 边中点把手画在框的外侧（不覆盖条带），角把手画空心小方块。
+        const handles = {
+          nw: [x, y], ne: [x + w, y], sw: [x, y + h], se: [x + w, y + h],
+          n: [x + w / 2, y], s: [x + w / 2, y + h], w: [x, y + h / 2], e: [x + w, y + h / 2],
+        };
+        const edgeOffset = visualSize * 0.9;
+        const visualPoint = (name, hx, hy) => {
+          if (name === "n") return [hx, hy - edgeOffset];
+          if (name === "s") return [hx, hy + edgeOffset];
+          if (name === "w") return [hx - edgeOffset, hy];
+          if (name === "e") return [hx + edgeOffset, hy];
+          return [hx, hy];
+        };
+        Object.entries(handles).forEach(([name, [hx, hy]]) => {
+          const active = editorHoverHandle === name;
+          const [vx, vy] = visualPoint(name, hx, hy);
+          const size = active ? visualSize * 1.25 : visualSize;
+          ctx.fillStyle = active ? "rgba(255,255,255,.92)" : "rgba(255,196,0,.28)";
+          ctx.strokeStyle = active ? "#ffc400" : "rgba(120,72,0,.85)";
+          ctx.lineWidth = Math.max(1, 1.5 / cssScale);
+          ctx.beginPath();
+          ctx.arc(vx, vy, size / 2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
         });
       }
 
@@ -5791,13 +7413,25 @@
         const y = editorView.imageY + crop.y * editorView.scale;
         const w = crop.w * editorView.scale;
         const h = crop.h * editorView.scale;
-        const handles = { nw: [x, y], ne: [x + w, y], sw: [x, y + h], se: [x + w, y + h] };
+        const handles = {
+          nw: [x, y], ne: [x + w, y], sw: [x, y + h], se: [x + w, y + h],
+          n: [x + w / 2, y], s: [x + w / 2, y + h], w: [x, y + h / 2], e: [x + w, y + h / 2],
+        };
         const cssScale = Math.max(.01, editorCanvas.getBoundingClientRect().width / editorView.width);
-        const hitRadius = Math.max(13, 22 / cssScale);
+        const hitRadius = Math.max(18, 30 / cssScale);
         const nearest = Object.entries(handles)
           .map(([handle, [hx, hy]]) => ({ handle, distance: Math.hypot(point.x - hx, point.y - hy) }))
           .sort((first, second) => first.distance - second.distance)[0];
         return nearest && nearest.distance <= hitRadius ? nearest.handle : "";
+      }
+
+      // 把手对应的鼠标光标，给用户明确的可拖拽反馈
+      function handleCursor(handle) {
+        if (!handle) return "";
+        if (handle === "nw" || handle === "se") return "nwse-resize";
+        if (handle === "ne" || handle === "sw") return "nesw-resize";
+        if (handle === "n" || handle === "s") return "ns-resize";
+        return "ew-resize";
       }
 
       function oppositeCorner(handle, crop) {
@@ -5820,7 +7454,9 @@
           syncEditorDrawMode();
         } else if (handle) {
           const directions = { nw: [-1, -1], ne: [1, -1], sw: [-1, 1], se: [1, 1] }[handle];
-          pointerAction = { type: "resize", anchor: oppositeCorner(handle, crop), sx: directions[0], sy: directions[1] };
+          pointerAction = handle.length === 1
+            ? { type: "edge", edge: handle }
+            : { type: "resize", anchor: oppositeCorner(handle, crop), sx: directions[0], sy: directions[1] };
         }
         else if (pointInsideCrop(point, crop)) pointerAction = { type: "move", start: point, original: { ...crop } };
         else pointerAction = { type: "draw", start: point };
@@ -5828,9 +7464,23 @@
       });
 
       editorCanvas.addEventListener("pointermove", (event) => {
-        if (!pointerAction) return;
         const row = editorRow();
-        const point = imagePoint(canvasPoint(event), row);
+        if (!row || !editorView) return;
+        const canvasPosition = canvasPoint(event);
+        if (!pointerAction) {
+          // 无拖拽时：把手上显示缩放光标并高亮，框内显示移动光标
+          const hover = cropHandleAt(canvasPosition, state.editor.draft.crop);
+          const nextCursor = handleCursor(hover) || (pointInsideCrop(imagePoint(canvasPosition, row), state.editor.draft.crop) ? "move" : "crosshair");
+          if (editorCanvas.style.cursor !== nextCursor) {
+            editorCanvas.style.cursor = nextCursor;
+            if (hover !== editorHoverHandle) { editorHoverHandle = hover; renderEditor(); }
+          } else if (hover !== editorHoverHandle) {
+            editorHoverHandle = hover;
+            renderEditor();
+          }
+          return;
+        }
+        const point = imagePoint(canvasPosition, row);
         if (pointerAction.type === "draw") {
           const dx = point.x - pointerAction.start.x;
           const dy = point.y - pointerAction.start.y;
@@ -5840,6 +7490,9 @@
           if (crop) state.editor.draft.crop = crop;
         } else if (pointerAction.type === "resize") {
           const crop = aspectCropFromAnchor(row, pointerAction.anchor, point, pointerAction.sx, pointerAction.sy);
+          if (crop) state.editor.draft.crop = crop;
+        } else if (pointerAction.type === "edge") {
+          const crop = aspectCropFromEdge(row, state.editor.draft.crop, pointerAction.edge, point);
           if (crop) state.editor.draft.crop = crop;
         } else {
           const original = pointerAction.original;
@@ -5854,10 +7507,136 @@
         if (!pointerAction) return;
         if (editorCanvas.hasPointerCapture(event.pointerId)) editorCanvas.releasePointerCapture(event.pointerId);
         pointerAction = null;
+        editorHoverHandle = "";
+        renderEditor();
         syncCropAccessibility(true);
       });
-      editorCanvas.addEventListener("pointercancel", () => { pointerAction = null; });
-      editorCanvas.addEventListener("lostpointercapture", () => { pointerAction = null; });
+      editorCanvas.addEventListener("pointercancel", () => { pointerAction = null; editorHoverHandle = ""; renderEditor(); });
+      editorCanvas.addEventListener("lostpointercapture", () => { pointerAction = null; editorHoverHandle = ""; renderEditor(); });
+      editorCanvas.addEventListener("pointerleave", () => { if (!pointerAction && editorHoverHandle) { editorHoverHandle = ""; editorCanvas.style.cursor = "default"; renderEditor(); } });
+
+      // ===== 预览上直接拖动泳道标签，手工微调自动排版 =====
+      function figurePoint(event) {
+        const rect = figureCanvas.getBoundingClientRect();
+        const g = geometry();
+        return { x: (event.clientX - rect.left) * (g.width / rect.width), y: (event.clientY - rect.top) * (g.height / rect.height) };
+      }
+
+      // 命中检测：返回点击点所在泳道标签的序号；只在 compact / fraction 逐道标签版式下生效。
+      function figureLaneLabelAt(point) {
+        const g = geometry();
+        if (state.layoutMode !== "compact" && !g.fractionActive) return -1;
+        const samples = Math.max(1, totalSamples());
+        const laneWidth = g.bandWidth / samples;
+        const labels = resolvedLaneLabels();
+        let best = -1;
+        let bestDistance = Infinity;
+        labels.forEach((value, lane) => {
+          if (!value) return;
+          const offset = labelOffset(lane);
+          const compact = state.layoutMode === "compact";
+          const cx = compact
+            ? g.left + lane * laneWidth + Math.min(6, laneWidth * .15) + offset.dx
+            : g.left + (lane + .5) * laneWidth + offset.dx;
+          const cy = compact ? g.top - 8 + offset.dy : g.fractionLaneLabelY + offset.dy;
+          // 命中盒：标签文字大约向左/上延伸，取一个宽松的矩形，避免斜标签难点中。
+          const halfW = compact ? Math.max(18, state.labelSize * value.length * .6) : Math.max(18, laneWidth * .6);
+          const halfH = compact ? Math.max(26, state.labelSize * 2.2) : Math.max(24, g.fractionLabels?.size * 2 || 24);
+          const inside = Math.abs(point.x - cx) <= halfW && Math.abs(point.y - cy) <= halfH;
+          const distance = (point.x - cx) ** 2 + (point.y - cy) ** 2;
+          if (inside && distance < bestDistance) { bestDistance = distance; best = lane; }
+        });
+        return best;
+      }
+
+      // 记录所有标签当前位移，用于整体平移（保留相对位置）
+      function snapshotAllLabelOffsets() {
+        const count = totalSamples();
+        normalizeLabelOffsets(count);
+        return Array.from({ length: count }, (_, index) => ({ ...labelOffset(index) }));
+      }
+
+      figureCanvas.addEventListener("pointerdown", (event) => {
+        const point = figurePoint(event);
+        const g = geometry();
+        // 命中最左侧 Marker 刻度轴列 => 上下拖动校正刻度（只改 markerAxisDy，不动泳道标签）
+        if (g.showMarkerAxis && point.x >= g.markerAxisX && point.x <= g.markerAxisX + 52 && point.y >= g.top - 8) {
+          const lane = -1; // 不触发泳道标签
+          const wholeMode = true;
+          const origins = snapshotAllLabelOffsets();
+          markerAxisDrag = { start: point, originDy: Number.isFinite(state.markerAxisDy) ? state.markerAxisDy : 0 };
+          labelDrag = {
+            lane: 0,
+            whole: wholeMode,
+            start: point,
+            origin: origins[0],
+            origins,
+          };
+          labelDrag.suppressLane = true; // 标记：本次只走 Marker 轴逻辑
+          event.preventDefault();
+          figureCanvas.setPointerCapture(event.pointerId);
+          figureCanvas.style.cursor = "grabbing";
+          return;
+        }
+        const lane = figureLaneLabelAt(point);
+        const wholeMode = event.shiftKey || lane < 0; // Shift 或点在空白处 => 整体平移
+        event.preventDefault();
+        const origins = snapshotAllLabelOffsets();
+        labelDrag = {
+          lane: lane >= 0 ? lane : 0,
+          whole: wholeMode,
+          start: point,
+          origin: origins[lane >= 0 ? lane : 0],
+          origins,
+        };
+        figureCanvas.setPointerCapture(event.pointerId);
+        figureCanvas.style.cursor = "grabbing";
+      });
+      figureCanvas.addEventListener("pointermove", (event) => {
+        if (!labelDrag) {
+          const over = figureLaneLabelAt(figurePoint(event)) >= 0;
+          figureCanvas.style.cursor = over ? "grab" : "move";
+          return;
+        }
+        const point = figurePoint(event);
+        const deltaX = point.x - labelDrag.start.x;
+        const deltaY = point.y - labelDrag.start.y;
+        if (markerAxisDrag) {
+          // Marker 刻度轴：只上下移动（dy），不影响泳道标签
+          state.markerAxisDy = markerAxisDrag.originDy + deltaY;
+          requestRender();
+          return;
+        }
+        if (labelDrag.whole) {
+          // 整体平移：所有标签加同一增量，保留彼此相对位置
+          labelDrag.origins.forEach((origin, index) => {
+            state.labelOffsets[index] = { dx: origin.dx + deltaX, dy: origin.dy + deltaY };
+          });
+        } else {
+          // 单个标签：锁定上下（dy 保持不变），只左右微调
+          state.labelOffsets[labelDrag.lane] = {
+            dx: labelDrag.origin.dx + deltaX,
+            dy: labelDrag.origin.dy,
+          };
+        }
+        requestRender();
+      });
+
+      function finishLabelDrag(event) {
+        if (!labelDrag) return;
+        const wasWhole = labelDrag.whole;
+        const wasMarker = Boolean(markerAxisDrag);
+        if (figureCanvas.hasPointerCapture(event.pointerId)) figureCanvas.releasePointerCapture(event.pointerId);
+        labelDrag = null;
+        markerAxisDrag = null;
+        figureCanvas.style.cursor = "default";
+        markDirty();
+        requestRender();
+        toast(wasMarker ? "Marker 刻度轴已上下微调" : (wasWhole ? "所有标签已整体平移" : "泳道标签左右位置已微调"));
+      }
+      figureCanvas.addEventListener("pointerup", finishLabelDrag);
+      figureCanvas.addEventListener("pointercancel", (event) => { if (labelDrag) finishLabelDrag(event); });
+      figureCanvas.addEventListener("pointerleave", () => { if (!labelDrag) figureCanvas.style.cursor = "default"; });
       editorCanvas.addEventListener("keydown", (event) => {
         const row = editorRow();
         const moveKeys = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"];
@@ -5954,31 +7733,82 @@
         try {
           const inputGroups = parseGroups($("#groupInput").value);
           const laneLabelText = $("#laneLabelInput").value;
-          const laneCount = inputGroups.reduce((sum, group) => sum + group.count, 0);
+          const laneTokens = splitLaneLabelText(laneLabelText);
+          let effectiveGroups = inputGroups;
+          let laneCount = effectiveGroups.reduce((sum, group) => sum + group.count, 0);
+          let reconciled = false;
+          // 泳道标签一旦填写，就以它的条数为准；分组数量对不上时按标签自动合并同名为组，
+          // 不再弹错打断用户（常见原因：末尾多一个逗号、分组里写了“× 4”这种简写）。
+          if (laneTokens.length && laneTokens.length !== laneCount) {
+            effectiveGroups = groupsFromLaneLabels(laneTokens);
+            laneCount = laneTokens.length;
+            reconciled = true;
+          }
           const conditionText = $("#conditionMatrixInput").value.trim();
-          if (state.fractionMode && !laneLabelText.trim()) throw new Error("分区组图需要填写每条泳道的标签");
+          if (state.fractionMode && !laneTokens.length) throw new Error("分区组图需要填写每条泳道的标签");
           const conditionRows = conditionMatrixActive() && conditionText
             ? window.WBCore.parseConditionMatrix(conditionText, laneCount)
             : cloneConditionRows(state.conditionRows);
           const laneLabels = state.fractionMode
-            ? parseLaneLabels(laneLabelText, inputGroups)
+            ? parseLaneLabels(laneLabelText, effectiveGroups)
             : state.showGroupBrackets
-              ? (state.laneLabels.length === laneCount ? [...state.laneLabels] : defaultLaneLabels(inputGroups))
-              : parseLaneLabels(laneLabelText, inputGroups);
-          const sampleGroups = state.fractionMode ? groupsFromLaneLabels(laneLabels) : inputGroups;
+              ? (laneTokens.length
+                ? parseLaneLabels(laneLabelText, effectiveGroups)
+                : (state.laneLabels.length === laneCount ? [...state.laneLabels] : defaultLaneLabels(effectiveGroups)))
+              : parseLaneLabels(laneLabelText, effectiveGroups);
+          const sampleGroups = state.fractionMode ? groupsFromLaneLabels(laneLabels) : effectiveGroups;
           if (!applySampleLayout(sampleGroups, laneLabels)) return;
+          // 批量分子量：按顺序填入各张图卡片（蛋白行）的 kDa 输入框。
+          // 注意：这里只填卡片分子量，绝不写入 state.markerMw（左侧刻度轴数组）——
+          // 否则填 15、16 会被当成刻度值对每张膜各画一遍，图上出现 15/16/15/16 重复刻度。
+          const mwBatch = $("#markerMwBatch");
+          if (mwBatch && mwBatch.value.trim()) {
+            const mwValues = parseMarkerMwBatch(mwBatch.value);
+            // 把第 i 个分子量填到第 i 张图卡片（蛋白行）的 kDa 输入框，省去逐张手输。
+            // 纯数字自动补 kDa 单位，与手动输入一致；留空项不覆盖已有值。
+            mwValues.forEach((raw, index) => {
+              const row = state.rows[index];
+              if (!row) return;
+              const value = String(raw == null ? "" : raw).trim();
+              if (value === "") return;
+              row.mw = /^[+-]?\d+(?:\.\d+)?$/.test(value) ? `${value} kDa` : value;
+            });
+            state.demoLoaded = false;
+            invalidateQuantResults();
+            renderRows();
+          }
           if (state.fractionMode) {
-            state.fractionGroups = inputGroups;
+            state.fractionGroups = reconciled ? effectiveGroups : inputGroups;
             state.conditionRows = [];
           } else if (state.showGroupBrackets) state.conditionRows = conditionText ? conditionRows : [];
           $("#groupInput").value = groupsToText(state.fractionMode ? state.fractionGroups : state.groups);
-          $("#laneLabelInput").value = laneLabelText.trim() ? laneLabelsToText(state.laneLabels) : "";
+          $("#laneLabelInput").value = laneTokens.length ? laneLabelsToText(state.laneLabels) : "";
           $("#conditionMatrixInput").value = window.WBCore.conditionMatrixToText(state.conditionRows);
           markDirty();
           renderGroupSummary();
+          renderLaneEditor();
           requestRender();
-          toast(state.fractionMode ? "组分跨度与泳道标签已更新" : state.showGroupBrackets ? "顶部大组与处理条件矩阵已更新" : "样本分组与泳道标签已更新");
+          const message = state.fractionMode
+            ? "组分跨度与泳道标签已更新"
+            : state.showGroupBrackets ? "顶部大组与处理条件矩阵已更新" : "样本分组与泳道标签已更新";
+          toast(reconciled ? `${message}（已按泳道标签自动对齐分组）` : message);
         } catch (error) { toast(error.message); }
+      });
+      $("#laneCountSelect").addEventListener("change", () => {
+        const previous = laneEditorLabels();
+        const count = Number($("#laneCountSelect").value);
+        renderLaneEditor(Array.from({ length: count }, (_, index) => previous[index] ?? ""));
+        applyLaneEditor();
+      });
+      $("#laneNameGrid").addEventListener("change", (event) => {
+        if (event.target.matches("input")) applyLaneEditor();
+      });
+      $("#useBandCount").addEventListener("click", () => {
+        const count = Number($("#useBandCount").dataset.count || 0);
+        if (!count) return;
+        const previous = laneEditorLabels();
+        renderLaneEditor(Array.from({ length: count }, (_, index) => previous[index] ?? ""));
+        applyLaneEditor();
       });
       $("#loadDemo").addEventListener("click", () => {
         if (confirm("恢复示例会替换当前条带与标签，继续吗？")) loadDemo();
@@ -6062,7 +7892,7 @@
           requestRender();
         });
       });
-      [["showMw", "showMw"], ["showLanes", "showLanes"], ["showBorder", "showBorder"]].forEach(([inputId, key]) => {
+      [["showMw", "showMw"], ["showMarkerAxis", "showMarkerAxis"], ["showLanes", "showLanes"], ["showBorder", "showBorder"]].forEach(([inputId, key]) => {
         $("#" + inputId).addEventListener("change", (event) => {
           state[key] = event.target.checked;
           markDirty();
@@ -6084,6 +7914,17 @@
           requestRender();
           toast(mode === "fraction" ? "已切换到分区组图界面" : mode === "matrix" ? "已切换到双层组图界面" : "已切换到单层组图界面");
         });
+      });
+      $("#resetLabelOffsets").addEventListener("click", () => {
+        const hadLane = state.labelOffsets?.some((item) => item && (item.dx || item.dy));
+        const hadMarker = Number.isFinite(state.markerAxisDy) && state.markerAxisDy !== 0;
+        if (!hadLane && !hadMarker) return toast("标签都在自动位置，无需重置");
+        state.labelOffsets = [];
+        normalizeLabelOffsets(totalSamples());
+        state.markerAxisDy = 0;
+        markDirty();
+        requestRender();
+        toast("已恢复标签与 Marker 刻度轴自动排版");
       });
       $("#exportPng").addEventListener("click", exportPng);
       $("#exportTiff").addEventListener("click", exportTiff);
@@ -6128,16 +7969,31 @@
         event.target.value = "";
         if (files.length) await startGrayReaderBatch(files, true);
       });
-      ["#grayReaderLaneCount", "#grayReaderRoiHeight"].forEach((selector) => $(selector).addEventListener("input", () => {
+      $("#grayReaderLaneCount").addEventListener("input", () => {
+        grayReader.laneCountTouched = true;
         if (!grayReader.items.length) return;
-        clearGrayReaderBatchMeasurements("泳道数或 ROI 高度已改变，本批次需要重新逐张拉线。");
-      }));
-      $("#grayReaderPolarity").addEventListener("change", () => {
+        clearGrayReaderBatchMeasurements("泳道数已改变，本批次需要重新逐张拉线。");
+      });
+      $("#grayReaderRoiHeight").addEventListener("input", () => {
+        if (!grayReader.items.length) return;
+        clearGrayReaderBatchMeasurements("ROI 高度已改变，本批次需要重新逐张拉线。");
+      });
+      $("#grayReaderPolarity").addEventListener("change", async () => {
         const item = grayReaderCurrentItem();
-        if (item?.measurements.length) {
-          const polarity = $("#grayReaderPolarity").value === "bright" ? "bright" : "dark";
-          clearGrayReaderCurrentMeasurement("条带外观已改变，请重新拉线读取当前图片。");
+        if (!item) return;
+        const polarity = $("#grayReaderPolarity").value === "bright" ? "bright" : "dark";
+        if (item.measurements.length) {
+          clearGrayReaderCurrentMeasurement();
           item.polarity = polarity;
+        } else {
+          item.polarity = polarity;
+        }
+        // 已解码的图按新极性自动重新识别并读取（选反会由 loadGrayReaderIndex 自动纠正），
+        // 不再把整表清空成"待读取"让用户手动重新拉线。
+        if (grayReader.decoded) {
+          await loadGrayReaderIndex(grayReader.index, "条带外观已改变，正在重新识别并读取…");
+        } else {
+          $("#grayReaderStatus").textContent = "条带外观已改变，请重新拉线读取当前图片。";
         }
       });
       $("#previousGrayReaderFile").addEventListener("click", () => loadGrayReaderIndex(grayReader.index - 1));
@@ -6244,6 +8100,25 @@
       $("#guideRois").addEventListener("click", startQuantGuide);
       $("#createCleavagePair").addEventListener("click", createCleavagePair);
       $("#calculateQuant").addEventListener("click", calculateQuantification);
+      $("#saveCurrentGray").addEventListener("click", saveCurrentGray);
+      $("#clearGrayLibrary").addEventListener("click", async () => {
+        if (!grayCache.length) return toast("结果库已是空的");
+        if (!confirm(`确定清空灰度结果库中的 ${grayCache.length} 条记录？此操作不可撤销。`)) return;
+        try {
+          const db = await openProjectDb();
+          await new Promise((resolve, reject) => {
+            const transaction = db.transaction(GRAY_STORE, "readwrite");
+            transaction.objectStore(GRAY_STORE).clear();
+            transaction.oncomplete = resolve;
+            transaction.onerror = () => reject(transaction.error || new Error("清空失败"));
+          });
+          await refreshGrayLibrary();
+          toast("结果库已清空");
+        } catch (error) { toast(`清空失败：${error.message}`); }
+      });
+      $("#grayTargetPick").addEventListener("change", syncGrayNormalizeButton);
+      $("#grayLoadingPick").addEventListener("change", syncGrayNormalizeButton);
+      $("#grayNormalize").addEventListener("click", normalizeFromLibrary);
       $("#exportQuantCsv").addEventListener("click", exportQuantCsv);
       $("#exportQuantXlsx").addEventListener("click", exportQuantXlsx);
       $("#exportPrism").addEventListener("click", exportPrismPackage);
@@ -6264,6 +8139,8 @@
         catch (error) { toast(`样本表未应用：${error.message}`); }
       });
       $("#downloadSampleMapTemplate").addEventListener("click", downloadSampleMapTemplate);
+      $("#addSampleGroup").addEventListener("click", addSampleGroup);
+      $("#newGroupName").addEventListener("keydown", (event) => { if (event.key === "Enter") addSampleGroup(); });
       $("#chooseExposureFiles").addEventListener("click", () => $("#exposureFiles").click());
       $("#exposureFiles").addEventListener("change", (event) => { addExposureFiles(event.target.files); event.target.value = ""; });
       $("#clearExposureFiles").addEventListener("click", resetExposureCheck);
@@ -6275,8 +8152,17 @@
       $("#quantCanvas").addEventListener("pointerdown", (event) => {
         if (!quantView) return;
         const rect = event.currentTarget.getBoundingClientRect();
-        const x = (event.clientX - rect.left) * event.currentTarget.width / rect.width / quantView.scale;
-        const y = (event.clientY - rect.top) * event.currentTarget.height / rect.height / quantView.scale;
+        const canvasX = (event.clientX - rect.left) * event.currentTarget.width / rect.width;
+        const canvasY = (event.clientY - rect.top) * event.currentTarget.height / rect.height;
+        const x = canvasX / quantView.scale;
+        const y = canvasY / quantView.scale;
+        const handle = quantResizeHandlePoint();
+        if (handle && Math.abs(canvasX - handle.x) <= 9 && Math.abs(canvasY - handle.y) <= 9) {
+          quantResize = { pointerId: event.pointerId, startX: x, startY: y, start: { ...selectedQuantRoi() } };
+          event.currentTarget.setPointerCapture(event.pointerId);
+          event.preventDefault();
+          return;
+        }
         if (quantGuide?.active) {
           quantGuide.pointerId = event.pointerId;
           quantGuide.y = Math.max(0, Math.min(quantView.decoded.height, y));
@@ -6301,6 +8187,18 @@
         paintQuantCanvas();
       });
       $("#quantCanvas").addEventListener("pointermove", (event) => {
+        if (quantResize?.pointerId === event.pointerId) {
+          const rect = event.currentTarget.getBoundingClientRect();
+          const x = (event.clientX - rect.left) * event.currentTarget.width / rect.width / quantView.scale;
+          const y = (event.clientY - rect.top) * event.currentTarget.height / rect.height / quantView.scale;
+          const roi = selectedQuantRoi();
+          roi.w = Math.max(2, Math.min(quantView.decoded.width - roi.x, Math.round(quantResize.start.w + x - quantResize.startX)));
+          roi.h = Math.max(2, Math.min(quantView.decoded.height - roi.y, Math.round(quantResize.start.h + y - quantResize.startY)));
+          $("#quantRoiHeight").value = String(roi.h);
+          markQuantRoiAdjusted(state.quant.rois[quantView.row.rowKey]);
+          paintQuantCanvas();
+          return;
+        }
         if (quantGuide?.active && quantGuide.pointerId === event.pointerId) {
           const rect = event.currentTarget.getBoundingClientRect();
           const y = (event.clientY - rect.top) * event.currentTarget.height / rect.height / quantView.scale;
@@ -6319,6 +8217,12 @@
         paintQuantCanvas();
       });
       const finishQuantDrag = (event) => {
+        if (quantResize?.pointerId === event.pointerId) {
+          quantResize = null;
+          markDirty();
+          renderQuantQuickResults();
+          return;
+        }
         if (quantGuide?.active && quantGuide.pointerId === event.pointerId) {
           const y = quantGuide.y;
           quantGuide = null;
@@ -6333,6 +8237,13 @@
       };
       $("#quantCanvas").addEventListener("pointerup", finishQuantDrag);
       $("#quantCanvas").addEventListener("pointercancel", (event) => {
+        if (quantResize?.pointerId === event.pointerId) {
+          const roi = selectedQuantRoi();
+          if (roi) Object.assign(roi, quantResize.start);
+          quantResize = null;
+          paintQuantCanvas();
+          renderQuantQuickResults();
+        }
         if (quantGuide?.pointerId === event.pointerId) { quantGuide = null; paintQuantCanvas(); }
         if (quantDrag?.pointerId === event.pointerId) {
           const roi = selectedQuantRoi();
@@ -6342,6 +8253,15 @@
           renderQuantQuickResults();
         }
       });
+      $("#quantCanvas").addEventListener("wheel", (event) => {
+        if (!quantView) return;
+        event.preventDefault();
+        setQuantZoom((quantView.zoom || 1) * (event.deltaY < 0 ? 1.12 : 1 / 1.12), event.clientX, event.clientY);
+      }, { passive: false });
+      $("#quantZoomIn").addEventListener("click", () => setQuantZoom((quantView?.zoom || 1) * 1.25));
+      $("#quantZoomOut").addEventListener("click", () => setQuantZoom((quantView?.zoom || 1) / 1.25));
+      $("#quantZoomReset").addEventListener("click", () => setQuantZoom(1));
+      $("#quantShowLaneNumbers").addEventListener("change", paintQuantCanvas);
       $("#quantCanvas").addEventListener("keydown", (event) => {
         if (event.key === "Escape" && quantGuide) { event.preventDefault(); quantGuide = null; paintQuantCanvas(); return; }
         if (!$("#quantManualDetails").open) return;
@@ -6422,7 +8342,17 @@
     })();
   </script>
   <script>
-    if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+    // 该工具为纯本地计算，禁用 Service Worker 缓存，确保每次加载都是最新版。
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.getRegistrations()
+          .then((registrations) => Promise.all(registrations.map((registration) => registration.unregister())))
+          .catch(() => {});
+        if (window.caches && caches.keys) {
+          caches.keys().then((names) => Promise.all(names.map((name) => caches.delete(name)))).catch(() => {});
+        }
+      });
+    }
   </script>
 </body>
 </html>

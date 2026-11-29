@@ -1,43 +1,17 @@
-const CACHE_NAME = "figurelab-wb-v2.10.1";
-const PRECACHE = [
-  "./",
-  "./index.html",
-  "./tiff.js",
-  "./wb-core.js",
-  "./manifest.webmanifest",
-  "./icons/figurelab-wb.svg",
-];
-
-self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE)).then(() => self.skipWaiting()));
-});
+// WB Studio 已改为纯本地计算工具，不再使用 Service Worker 缓存。
+// 此脚本仅用于清理历史遗留的旧缓存与注销自身，避免用户看到过期的界面。
+self.addEventListener("install", () => self.skipWaiting());
 
 self.addEventListener("activate", (event) => {
-  event.waitUntil(caches.keys()
-    .then((names) => Promise.all(names.filter((name) => name.startsWith("figurelab-wb-") && name !== CACHE_NAME).map((name) => caches.delete(name))))
-    .then(() => self.clients.claim()));
+  event.waitUntil(
+    caches.keys()
+      .then((names) => Promise.all(names.map((name) => caches.delete(name))))
+      .then(() => self.registration.unregister())
+      .then(() => self.clients.matchAll({ type: "window" }))
+      .then((clients) => clients.forEach((client) => client.navigate(client.url)))
+  );
 });
 
-self.addEventListener("fetch", (event) => {
-  const { request } = event;
-  const url = new URL(request.url);
-  if (request.method !== "GET" || url.origin !== self.location.origin) return;
-
-  if (request.mode === "navigate") {
-    event.respondWith(fetch(request)
-      .then((response) => {
-        const copy = response.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put("./index.html", copy));
-        return response;
-      })
-      .catch(() => caches.match("./index.html")));
-    return;
-  }
-
-  event.respondWith(fetch(request)
-    .then((response) => {
-      if (response.ok) caches.open(CACHE_NAME).then((cache) => cache.put(request, response.clone()));
-      return response;
-    })
-    .catch(() => caches.match(request)));
+self.addEventListener("fetch", () => {
+  // 不拦截任何请求，全部交给网络，保证始终加载最新版。
 });

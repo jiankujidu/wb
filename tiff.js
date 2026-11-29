@@ -75,7 +75,8 @@
 
     if (!Number.isSafeInteger(width) || !Number.isSafeInteger(height) || width < 1 || height < 1) throw new Error("TIFF 图像尺寸无效");
     if (width * height > maxPixels) throw new Error("TIFF 图片像素过大，请控制在 5000 万像素以内");
-    if (bits.length !== 1 || bits[0] !== 8 || samplesPerPixel !== 1) throw new Error("目前仅支持 8-bit 单通道灰度 TIFF");
+    const bitDepth = bits[0];
+    if (bits.length !== 1 || (bitDepth !== 8 && bitDepth !== 16) || samplesPerPixel !== 1) throw new Error("目前仅支持 8-bit 或 16-bit 单通道灰度 TIFF");
     if (compression !== 1) throw new Error("目前仅支持无压缩 TIFF");
     if (photometric !== 0 && photometric !== 1) throw new Error("目前仅支持黑白灰度 TIFF");
     if (orientation !== 1 || planarConfiguration !== 1) throw new Error("该 TIFF 的方向或通道布局暂不支持");
@@ -85,19 +86,34 @@
 
     const stripCount = Math.ceil(height / rowsPerStrip);
     if (stripOffsets.length !== stripCount) throw new Error("TIFF 条带数量不匹配");
+    const bytesPerSample = bitDepth / 8;
     const pixels = new Uint8ClampedArray(width * height);
+    // 16-bit 原值单独保留（0..65535），供灰度定量使用，避免右移 8 位丢失低 8 位精度。
+    // 数值仍按 0-255 尺度呈现（原值/256），与既有定量结果、灰度库完全兼容。
+    const quantPixels = bitDepth === 16 ? new Float32Array(width * height) : null;
     for (let strip = 0; strip < stripCount; strip += 1) {
       const rows = Math.min(rowsPerStrip, height - strip * rowsPerStrip);
-      const needed = rows * width;
+      const samples = rows * width;
+      const needed = samples * bytesPerSample;
       const offset = stripOffsets[strip];
       if (!Number.isSafeInteger(offset) || offset < 0 || stripByteCounts[strip] !== needed || offset + needed > view.byteLength) throw new Error("TIFF 像素条带损坏");
-      const source = new Uint8Array(arrayBuffer, offset, needed);
       const destination = strip * rowsPerStrip * width;
-      if (photometric === 1) pixels.set(source, destination);
-      else for (let index = 0; index < needed; index += 1) pixels[destination + index] = 255 - source[index];
+      if (bitDepth === 8) {
+        const source = new Uint8Array(arrayBuffer, offset, needed);
+        if (photometric === 1) pixels.set(source, destination);
+        else for (let index = 0; index < needed; index += 1) pixels[destination + index] = 255 - source[index];
+      } else {
+        // 按 TIFF 字节序读取 16bit 原值，避免 Uint16Array 受平台字节序影响。
+        for (let index = 0; index < samples; index += 1) {
+          const raw = view.getUint16(offset + index * 2, little);
+          const value = photometric === 1 ? raw : 65535 - raw;
+          pixels[destination + index] = value >>> 8; // 0..65535 -> 0..255，仅用于预览
+          quantPixels[destination + index] = value / 256; // 0..255 尺度，保留低 8 位精度
+        }
+      }
     }
 
-    return { width, height, pixels, bitsPerSample: 8, photometric, compression, pages: 1 };
+    return { width, height, pixels, quantPixels, bitsPerSample: bitDepth, photometric, compression, pages: 1 };
   }
 
   return { decode };

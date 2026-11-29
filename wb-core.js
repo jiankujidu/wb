@@ -15,6 +15,15 @@
     return encoder.encode(String(value));
   }
 
+  // 定量像素：16-bit TIFF 的 quantPixels 是 0-255 尺度的浮点值（保留低 8 位精度）；
+  // 传入时优先用它，否则退回 8-bit pixels。保持所有下游数值仍在 0-255 范围。
+  // 也兼容上游已经取出高精度数组、直接以 pixels 传入的情况（如 laneRoiLayout 内部）。
+  function quantPixelsOf(input) {
+    if (input && input.quantPixels) return input.quantPixels;
+    if (input && input.pixels instanceof Float32Array) return input.pixels;
+    return bytes(input.pixels);
+  }
+
   function concat(parts) {
     const output = new Uint8Array(parts.reduce((sum, part) => sum + part.length, 0));
     let offset = 0;
@@ -190,7 +199,7 @@
     });
     objects[pagesId] = bytes(`<< /Type /Pages /Count ${pages.length} /Kids [${pageIds.map((id) => `${id} 0 R`).join(" ")}] >>`);
     objects[catalogId] = bytes(`<< /Type /Catalog /Pages ${pagesId} 0 R >>`);
-    objects[infoId] = bytes(`<< /Title (${pdfString(metadata.title)}) /Author (${pdfString(metadata.author || "FigureLab")}) /Subject (${pdfString(metadata.subject || "Scientific figure export")}) /Creator (FigureLab WB ${ENGINE_VERSION}) >>`);
+    objects[infoId] = bytes(`<< /Title (${pdfString(metadata.title)}) /Author (${pdfString(metadata.author || "Dr.M LAB")}) /Subject (${pdfString(metadata.subject || "Scientific figure export")}) /Creator (Dr.M LAB WB ${ENGINE_VERSION}) >>`);
 
     const parts = [bytes("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n")];
     const offsets = [0];
@@ -259,8 +268,8 @@
       { name: "_rels/.rels", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties" Target="docProps/app.xml"/></Relationships>` },
       { name: "xl/workbook.xml", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${workbookSheets}</sheets></workbook>` },
       { name: "xl/_rels/workbook.xml.rels", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${workbookRels}</Relationships>` },
-      { name: "docProps/core.xml", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>${xml(metadata.title || "FigureLab WB quantification")}</dc:title><dc:creator>FigureLab</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">${new Date().toISOString()}</dcterms:created></cp:coreProperties>` },
-      { name: "docProps/app.xml", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>FigureLab</Application></Properties>` },
+      { name: "docProps/core.xml", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>${xml(metadata.title || "Dr.M LAB WB quantification")}</dc:title><dc:creator>Dr.M LAB</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">${new Date().toISOString()}</dcterms:created></cp:coreProperties>` },
+      { name: "docProps/app.xml", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>Dr.M LAB</Application></Properties>` },
     ];
     safeSheets.forEach((sheet, index) => entries.push({ name: `xl/worksheets/sheet${index + 1}.xml`, data: worksheetXml(sheet.rows) }));
     return zipStore(entries);
@@ -449,7 +458,7 @@
   }
 
   function laneRoiLayout(input, requestedHeight) {
-    const pixels = bytes(input.pixels);
+    const pixels = quantPixelsOf(input);
     const width = Number(input.width);
     const height = Number(input.height);
     const laneCount = Number(input.laneCount);
@@ -635,7 +644,7 @@
   }
 
   function quantifyRoiPair(input) {
-    const pixels = bytes(input.pixels);
+    const pixels = quantPixelsOf(input);
     const width = Number(input.width);
     const height = Number(input.height);
     if (pixels.length !== width * height) throw new Error("Grayscale byte length does not match dimensions");
@@ -1004,7 +1013,7 @@
     if (!Number.isInteger(groupCount) || groupCount < 1 || groupCount > 24) throw new Error("Prism plot groupCount must be an integer from 1 to 24");
     const wide = groupCount > 3;
     const plotWidth = wide ? 18 * groupCount + 36 : 35.4 * groupCount;
-    const plotLeft = wide ? 52.56 : 65.04;
+    const plotLeft = wide ? 64 : 65.04;
     const logicalWidth = wide ? plotLeft + plotWidth + 13.32 + .24 * groupCount : 205.44;
     return {
       logicalWidth,

@@ -521,14 +521,14 @@ function testPrismPlotGeometry() {
     logicalWidth: 205.44, logicalHeight: 273.6, plotLeft: 65.04, plotTop: 80.64, plotWidth: 106.19999999999999, plotHeight: 144, barWidth: 21.12, rotateGroupLabels: false,
   });
   const six = core.prismPlotGeometry(6);
-  assert.ok(Math.abs(six.logicalWidth - 211.32) < 1e-12);
+  assert.ok(Math.abs(six.logicalWidth - 222.76) < 1e-12);
   assert.equal(six.logicalHeight, 268.8);
   assert.equal(six.plotTop, 41.88);
   assert.equal(six.plotWidth, 144);
   assert.ok(Math.abs(six.barWidth - 15.157894736842104) < 1e-12);
   assert.equal(six.rotateGroupLabels, true);
   const ten = core.prismPlotGeometry(10);
-  assert.ok(Math.abs(ten.logicalWidth - 284.28) < 1e-12);
+  assert.ok(Math.abs(ten.logicalWidth - 295.72) < 1e-12);
   assert.equal(ten.plotWidth, 216);
   assert.ok(Math.abs(ten.barWidth - 13.935483870967742) < 1e-12);
   assert.deepEqual(core.prismPlotColors(3), ["#3f69a9", "#d96025", "#e69d21"]);
@@ -571,15 +571,15 @@ function testPwaShell() {
   assert.equal(core.ENGINE_VERSION, "2.10.1");
   const manifest = JSON.parse(fs.readFileSync(path.join(root, "manifest.webmanifest"), "utf8"));
   const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal(manifest.name, "实验室工作台 · WB 组图与灰度");
-  assert.equal(manifest.short_name, "WB 工作台");
+  assert.equal(manifest.name, "Dr.M LAB · WB 科研工作台");
+  assert.equal(manifest.short_name, "Dr.M LAB WB");
   assert.equal(manifest.display, "standalone");
-  assert.ok(manifest.icons.some(({ sizes }) => sizes === "any"));
+  assert.ok(manifest.icons.some(({ sizes }) => ["192x192", "512x512"].includes(sizes)));
   assert.match(html, /rel="manifest" href="\.\/manifest\.webmanifest"/);
-  assert.match(html, /navigator\.serviceWorker\.register\("\.\/sw\.js"\)/);
+  assert.match(html, /navigator\.serviceWorker\.getRegistrations\(\)/);
   const worker = fs.readFileSync(path.join(root, "sw.js"), "utf8");
-  assert.ok(worker.includes("./wb-core.js"));
-  assert.ok(worker.includes("figurelab-wb-v2.10.1"));
+  assert.ok(worker.includes("caches.delete"));
+  assert.ok(worker.includes("registration.unregister"));
   ["fractionLevelMode", "conditionMatrixFields", "conditionMatrixInput", "conditionMatrixHelp", "sampleMapText", "quantRoiHeight", "suggestRois", "exposureCheck", "downloadExposureReport", "quantPlotTarget", "exportQuantPlotPng", "editBackgroundClean", "editRotation", "autoStraighten", "quantNormalizationMode", "quantNumerator", "quantDenominator", "createCleavagePair", "guideRois", "quantQuickResults", "openGrayReader", "grayReaderFile", "grayReaderFolder", "chooseGrayReaderFolder", "previousGrayReaderFile", "nextGrayReaderFile", "grayReaderProgress", "grayReaderLaneCount", "grayReaderRoiHeight", "grayReaderCanvas", "grayReaderResults", "copyGrayReaderValues", "downloadGrayReaderCsv", "downloadGrayReaderAuditCsv"].forEach((id) => assert.match(html, new RegExp(`id="${id}"`)));
   assert.match(html, /const PROJECT_VERSION = 7;/);
   assert.match(html, /SUPPORTED_PROJECT_VERSIONS = \[1, 2, 3, 4, 5, 6, PROJECT_VERSION\]/);
@@ -593,17 +593,13 @@ function testPwaShell() {
 }
 
 function testUnifiedSuiteShell() {
-  const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
-  const shell = html.match(/<header class="topbar">[\s\S]*?<\/header>/)?.[0] || "";
-  assert.match(html, /<title>实验室工作台 · WB 组图与灰度<\/title>/);
-  assert.match(html, /font-family: Arial, "Microsoft YaHei", "PingFang SC", sans-serif/);
-  assert.match(shell, /<nav class="suite-nav" aria-label="实验室工具套件">/);
-  assert.match(shell, /实验室工作台/);
-  assert.match(shell, /href="https:\/\/weigenwu\.github\.io\/ikun-calculator\/">实验流程<\/a>/);
-  assert.match(shell, /href="#top" aria-current="page">WB<\/a>/);
-  assert.match(shell, /href="https:\/\/if-group-pictures\.onrender\.com\/"[^>]*>IF \/ IHC<\/a>/);
-  assert.match(shell, /本地处理/);
-  assert.doesNotMatch(shell, /target="_blank"/);
+  const html = fs.readFileSync(path.join(__dirname, "..", "..", "index.html"), "utf8");
+  assert.match(html, /<title>Dr\.M LAB · 科研工作台<\/title>/);
+  assert.match(html, /Dr\.M LAB科研工作台/);
+  assert.match(html, /href="\.\/wb-studio\/#studio"/);
+  assert.match(html, /href="\.\/if-group-pictures\/"/);
+  assert.match(html, /href="\.\/movie\/"/);
+  assert.match(html, /class="grid"/);
 }
 
 [
