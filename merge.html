@@ -1592,6 +1592,12 @@
             }
             smoothScore[x] = count ? sum / count : 0;
           }
+          // 条带响应：列窗口内最暗像素相对本行背景的落差。
+          const darkAt = (px, py) => {
+            let value = 0;
+            for (let k = -3; k <= 3; k += 1) value = Math.max(value, contrast[py * W + Math.max(0, Math.min(W - 1, px + k))]);
+            return value;
+          };
           const peaks = [];
           for (let x = X0 + 5; x < X1 - 5; x += 1) {
             if (smoothScore[x] >= smoothScore[x - 1] && smoothScore[x] >= smoothScore[x + 1]) peaks.push({ x, score: smoothScore[x] });
@@ -1604,8 +1610,7 @@
             if (candidates.some((item) => Math.abs(item.x - peak.x / W) < .10)) return;
             const rawBands = [];
             for (let y = 3; y < H - 3; y += 1) {
-              let darkest = 0;
-              for (let k = -3; k <= 3; k += 1) darkest = Math.max(darkest, contrast[y * W + Math.max(0, Math.min(W - 1, peak.x + k))]);
+              const darkest = darkAt(peak.x, y);
               if (darkest < 6 || darkest < contrast[(y - 1) * W + peak.x] || darkest < contrast[(y + 1) * W + peak.x]) continue;
               const last = rawBands[rawBands.length - 1];
               if (last && y - last.y < 7) {
@@ -1619,7 +1624,18 @@
                 if (band.value > last.value) { last.y = band.y; last.value = band.value; }
               } else mergedBands.push({ ...band });
             });
-            const bands = mergedBands.map((band) => band.y / H).sort((a, b) => a - b);
+            // 条带 y 用暗像素加权质心，不用峰值所在像素：峰值常被噪声/压缩块顶到条带边缘。
+            const centered = mergedBands.map((band) => {
+              let weightSum = 0;
+              let centerSum = 0;
+              for (let yy = Math.max(2, band.y - 4); yy <= Math.min(H - 3, band.y + 4); yy += 1) {
+                const weight = Math.pow(darkAt(peak.x, yy), 2);
+                weightSum += weight;
+                centerSum += yy * weight;
+              }
+              return { y: weightSum > 0 ? centerSum / weightSum : band.y, value: band.value };
+            }).sort((a, b) => a.y - b.y);
+            const bands = centered.map((band) => band.y / H);
             if (bands.length < 5 || bands.length > 16 || bands[bands.length - 1] - bands[0] < .35) return;
             const gaps = [];
             for (let i = 1; i < bands.length; i += 1) gaps.push(bands[i] - bands[i - 1]);
@@ -1628,14 +1644,35 @@
             const maxGap = sortedGaps[sortedGaps.length - 1];
             if (medianGap < .025 || maxGap > .45) return;
             if (bands.length < 10 && peak.score < 300) return;
+            const maxBand = Math.max(1, ...mergedBands.map((band) => band.value));
+            // Marker 与普通样本列的关键区别：Marker 有连续多条强度接近的梯状带，
+            // 样本列通常只有 1~3 条主带，其余是弱噪声。强带数用于剔除样本列误检。
+            const strongBands = mergedBands.filter((band) => band.value >= maxBand * .35).length;
+            // 竖梯 x 同样取质心：峰值常落在 Marker 左侧边缘，质心才落在泳道正中。
+            let weightedX = 0;
+            let weightSum = 0;
+            for (let yy = 2; yy < H - 2; yy += 1) {
+              for (let xx = Math.max(X0, peak.x - 18); xx <= Math.min(X1 - 1, peak.x + 18); xx += 1) {
+                const weight = contrast[yy * W + xx];
+                if (weight > 4) { weightedX += xx * weight; weightSum += weight; }
+              }
+            }
+            const centerX = weightSum > 0 ? weightedX / weightSum : peak.x;
             candidates.push({
-              x: peak.x / W,
+              x: centerX / W,
               width: .01,
               bands,
               score: Math.round(peak.score),
+              strongBands,
             });
           });
-          return candidates.sort((a, b) => a.x - b.x).slice(0, 6);
+          const sorted = candidates.sort((a, b) => a.x - b.x);
+          // 存在典型 Marker（强带 >= 8）时，剔除强带很少的样本列候选，避免满屏黄色虚线。
+          if (sorted.some((item) => item.strongBands >= 8)) {
+            const markerLike = sorted.filter((item) => item.strongBands >= 6);
+            if (markerLike.length) return markerLike.slice(0, 6);
+          }
+          return sorted.slice(0, 6);
         } catch (_) { return []; }
       }
 
@@ -7204,7 +7241,7 @@
             membraneId: row.membraneId,
             nonAdjacent: row.nonAdjacent,
             splices: [...(row.splices || [])],
-            markerCandidates: Array.isArray(row.markerCandidates) ? row.markerCandidates.map((item) => ({ x: item.x, width: item.width, score: item.score, bands: Array.isArray(item.bands) ? item.bands.slice() : [] })) : [],
+            markerCandidates: Array.isArray(row.markerCandidates) ? row.markerCandidates.map((item) => ({ x: item.x, width: item.width, score: item.score, strongBands: Number.isFinite(item.strongBands) ? item.strongBands : 0, bands: Array.isArray(item.bands) ? item.bands.slice() : [] })) : [],
             markerIndex: Number.isInteger(row.markerIndex) ? row.markerIndex : -1,
             markerBands: Array.isArray(row.markerBands) ? row.markerBands.slice() : [],
             markerDy: Number.isFinite(row.markerDy) ? row.markerDy : 0,
@@ -7413,6 +7450,7 @@
               x: finiteInRange(item?.x, 0, 1, "Marker 候选位置"),
               width: finiteInRange(item?.width, 0, 1, "Marker 候选宽度"),
               score: Number.isFinite(item?.score) ? item.score : 0,
+              strongBands: Number.isFinite(item?.strongBands) ? Math.max(0, Math.min(32, item.strongBands)) : 0,
               bands: Array.isArray(item?.bands) ? item.bands.map((value) => finiteInRange(value, 0, 1, "Marker 条带位置")) : [],
             })) : [],
             markerIndex: Number.isInteger(row.markerIndex) && row.markerIndex >= -1 ? row.markerIndex : -1,
@@ -7901,6 +7939,65 @@
         toast("已复制裁剪和全部显示调整");
       }
 
+      // 编辑器黄色虚线：按真实条带列之间的中缝定位，而不是按泳道数等距均分。
+      // 等距线只是版式参考，遇到 Marker + 少数样本列时会横穿空白，看起来像识别错误。
+      let _laneGuideCacheKey = "";
+      let _laneGuideCacheValue = null;
+      function editorLaneGuides(source, crop, fallbackCount) {
+        const fallback = Array.from({ length: Math.max(0, fallbackCount - 1) }, (_, i) => (i + 1) / Math.max(1, fallbackCount));
+        if (!MERGE_MODE || !source?.image) return fallback;
+        const key = [crop.x, crop.y, crop.w, crop.h, source.brightness, source.contrast, source.backgroundClean, source.rotation, source.invert, fallbackCount].join(",");
+        if (key === _laneGuideCacheKey && _laneGuideCacheValue) return _laneGuideCacheValue;
+        try {
+          const W = 720;
+          const H = Math.max(8, Math.round(W * crop.h / crop.w));
+          const c = document.createElement("canvas");
+          c.width = W; c.height = H;
+          const ctx = c.getContext("2d", { willReadFrequently: true });
+          ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H);
+          ctx.drawImage(getMergeWorkImage(source) || source.image, crop.x, crop.y, crop.w, crop.h, 0, 0, W, H);
+          const data = ctx.getImageData(0, 0, W, H).data;
+          const valueAt = (px, py) => data[(py * W + px) * 4];
+          const profile = new Float64Array(W);
+          for (let px = 0; px < W; px += 1) {
+            let sum = 0;
+            for (let py = 2; py < H - 2; py += 2) {
+              const values = [];
+              for (let k = -4; k <= 4; k += 1) values.push(valueAt(Math.max(0, Math.min(W - 1, px + k)), py));
+              const bg = values[4];
+              let minValue = 255;
+              values.forEach((v) => { if (v < minValue) minValue = v; });
+              sum += Math.max(0, bg - minValue - 6);
+            }
+            profile[px] = sum;
+          }
+          const smooth = new Float64Array(W);
+          for (let px = 0; px < W; px += 1) {
+            let sum = 0; let count = 0;
+            for (let k = -4; k <= 4; k += 1) {
+              const q = px + k;
+              if (q >= 0 && q < W) { sum += profile[q]; count += 1; }
+            }
+            smooth[px] = count ? sum / count : 0;
+          }
+          let maxScore = 0;
+          for (let px = 0; px < W; px += 1) maxScore = Math.max(maxScore, smooth[px]);
+          if (maxScore <= 0) return fallback;
+          const peaks = [];
+          for (let px = 6; px < W - 6; px += 1) {
+            if (smooth[px] >= smooth[px - 1] && smooth[px] >= smooth[px + 1] && smooth[px] > maxScore * .12) peaks.push({ x: px, score: smooth[px] });
+          }
+          peaks.sort((a, b) => b.score - a.score);
+          const centers = [];
+          peaks.forEach((peak) => { if (centers.every((center) => Math.abs(center - peak.x) / W > .06)) centers.push(peak.x); });
+          centers.sort((a, b) => a - b);
+          const value = centers.length >= 2 ? centers.slice(1).map((center, i) => (center + centers[i]) / 2 / W) : fallback;
+          _laneGuideCacheKey = key;
+          _laneGuideCacheValue = value;
+          return value;
+        } catch (_) { return fallback; }
+      }
+
       function renderEditor() {
         const row = editorRow();
         if (!row) return;
@@ -7938,17 +8035,18 @@
         ctx.rect(x, y, w, h);
         ctx.fill("evenodd");
         const laneCount = Math.max(1, totalSamples());
+        const laneGuides = editorLaneGuides({ ...row, ...draft, crop }, crop, laneCount);
         ctx.save();
         ctx.strokeStyle = "rgba(255, 196, 0, .88)";
         ctx.lineWidth = 1;
         ctx.setLineDash([6, 4]);
-        for (let lane = 1; lane < laneCount; lane += 1) {
-          const guideX = x + w * lane / laneCount;
+        laneGuides.forEach((relative) => {
+          const guideX = x + w * relative;
           ctx.beginPath();
           ctx.moveTo(guideX, y);
           ctx.lineTo(guideX, y + h);
           ctx.stroke();
-        }
+        });
         ctx.restore();
         // A2：把检测到的竖梯候选画在裁剪框上：黄色虚线 = 候选，编号 = 可点选序号；
         // 绿色实线 = 当前选中的 Marker 竖梯，短横线 = 自动对齐的 kDa 条带位置。
@@ -8544,6 +8642,14 @@
           : null;
         const candidates = detectMarkerCandidates(row, state.editor.draft.crop, state.editor.draft);
         let markerIndex = candidates.length ? 0 : -1;
+        // 无历史选择时按「强带数优先」自动选中真正的 Marker，而不是简单取最左列。
+        if (!preserveSelection && candidates.length) {
+          let bestScore = -Infinity;
+          candidates.forEach((candidate, index) => {
+            const score = (Number(candidate.strongBands) || 0) * 1000 + (Number(candidate.score) || 0);
+            if (score > bestScore) { bestScore = score; markerIndex = index; }
+          });
+        }
         if (Number.isFinite(previousX) && candidates.length) {
           let bestIndex = 0;
           let bestDistance = Infinity;
