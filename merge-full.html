@@ -1383,10 +1383,12 @@
 
       // Merge 整膜模式：用亮度阈值自动检测膜区域（排除 TIFF 黑色背景），
       // 作为裁剪编辑器初始框，避免用户不手动框选时把大块黑边带进结果图。
+      // 自动识别白色膜矩形：原始 TIFF 多为黑底 + 白膜，旧版把黑底也框进成品形成黑框。
+      // 这里按亮度直方图分离背景/白膜，再用行列投影精确定位白膜矩形，并向内收掉膜自身的拍照黑边。
       function mergeMembraneBox(row) {
         try {
-          const im = row.enhanced || row.image;
-          const W = Math.min(600, im.naturalWidth), H = Math.round(W * im.naturalHeight / im.naturalWidth);
+          const im = row.image; // 用原图检测，避免亮度/对比度调整影响阈值
+          const W = Math.min(700, im.naturalWidth), H = Math.max(8, Math.round(W * im.naturalHeight / im.naturalWidth));
           const c = document.createElement("canvas"); c.width = W; c.height = H;
           const ctx = c.getContext("2d", { willReadFrequently: true });
           ctx.drawImage(im, 0, 0, W, H);
@@ -1397,21 +1399,22 @@
           for (const v of lum) hist[v]++;
           let bv = 0, bn = 0; for (let v = 0; v < 256; v++) if (hist[v] > bn) { bn = hist[v]; bv = v; }
           let mx = 0; for (let v = 255; v >= 0; v--) if (hist[v] > lum.length * 0.002) { mx = v; break; }
-          const th = Math.min(248, Math.max(bv + 28, bv + (mx - bv) * 0.18));
-          const on = new Uint8Array(W * H); let cnt = 0;
-          for (let i = 0; i < lum.length; i++) if (lum[i] >= th) { on[i] = 1; cnt++; }
+          // 若整图没有明显"暗背景 + 亮膜"二分结构（例如已是白底图），退回整图，不做裁剪。
+          if (mx - bv < 55 || bn < lum.length * 0.05) return { x: 0, y: 0, w: im.naturalWidth, h: im.naturalHeight };
+          const th = Math.min(248, Math.max(bv + 25, bv + (mx - bv) * 0.2));
+          let cnt = 0; for (let i = 0; i < lum.length; i++) if (lum[i] >= th) cnt++;
           if (cnt < lum.length * 0.01 || cnt > lum.length * 0.92) return { x: 0, y: 0, w: im.naturalWidth, h: im.naturalHeight };
           const col = new Int32Array(W), rowSum = new Int32Array(H);
-          for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (on[y*W+x]) { col[x]++; rowSum[y]++; }
-          const pick = (arr, len) => { const m = Math.max(...arr), cut = m * 0.12; let L = -1, R = -1; for (let i = 0; i < len; i++) if (arr[i] >= cut) { if (L < 0) L = i; R = i; } return [L, R]; };
+          for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (lum[y*W+x] >= th) { col[x]++; rowSum[y]++; }
+          const pick = (arr, len) => { const m = Math.max(...arr), cut = m * 0.15; let L = -1, R = -1; for (let i = 0; i < len; i++) if (arr[i] >= cut) { if (L < 0) L = i; R = i; } return [L, R]; };
           const [L, R] = pick(col, W), [T, B] = pick(rowSum, H);
           if (L < 0 || R <= L || B <= T) return { x: 0, y: 0, w: im.naturalWidth, h: im.naturalHeight };
           const sx = im.naturalWidth / W, sy = im.naturalHeight / H;
-          const padX = Math.round(W * 0.012), padY = Math.round(H * 0.012);
-          return clampCrop(row, {
-            x: Math.max(0, Math.round((L - padX) * sx)), y: Math.max(0, Math.round((T - padY) * sy)),
-            w: Math.round((R - L + 1 + padX*2) * sx), h: Math.round((B - T + 1 + padY*2) * sy)
-          });
+          const inset = Math.round(16 * sx); // 向内收，去掉膜边缘拍照黑线，避免成品出现黑框
+          const x = Math.max(0, Math.round(L * sx + inset)), y = Math.max(0, Math.round(T * sy + inset));
+          const w = Math.round((R - L + 1) * sx - inset * 2), h = Math.round((B - T + 1) * sy - inset * 2);
+          if (w <= 0 || h <= 0) return { x: 0, y: 0, w: im.naturalWidth, h: im.naturalHeight };
+          return clampCrop(row, { x, y, w, h });
         } catch (_) { return { x: 0, y: 0, w: row.image.naturalWidth, h: row.image.naturalHeight }; }
       }
 
@@ -3128,6 +3131,40 @@
         return [{ x: crop.x, y: crop.y, w: crop.w, h: crop.h, empty: false }];
       }
 
+      // Merge 模式：把黑底 TIFF 烘焙成白底工作图（矩形外纯白 + 膜内边缘横贯黑线洗白），
+      // 一次性去掉原图拍照黑框/黑边；条带与 Marker 完整保留。用 WeakMap 缓存，不进入序列化。
+      const _mergeWorkCache = new WeakMap();
+      function getMergeWorkImage(row) {
+        if (!row || !row.image) return null;
+        if (_mergeWorkCache.has(row)) return _mergeWorkCache.get(row).image;
+        const im = row.image;
+        const W = im.naturalWidth, H = im.naturalHeight;
+        const box = mergeMembraneBox(row);
+        const c = document.createElement("canvas"); c.width = W; c.height = H;
+        const ctx = c.getContext("2d", { willReadFrequently: true });
+        ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H);
+        const bx = Math.max(0, Math.round(box.x)), by = Math.max(0, Math.round(box.y));
+        const bw = Math.min(W - bx, Math.round(box.w)), bh = Math.min(H - by, Math.round(box.h));
+        if (bw > 0 && bh > 0) {
+          ctx.drawImage(im, bx, by, bw, bh, bx, by, bw, bh);
+          // 洗掉膜内上下边缘的横贯拍照黑线：整行暗像素占比过半即视为边缘阴影。
+          const d = ctx.getImageData(bx, by, bw, bh);
+          const data = d.data;
+          const dark = (i) => data[i * 4] < 70;
+          const edgeDepth = Math.max(2, Math.round(bh * 0.09));
+          const rowDarkCount = (yy) => { let n = 0; for (let xx = 0; xx < bw; xx += 1) if (dark(yy * bw + xx)) n += 1; return n; };
+          const clearRow = (yy) => { for (let xx = 0; xx < bw; xx += 1) { const i = yy * bw + xx; data[i * 4] = 255; data[i * 4 + 1] = 255; data[i * 4 + 2] = 255; } };
+          for (let k = 0; k < edgeDepth; k += 1) {
+            if (rowDarkCount(k) > bw * 0.5) clearRow(k);
+            if (rowDarkCount(bh - 1 - k) > bw * 0.5) clearRow(bh - 1 - k);
+          }
+          ctx.putImageData(d, bx, by);
+        }
+        const result = { image: c, key: `${bx},${by},${bw},${bh}` };
+        _mergeWorkCache.set(row, result);
+        return result.image;
+      }
+
       function drawContainedImage(ctx, row, x, y, width, height) {
         ctx.fillStyle = "#fff";
         ctx.fillRect(x, y, width, height);
@@ -3149,6 +3186,8 @@
         ctx.clip();
         const backgroundClean = Number(row.backgroundClean) || 0;
         const rotation = Number(row.rotation) || 0;
+        // Merge 模式用烘焙好的白底工作图，彻底去掉黑底/黑框/边缘黑线。
+        const drawSource = MERGE_MODE ? (getMergeWorkImage(row) || row.image) : row.image;
         regions.forEach((region, index) => {
           const dx = x + index * laneWidth;
           // 即使是自动判定的"空泳道"也必须照常画原图内容：
@@ -3170,9 +3209,9 @@
               processedContext.rotate(rotation * Math.PI / 180);
               processedContext.scale(processedWidth / region.w, processedHeight / region.h);
               processedContext.translate(-(region.x + region.w / 2), -(region.y + region.h / 2));
-              processedContext.drawImage(row.image, 0, 0);
+              processedContext.drawImage(drawSource, 0, 0);
             } else {
-              processedContext.drawImage(row.image, region.x, region.y, region.w, region.h, 0, 0, processedWidth, processedHeight);
+              processedContext.drawImage(drawSource, region.x, region.y, region.w, region.h, 0, 0, processedWidth, processedHeight);
             }
             processedContext.restore();
             if (backgroundClean > 0) {
@@ -3184,7 +3223,7 @@
             ctx.drawImage(processed, dx, drawY, laneWidth, drawHeight);
           } else {
             ctx.filter = `brightness(${row.brightness}%) contrast(${row.contrast}%) invert(${row.invert ? 100 : 0}%)`;
-            ctx.drawImage(row.image, region.x, region.y, region.w, region.h, dx, drawY, laneWidth, drawHeight);
+            ctx.drawImage(drawSource, region.x, region.y, region.w, region.h, dx, drawY, laneWidth, drawHeight);
           }
         });
         ctx.restore();
@@ -3430,7 +3469,7 @@
             ctx.textAlign = "center";
             ctx.fillText("请上传这一行条带图", g.left + g.bandWidth / 2, y + rh / 2);
           }
-          if (state.showBorder) {
+          if (state.showBorder && !MERGE_MODE) {
             ctx.strokeStyle = compact ? "#374151" : "#9ca8b9";
             ctx.lineWidth = 1;
             ctx.strokeRect(g.left + .5, y + .5, g.bandWidth - 1, rh - 1);
@@ -3823,7 +3862,7 @@
           } else {
             parts.push(`<rect x="${g.left}" y="${y}" width="${g.bandWidth}" height="${rh}" fill="#f0f3f7"/>`);
           }
-          if (state.showBorder) parts.push(`<rect x="${g.left + .5}" y="${y + .5}" width="${g.bandWidth - 1}" height="${rh - 1}" fill="none" stroke="${compact ? "#374151" : "#9ca8b9"}"/>`);
+          if (state.showBorder && !MERGE_MODE) parts.push(`<rect x="${g.left + .5}" y="${y + .5}" width="${g.bandWidth - 1}" height="${rh - 1}" fill="none" stroke="${compact ? "#374151" : "#9ca8b9"}"/>`);
           (row.splices || []).forEach((boundary) => parts.push(`<line x1="${g.left + boundary * laneWidth}" y1="${y}" x2="${g.left + boundary * laneWidth}" y2="${y + rh}" stroke="#111827" stroke-width="2"/>`));
           // Merge 模式：左侧 Marker kDa 刻度轴（与画布同步，行高不足时抽稀）
           if (MERGE_MODE && g.showMarkerAxis) {
