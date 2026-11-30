@@ -3352,39 +3352,16 @@
         return result.image;
       }
 
-      // C1：生成一份“擦掉 Marker 列”的样本源图——用 Marker 右侧紧邻的膜底色横向填充，
-      // 而不是盖纯白，避免纯白与灰白膜底之间出现明显竖条。WeakMap 缓存，不进序列化。
+      // Merge 模式样本源图：直接返回白底工作图。
+      // Marker 已在左侧独立列单独绘制（C1）；在样本区内挖掉 Marker 会误伤紧邻的样本条带
+      // （表现为“缺一条/被一刀切”），且任何基于邻域的填充都会留下竖痕或复制出假条带。
+      // 自动选对 Marker 后它位于膜最左缘，与独立列几乎重合，保留原件比擦洞更干净。
       const _sampleEraseCache = new WeakMap();
       function getSampleErasedImage(row) {
         const base = MERGE_MODE ? (getMergeWorkImage(row) || row.image) : row.image;
         if (!base) return null;
-        if (_sampleEraseCache.has(row)) return _sampleEraseCache.get(row);
-        const src = markerLaneSource(row);
-        if (!src) { _sampleEraseCache.set(row, base); return base; }
-        const W = base.naturalWidth || base.width, H = base.naturalHeight || base.height;
-        const crop = src.crop;
-        const eraseW = Math.max(3, Math.min(crop.w * .13, crop.w * (Math.abs(Number(row.sampleDx) || 0) > 0 ? .13 : .12)));
-        const cx = crop.x + src.rel * crop.w;
-        const sx = Math.max(0, Math.min(crop.x + crop.w - eraseW, cx - eraseW / 2));
-        // 逐列取样：Marker 区每个 x 从它右侧等距处取同列的膜底像素，
-        // 保留横向渐变，避免整块填充产生色差竖条。源列越界时改用左侧对称位置。
-        const c = document.createElement("canvas");
-        c.width = W; c.height = H;
-        const ctx = c.getContext("2d", { willReadFrequently: true });
-        ctx.drawImage(base, 0, 0);
-        const x0 = Math.round(sx), x1 = Math.round(sx + eraseW);
-        const takeX = (tx) => {
-          let fx = tx + eraseW;
-          if (fx < 0 || fx >= W) fx = tx - eraseW;
-          return Math.max(0, Math.min(W - 1, Math.round(fx)));
-        };
-        for (let tx = x0; tx < x1; tx += 1) {
-          if (tx < 0 || tx >= W) continue;
-          const fx = takeX(tx);
-          ctx.drawImage(base, fx, 0, 1, H, tx, 0, 1, H);
-        }
-        _sampleEraseCache.set(row, c);
-        return c;
+        if (!_sampleEraseCache.has(row)) _sampleEraseCache.set(row, base);
+        return _sampleEraseCache.get(row);
       }
 
       // 共享：计算某行图片在给定绘制框内的实际绘制区（contain 后可能上下留白）。
@@ -8759,11 +8736,18 @@
           : null;
         const candidates = detectMarkerCandidates(row, state.editor.draft.crop, state.editor.draft);
         let markerIndex = candidates.length ? 0 : -1;
-        // 无历史选择时按「强带数优先」自动选中真正的 Marker，而不是简单取最左列。
+        // 自动选 Marker：位置靠左 + 条带数 + 强带数综合判定。
+        // 单纯「条带数优先」会把中间样本列（GAPDH x≈0.58 的 14 条带样本列）误选成 Marker；
+        // 单纯「strongBands 优先」又会被浓但带少的样本列干扰。
+        // Marker 的真实特征：位于膜最左侧（kDa 刻度就在它旁边），条带呈连续竖梯。
+        // 因此给靠左的候选显著加权，只在左侧候选中再比条带数/强带数。
         if (!preserveSelection && candidates.length) {
           let bestScore = -Infinity;
           candidates.forEach((candidate, index) => {
-            const score = (Number(candidate.strongBands) || 0) * 1000 + (Number(candidate.score) || 0);
+            const bandCount = Array.isArray(candidate.bands) ? candidate.bands.length : 0;
+            // 位置分：x 越小越靠左，得分越高（Marker 一般在左侧 1/3）
+            const leftness = Math.max(0, 1 - Number(candidate.x || 0) / .45);
+            const score = leftness * 100000 + bandCount * 1000 + (Number(candidate.strongBands) || 0) * 100 + (Number(candidate.score) || 0);
             if (score > bestScore) { bestScore = score; markerIndex = index; }
           });
         }
