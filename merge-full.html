@@ -3270,8 +3270,10 @@
         const hasMarkerLane = MERGE_MODE && showMarkerAxis && state.rows.some((row) => markerLaneCandidate(row));
         const markerLaneWidth = hasMarkerLane ? Math.max(22, Math.min(46, Math.round(rh * .16))) : 0;
         const markerLaneX = hasMarkerLane ? markerAxisWidth + 8 : 0;
-        // Merge 模式：左侧不画蛋白名称/组名（只留 Marker 刻度轴），去掉 left 内容留白
-        const leftBase = MERGE_MODE ? (markerAxisWidth + markerLaneWidth + (hasMarkerLane ? 26 : 18)) : (markerAxisWidth + Math.min(compact ? 240 : 360, Math.max(compact ? 105 : 166, Math.ceil(leftContent + (compact ? 28 : 34)))));
+        // Merge 模式：左侧不画蛋白名称/组名（只留 Marker 刻度轴），去掉 left 内容留白。
+        // 有独立 Marker 列时，样本区左边界紧贴 Marker 列右边界（markerLaneX + markerLaneWidth），
+        // 旧值 26 会在两列之间留下 26-8=18px 纯白间隙，看起来像“左侧被截空一条”。
+        const leftBase = MERGE_MODE ? (markerAxisWidth + markerLaneWidth + (hasMarkerLane ? 8 : 18)) : (markerAxisWidth + Math.min(compact ? 240 : 360, Math.max(compact ? 105 : 166, Math.ceil(leftContent + (compact ? 28 : 34)))));
         const left = leftBase;
         const markerAxisX = markerAxisWidth;
         const rightBase = state.showMw ? Math.min(compact ? 190 : 220, Math.max(compact ? 83 : 116, Math.ceil(longestMw + (compact ? 30 : 34)))) : 24;
