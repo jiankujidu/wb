@@ -3526,9 +3526,24 @@
       // 标签/编号对齐到该膜真实识别出的条带中心；没有识别结果时退回等宽泳道中心。
       function laneCenterX(lane, laneWidth, g) {
         const fallback = g.left + (lane + 0.5) * laneWidth;
-        // Merge 模式：整膜按泳道均分显示，标签/编号统一用均匀泳道中心。
-        // 真实条带检测中心间距不均（照片条带聚簇），直接用会让旋转标签重叠错乱。
-        if (MERGE_MODE) return fallback;
+        // Merge 模式：条带区是整膜本身，泳道标签按「本行」膜图真实条带列中心定位。
+        // 不同膜裁剪区/Marker 位置不同，套同一组列会整体错位，所以逐行取。
+        if (MERGE_MODE) {
+          const source = state.rows.find((item) => item && item.image && item.crop);
+          if (source) {
+            const rh = effRowHeight();
+            const rowIndex = state.rows.indexOf(source);
+            const rowTop = g.top + Math.max(0, rowIndex) * (rh + state.rowGap);
+            const drawBox = mergeImageDrawBox(source, rowTop, g.bandWidth, rh);
+            const list = mergeLaneRelList(source, totalSamples());
+            const rel = list && list.length ? list[Math.min(lane, list.length - 1)] : null;
+            if (Number.isFinite(rel)) {
+              const x = g.left + rel * drawBox.drawWidth;
+              if (Number.isFinite(x)) return Math.max(g.left, Math.min(g.left + drawBox.drawWidth, x));
+            }
+          }
+          return fallback;
+        }
         const count = totalSamples();
         const row = state.rows.find((item) => item.image && item.crop && item.band
           && Array.isArray(item.band.laneCenters) && item.band.laneCenters.length === count
@@ -8115,6 +8130,303 @@
           _laneGuideCacheValue = value;
           return value;
         } catch (_) { return fallback; }
+      }
+
+      function editorLaneBands(source, crop) {
+        if (!MERGE_MODE || !source?.image) return [];
+        const key = ["bands", crop.x, crop.y, crop.w, crop.h, source.brightness, source.contrast, source.backgroundClean, source.rotation, source.invert].join(",");
+        if (key === _laneBandCacheKey && _laneBandCacheValue) return _laneBandCacheValue;
+        let value = [];
+        try {
+          const W = 720;
+          const H = Math.max(8, Math.round(W * crop.h / crop.w));
+          const c = document.createElement("canvas");
+          c.width = W; c.height = H;
+          const ctx = c.getContext("2d", { willReadFrequently: true });
+          ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H);
+          ctx.drawImage(getMergeWorkImage(source) || source.image, crop.x, crop.y, crop.w, crop.h, 0, 0, W, H);
+          const data = ctx.getImageData(0, 0, W, H).data;
+          const valueAt = (px, py) => data[(py * W + px) * 4];
+          // 每行中位亮度作背景
+          const bg = new Float64Array(H);
+          for (let y = 0; y < H; y += 1) {
+            const values = [];
+            for (let x = 0; x < W; x += 1) values.push(valueAt(x, y));
+            values.sort((a, b) => a - b);
+            bg[y] = values[Math.floor(W / 2)] || 0;
+          }
+          // 对比度图：某像素比本行背景暗多少
+          const contrast = new Float32Array(W * H);
+          for (let y = 0; y < H; y += 1) {
+            for (let x = 0; x < W; x += 1) {
+              let minLum = 255;
+              for (let k = -2; k <= 2; k += 1) {
+                const xx = Math.max(0, Math.min(W - 1, x + k));
+                const v = valueAt(xx, y);
+                if (v < minLum) minLum = v;
+              }
+              const delta = bg[y] - minLum - 3;
+              contrast[y * W + x] = delta > 0 ? delta : 0;
+            }
+          }
+          // 逐行取暗段（连续发暗的像素块），找「暗段最多」的那一行 = 目标带所在行
+          const segmentsOfRow = (y, threshold, minLen) => {
+            const segs = [];
+            let startX = -1;
+            for (let x = 0; x < W; x += 1) {
+              const dark = contrast[y * W + x] > threshold;
+              if (dark && startX < 0) startX = x;
+              if ((!dark || x === W - 1) && startX >= 0) {
+                const endX = dark && x === W - 1 ? x : x - 1;
+                if (endX - startX + 1 >= minLen) segs.push({ from: startX, to: endX, center: (startX + endX) / 2 });
+                startX = -1;
+              }
+            }
+            return segs;
+          };
+          // 选行标准：暗段总强度最大（目标蛋白那条带最黑）；段数多者优先。
+          const pickRow = (threshold, minLen) => {
+            let best = null;
+            for (let y = 2; y < H - 2; y += 1) {
+              const segs = segmentsOfRow(y, threshold, minLen);
+              if (!segs.length) continue;
+              const total = segs.reduce((sum, seg) => {
+                let peak = 0;
+                const c = Math.round(seg.center);
+                for (let x = Math.max(0, c - 2); x <= Math.min(W - 1, c + 2); x += 1) {
+                  const v = contrast[y * W + x];
+                  if (v > peak) peak = v;
+                }
+                return sum + peak * (seg.to - seg.from + 1);
+              }, 0);
+              if (!best || total > best.total || (total === best.total && segs.length > best.segs.length)) {
+                best = { y, segs, total };
+              }
+            }
+            return best;
+          };
+          let best = pickRow(8, 3);
+          if (!best || best.segs.length < 2) best = pickRow(5, 2) || best;
+          // 每一行的「总暗度」：用来划出目标蛋白带体的上下边界。
+          // 带体是有厚度的，不同高度横切得到的暗段数会变（融合区会把相邻泳道连成一片，
+          // 边缘区又会把一条宽带切成几段），所以真正取样时要按整条带体来挑那一行。
+          const rowStrength = new Float64Array(H);
+          for (let y = 0; y < H; y += 1) {
+            let sum = 0;
+            for (let x = 0; x < W; x += 1) {
+              const v = contrast[y * W + x] - 6;
+              if (v > 0) sum += v;
+            }
+            rowStrength[y] = sum;
+          }
+          // 带体窗口：以目标行向上下各扩 12 行，保证能覆盖「段数正好等于样本数」的干净一行。
+          // 不再用 35% 强度阈值（GAPDH 深带会把窗口切得过窄，漏掉最干净的目标行）。
+          let bandTop = best ? best.y : 0;
+          let bandBottom = best ? best.y : 0;
+          if (best) {
+            bandTop = Math.max(2, best.y - 12);
+            bandBottom = Math.min(H - 3, best.y + 12);
+          }
+          value = {
+            W,
+            H,
+            target: best,
+            bandTop,
+            bandBottom,
+            rowStrength,
+            // 指定行的暗段（用于反查 Marker 梯所在列）
+            segsAt: (y, threshold = 8, minLen = 3) => (y >= 2 && y < H - 2 ? segmentsOfRow(y, threshold, minLen) : []),
+            // 某列在某个高度是否发暗
+            darkAt: (px, py) => (px >= 0 && px < W && py >= 0 && py < H ? contrast[py * W + px] > 6 : false),
+            // 某点的对比度（用于比较不同高度上同一组暗段的可靠程度）
+            contrastAt: (px, py) => (px >= 0 && px < W && py >= 0 && py < H ? contrast[py * W + px] : 0)
+          };
+        } catch (_) { value = null; }
+        _laneBandCacheKey = key;
+        _laneBandCacheValue = value;
+        return value;
+      }
+
+      // Merge 模式：用户点选的 Marker 竖梯在「绘制用裁剪区」里的相对横向位置。
+      function mergeMarkerRel(row) {
+        const candidate = row?.markerCandidates?.[row.markerIndex];
+        if (!candidate || !Number.isFinite(candidate.x)) return null;
+        const crop = clampCrop(row, row.crop);
+        const dx = Number(row.sampleDx) || 0;
+        const rel = (candidate.x * crop.w + dx) / Math.max(1, crop.w);
+        return Math.max(0, Math.min(1, rel));
+      }
+
+      // Merge 模式：样本泳道在「绘制用裁剪区」里的相对横向位置列表。
+      // 检测膜图里所有竖向条带列 → 剔除 Marker 梯（≥5 条带叠在一起的竖梯）→
+      // 剩下的按数量映射到样本名；对不上时用等间隔抽取 / 首末均分兜底。
+      function mergeLaneRelList(row, sampleCount) {
+        const crop = mergeDrawCrop(row);
+        const info = editorLaneBands(row, crop);
+        if (!info || !info.target || !info.target.segs.length) return null;
+        const W = info.W;
+        const dx = Number(row.sampleDx) || 0;
+        const base = clampCrop(row, row.crop);
+        const shift = dx / Math.max(1, base.w);
+        // Marker 梯所在列：梯子在多条 Marker 条带高度上都发暗，样本带列只在一两条高度上暗。
+        const pickedMarker = row?.markerCandidates?.[row.markerIndex];
+        const pickedRel = pickedMarker && Number.isFinite(pickedMarker.x) ? pickedMarker.x + shift : null;
+        const markerBands = (pickedMarker && Array.isArray(pickedMarker.bands)) ? pickedMarker.bands : [];
+        const hits = (rel) => {
+          const px = Math.max(0, Math.min(W - 1, Math.round(rel * W)));
+          let n = 0;
+          markerBands.forEach((relY) => {
+            const y = Math.max(2, Math.min(info.H - 3, Math.round(relY * info.H)));
+            if (info.darkAt(px, y)) n += 1;
+          });
+          return n;
+        };
+        const ladderThreshold = markerBands.length ? Math.min(3, markerBands.length) : 0;
+        const isLadder = (rel) => ladderThreshold > 0 && hits(rel) >= ladderThreshold;
+        // 一行的暗段（阈值放宽 + 近邻间隙合并：带体里相邻泳道常常只隔几像素）
+        const rowSegments = (y) => {
+          const raw = info.segsAt(y, 5, 2);
+          if (!raw.length) return [];
+          const merged = [];
+          raw.forEach((sg) => {
+            const last = merged[merged.length - 1];
+            if (last && sg.from - last.to - 1 <= 4) last.to = sg.to;
+            else merged.push({ from: sg.from, to: sg.to });
+          });
+          return merged;
+        };
+        const strengthOf = (segs, y) => segs.reduce((sum, sg) => {
+          let peak = 0;
+          for (let x = sg.from; x <= sg.to; x += 1) {
+            const v = info.contrastAt(x, y);
+            if (v > peak) peak = v;
+          }
+          return sum + peak * (sg.to - sg.from + 1);
+        }, 0);
+        // 在目标蛋白带体范围内逐行取暗段：
+        // 优先选「段数正好等于样本名数量」且总暗度最高的那一行，
+        // 这样每个样本名才能一一落在真实的样本带上，而不是落在带体融合区切出的碎片上。
+        // 碎片剔除：峰强度远低于同行最高峰的暗段（融合区把一条宽带切成的小碎块）直接丢弃。
+        const top = Math.max(2, info.bandTop ?? info.target.y);
+        const bottom = Math.min(info.H - 3, info.bandBottom ?? info.target.y);
+        const segPeak = (segs, y) => segs.map((sg) => {
+          let peak = 0;
+          for (let x = sg.from; x <= sg.to; x += 1) { const v = info.contrastAt(x, y); if (v > peak) peak = v; }
+          return peak;
+        });
+        let best = null;
+        for (let y = top; y <= bottom; y += 1) {
+          const segs = rowSegments(y);
+          if (!segs.length) continue;
+          const peaks = segPeak(segs, y);
+          const rowMax = Math.max.apply(null, peaks);
+          const keep = segs.filter((sg, i) => peaks[i] >= Math.max(12, rowMax * .28));
+          const lanes = keep.map((sg) => (sg.from + sg.to) / 2 / W)
+            .filter((rel) => (pickedRel == null || Math.abs(rel - pickedRel) > .04) && !isLadder(rel));
+          if (!lanes.length) continue;
+          const entry = { y, lanes, strength: strengthOf(keep, y) };
+          if (!best) { best = entry; continue; }
+          const bestExact = best.lanes.length === sampleCount;
+          const curExact = entry.lanes.length === sampleCount;
+          if (curExact !== bestExact) { if (curExact) best = entry; continue; }
+          if (entry.lanes.length !== best.lanes.length) { if (entry.lanes.length > best.lanes.length) best = entry; continue; }
+          if (entry.strength > best.strength) best = entry;
+        }
+        if (!best) return null;
+        let lanes = best.lanes.slice().sort((a, b) => a - b);
+        if (!(sampleCount > 0)) return lanes;
+        if (lanes.length === sampleCount) return lanes;
+        // 段数多于样本数：说明把一条真实带切碎了，取前 sampleCount 个最靠左的（泳道从左到右编号）。
+        if (lanes.length > sampleCount) {
+          const step = (lanes.length - 1) / Math.max(1, sampleCount - 1);
+          const picked = [];
+          for (let i = 0; i < sampleCount; i += 1) picked.push(lanes[Math.round(i * step)]);
+          return picked;
+        }
+        // 段数少于样本数：膜右侧还有样本带没被检出（被融合/太淡），
+        // 用已检出的前段间距等差外推补齐，而不是首末均分（首末均分会把中间插进不存在的列）。
+        if (lanes.length >= 2) {
+          const mid = (lanes[lanes.length - 1] - lanes[0]) / (lanes.length - 1);
+          const picked = [];
+          for (let i = 0; i < sampleCount; i += 1) {
+            picked.push(i < lanes.length ? lanes[i] : lanes[lanes.length - 1] + (i - lanes.length + 1) * mid);
+          }
+          return picked;
+        }
+        // 只检出 1 段：按整膜可用宽度均分兜底（Marker 梯之后到右缘）。
+        const first = lanes[0];
+        const picked = [];
+        for (let i = 0; i < sampleCount; i += 1) picked.push(first + (i / Math.max(1, sampleCount)) * .84);
+        return picked;
+      }
+
+      // Merge 模式顶部标签角度：默认 48°（C1 参考图）。
+      // 泳道很密时自动变陡——标签的水平投影 = 宽度×cos(角度)，角度越大越不挤。
+      let _mergeAngleCacheKey = "";
+      let _mergeAngleCacheValue = 0;
+      function mergeLabelAngle() {
+        const rh = effRowHeight();
+        const row = state.rows.find((item) => item && item.image && item.crop);
+        const labels = resolvedLaneLabels().filter(Boolean);
+        if (!row || !labels.length) return MERGE_LABEL_ANGLE;
+        const key = [rh, state.labelSize, labels.join(","), row.rowKey,
+          row.crop ? [row.crop.x, row.crop.y, row.crop.w, row.crop.h].map((v) => Math.round(v)).join(",") : "",
+          Number(row.sampleDx) || 0].join("|");
+        if (key === _mergeAngleCacheKey) return _mergeAngleCacheValue;
+        const drawBox = mergeImageDrawBox(row, 0, mergeBandWidth(rh), rh);
+        const list = mergeLaneRelList(row, totalSamples());
+        let angle = MERGE_LABEL_ANGLE;
+        if (list && list.length >= 2) {
+          const xs = list.map((rel) => rel * drawBox.drawWidth).sort((a, b) => a - b);
+          let minGap = Infinity;
+          for (let i = 1; i < xs.length; i += 1) minGap = Math.min(minGap, xs[i] - xs[i - 1]);
+          const maxW = Math.max(...labels.map((value) => measuredWidth(value, state.labelSize, 700)));
+          if (Number.isFinite(minGap) && maxW > 0 && minGap < maxW) {
+            const need = Math.acos(Math.max(-1, Math.min(1, minGap / maxW)));
+            angle = Math.max(MERGE_LABEL_ANGLE, Math.min(1.4, need));
+          }
+        }
+        _mergeAngleCacheKey = key;
+        _mergeAngleCacheValue = angle;
+        return angle;
+      }
+
+      // C1：Merge 模式顶部标签清单——Marker 梯上方标 "Marker"，各泳道上方标样本名。
+      // 统一 48° 斜排，标签左下角锚定在泳道中心，底部对齐同一条基线（C1 参考图版式）。
+      function mergeTopLabels(g) {
+        const rh = effRowHeight();
+        const rowCount = state.rows.length || 1;
+        const all = [];
+        let baselineY = g.top - 10;
+        // 每张膜图顶部的样本标签，用「本行」真实识别出的泳道列对齐，
+        // 而不是套同一组列（不同膜裁剪区/Marker 位置不同，套同一列会整体错位）。
+        state.rows.forEach((row, index) => {
+          if (!row || !row.image || !row.crop) return;
+          const rowTop = g.top + index * (rh + state.rowGap);
+          const box = mergeImageDrawBox(row, 0, g.bandWidth, rh);
+          const base = rowTop - 10;
+          const markerRel = mergeMarkerRel(row);
+          if (Number.isFinite(markerRel)) {
+            all.push({ text: "Marker", x: g.left + markerRel * box.drawWidth, y: base, kind: "marker", lane: -1, row: index });
+          }
+          const list = mergeLaneRelList(row, totalSamples());
+          resolvedLaneLabels().forEach((value, lane) => {
+            if (!value) return;
+            const rel = list && list.length ? list[Math.min(lane, list.length - 1)] : null;
+            if (!Number.isFinite(rel)) return;
+            const offset = labelOffset(lane);
+            all.push({
+              text: value,
+              x: g.left + rel * box.drawWidth + offset.dx,
+              y: base + offset.dy,
+              kind: "lane",
+              lane,
+              row: index,
+            });
+          });
+        });
+        if (!all.length) return null;
+        return { labels: all, baselineY, angle: mergeLabelAngle() };
       }
 
       function renderEditor() {
